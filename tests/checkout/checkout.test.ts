@@ -712,6 +712,29 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     delete (window as unknown as { nextConfig?: unknown }).nextConfig;
   });
 
+  it('keeps the address suggestions closed when the field is left before they arrive, and shows them on return', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
+    const { field, api } = await mount('olympus/checkout.html');
+    const input = field('address1');
+    const lookups = () => api.calls.filter((c) => c.url.includes('/addresses/autocomplete/'));
+    const open = () =>
+      [...document.querySelectorAll<HTMLElement>('.pac-container-nextcommerce')].filter(
+        (box) => box.style.display === 'block',
+      );
+    input.focus();
+    input.value = '1 Main';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    field('city').focus();
+    await new Promise((r) => setTimeout(r, 350));
+    expect(lookups()).toHaveLength(0);
+    expect(open()).toHaveLength(0);
+    input.focus();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(lookups()).toHaveLength(1);
+    expect(open()).toHaveLength(1);
+    delete (window as unknown as { nextConfig?: unknown }).nextConfig;
+  });
+
   it('floats each label above its field once the field has a value', async () => {
     const { type, field, engine } = await mount('olympus/checkout.html');
     const label = (name: string) => field(name).closest('.form-group')!.querySelector('label.label-checkout')!;

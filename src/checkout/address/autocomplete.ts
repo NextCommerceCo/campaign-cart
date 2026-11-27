@@ -192,7 +192,7 @@ function attach(
     const found = await search(query, country(), signal);
     if (signal.aborted) return;
     last = { query, results: found };
-    list.show(query, found);
+    if (document.activeElement === input) list.show(query, found);
   };
 
   input.addEventListener('keydown', (e) => {
@@ -216,6 +216,8 @@ function attach(
     } else if (searchable(input.value)) void lookup(input.value);
   });
   input.addEventListener('blur', () => {
+    clearTimeout(timer);
+    controller?.abort();
     if (!navigating) list.close();
     navigating = false;
   });
