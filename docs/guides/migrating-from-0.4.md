@@ -84,8 +84,12 @@ Every 0.4.43 attribute, method, event and config key is listed in
   `fbq('track', 'PageView')` sends it twice, so remove that line.
 - The Meta destination sends one `Purchase` per order, as 0.4.x did. An accepted upsell sends none:
   the store's server-side `Purchase` counts it in the order.
-- `dl_upsell_purchase` is sent on the next page from the order's own lines; nothing is queued in
-  sessionStorage. As in 0.4.x, a line the order was paid with (an order bump with
+- GA4 has a built-in destination, off by default: `destinations.ga4.enabled` sends tracking events
+  to the page's `gtag` under GA4's own event names, which differ from the `dl_*` names a GTM tag
+  reads. A property tagged through GTM needs no change; with both on it gets each event twice. See
+  [GA4](analytics-reference/destinations/ga4.md).
+- `dl_upsell_purchase` is sent once per accepted upsell, with every product it added in `items`,
+  on the next page from the order's own lines; nothing is queued in sessionStorage. As in 0.4.x, a line the order was paid with (an order bump with
   `data-next-is-upsell="true"`) is in `dl_purchase`, not a `dl_upsell_purchase`.
 - `user_properties` carries:
 
