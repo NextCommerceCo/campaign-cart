@@ -696,6 +696,69 @@ describe('analytics', () => {
     expect((await run(two)).sent).toEqual([]);
   });
 
+  describe('an accepted upsell that added several lines', () => {
+    const two = withUpsell(withUpsell(ORDER, 99, 1, { price_excl_tax: '14.99', price_incl_tax: '14.99' }), 100, 1, {
+      price_excl_tax: '59.99',
+      price_incl_tax: '59.99',
+    });
+    const page = async (order: ApiOrder, local: Storage, upsells: string[][] = []) => {
+      delete win.NextDataLayer;
+      const engine = await loadOrder(order, { local });
+      engine.attach((ctx) => ctx.update('order', { upsells }));
+      const seen: TrackingEvent<'upsell_completed'>[] = [];
+      engine.on('analytics', (e) => void (e.data.event_type === 'upsell_completed' && seen.push(e.data)));
+      startAnalytics(engine, options);
+      const pushes = ((win.NextDataLayer ?? []) as any[]).filter((e) => e.event === 'dl_upsell_purchase');
+      return { seen, pushes };
+    };
+    const paid = async () => {
+      const local = new MemoryStorage();
+      await page(ORDER, local);
+      return local;
+    };
+
+    it('sends one upsell purchase for the accept, with every line and their total', async () => {
+      const { seen, pushes } = await page(two, await paid(), [['R1:99', 'R1:100']]);
+      expect(pushes).toHaveLength(1);
+      expect(pushes[0]).toMatchObject({
+        event_id: 'R1-US1',
+        ecommerce: { transaction_id: 'R1-US1', value: 74.98, items: [{ price: 14.99 }, { price: 59.99, index: 1 }] },
+        upsell_metadata: { upsell_number: 1 },
+      });
+      expect(seen[0]!.data.upsell).toMatchObject({
+        number: 1,
+        lines: [{ id: '99' }, { id: '100' }],
+        line: { id: '99' },
+      });
+    });
+
+    it('numbers upsells by accept, so the second accept is upsell 2 whatever the first added', async () => {
+      const local = await paid();
+      const recorded = [['R1:99', 'R1:100'], ['R1:101']];
+      expect((await page(two, local, recorded)).pushes.map((p) => p.event_id)).toEqual(['R1-US1']);
+      const next = await page(withUpsell(two, 101, 1), local, recorded);
+      expect(next.pushes).toMatchObject([{ event_id: 'R1-US2', ecommerce: { value: 20, items: [{ quantity: 1 }] } }]);
+      expect((await page(withUpsell(two, 101, 1), local, recorded)).pushes).toEqual([]);
+    });
+
+    it('sends lines no accept of this tab recorded as one upsell purchase', async () => {
+      const { pushes } = await page(two, await paid());
+      expect(pushes).toMatchObject([{ event_id: 'R1-US1', ecommerce: { value: 74.98 } }]);
+    });
+
+    it('does not send again a line that was sent on its own before', async () => {
+      const local = await paid();
+      const ledger = makeEngine({ local }).engine.attach((ctx) => ctx.local);
+      ledger.set(REPORTED, [
+        ...ledger.get<string[]>(REPORTED)!,
+        upsellId(two, two.lines![1]!),
+        upsellId(two, two.lines![2]!),
+      ]);
+      expect((await page(two, local, [['R1:99', 'R1:100']])).pushes).toEqual([]);
+      expect((await page(two, local)).pushes).toEqual([]);
+    });
+  });
+
   describe('an is_upsell line that was in the order when it was paid', () => {
     const bumped = withUpsell(ORDER, 99, 1);
     const page = async (order: ApiOrder, local: Storage, analytics = true) => {

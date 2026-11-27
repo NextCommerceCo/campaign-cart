@@ -219,7 +219,12 @@ describe('0.4.x data layer from tracking events', () => {
     const paid = publicOrder({ ...order, lines: order.lines!.slice(0, 1) });
     track(engine, 'checkout_completed', paid, '1001');
     const upsell = publicOrder(order).lines.find((l) => l.upsell)!;
-    track(engine, 'upsell_completed', { ...publicOrder(order), upsell: { number: 1, line: upsell } }, 'R1-US1');
+    track(
+      engine,
+      'upsell_completed',
+      { ...publicOrder(order), upsell: { number: 1, lines: [upsell], line: upsell } },
+      'R1-US1',
+    );
     expect(pushes('dl_purchase')[0].user_properties).toEqual(CUSTOMER);
     expect(pushes('dl_upsell_purchase')[0].user_properties).toEqual(CUSTOMER);
     expect(win.dataLayer!.filter((e) => e.event).map((e) => e.user_properties)).toEqual([CUSTOMER, CUSTOMER]);
@@ -405,7 +410,12 @@ describe('0.4.x data layer from tracking events', () => {
     engine.attach((ctx) => ctx.update('order', { order }));
     track(engine, 'checkout_completed', publicOrder({ ...order, lines: order.lines!.slice(0, 1) }), '1001');
     const upsell = publicOrder(order).lines.find((l) => l.upsell)!;
-    track(engine, 'upsell_completed', { ...publicOrder(order), upsell: { number: 1, line: upsell } }, 'R1-US1');
+    track(
+      engine,
+      'upsell_completed',
+      { ...publicOrder(order), upsell: { number: 1, lines: [upsell], line: upsell } },
+      'R1-US1',
+    );
     expect(logged).toHaveLength(2);
     expect(logged).toMatchObject([
       { data: { name: 'dl_purchase', payload: { user_properties: { visitor_type: 'logged_in' } } } },
@@ -442,7 +452,12 @@ describe('0.4.x data layer from tracking events', () => {
     const order = withUpsell(ORDER, 99, 1, { package: 9 });
     engine.attach((ctx) => ctx.update('order', { order }));
     const upsell = publicOrder(order).lines.find((l) => l.upsell)!;
-    track(engine, 'upsell_completed', { ...publicOrder(order), upsell: { number: 1, line: upsell } }, 'R1-US1');
+    track(
+      engine,
+      'upsell_completed',
+      { ...publicOrder(order), upsell: { number: 1, lines: [upsell], line: upsell } },
+      'R1-US1',
+    );
     expect(pushes('dl_upsell_purchase')).toMatchObject([
       {
         event_id: 'R1-US1',

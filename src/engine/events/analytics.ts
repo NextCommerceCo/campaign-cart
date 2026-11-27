@@ -82,10 +82,13 @@ export interface TrackingMap {
    * @group Upsells
    */
   upsell_completed: Order & {
-    /** Which line this upsell added. */
+    /** What this upsell added. */
     upsell: {
-      /** 1 for the first upsell on the order. */
+      /** 1 for the first upsell accepted on the order. */
       number: number;
+      /** Every line the upsell added. */
+      lines: OrderItem[];
+      /** @deprecated The first of `lines`. */
       line: OrderItem;
     };
   };
@@ -200,7 +203,7 @@ export function trackingLines(e: TrackingEvent): TrackingLine[] {
     case 'checkout_completed':
       return e.data.lines.map(untaxed);
     case 'upsell_completed':
-      return [untaxed(e.data.upsell.line)];
+      return e.data.upsell.lines.map(untaxed);
     default:
       return [];
   }

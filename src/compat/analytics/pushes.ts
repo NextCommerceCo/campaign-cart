@@ -91,12 +91,14 @@ const upsellPurchasePush = (
   e: TrackingEvent<'upsell_completed'>,
 ): Of<'upsell_completed'> | undefined => {
   const order = apiOrder(engine, e.data.ref_id);
-  const line = order?.lines?.find((l) => String(l.id) === e.data.upsell.line.id);
+  const added = new Set(e.data.upsell.lines.map((l) => l.id));
+  const lines = (order?.lines ?? []).filter((l) => added.has(String(l.id)));
+  const line = lines[0];
   if (!order || !line) return undefined;
   return {
     user_properties: customer(order),
     pageType: 'upsell',
-    ecommerce: upsellPurchase(engine, order, line, e.event_id),
+    ecommerce: upsellPurchase(engine, order, lines, e.event_id),
     upsell_metadata: {
       original_order_id: order.ref_id,
       upsell_number: e.data.upsell.number,
