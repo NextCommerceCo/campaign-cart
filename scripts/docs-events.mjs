@@ -449,12 +449,19 @@ Every push carries the fields of [\`DataLayerPush\`](#datalayerpush). The exampl
 with GA4's \`items\` built from the SDK's lines.`,
     config: `Off by default. On:
 
-${config('{ ga4: { enabled: true } }')}`,
+${config('{ ga4: { enabled: true } }')}
+
+\`blockedEvents\` keeps tracking events off GA4, by name:
+
+${config("{ ga4: { enabled: true, blockedEvents: ['upsell_completed'] } }")}
+
+Event names and parameters are fixed. To send GA4 your own, leave the destination off and call
+\`gtag\` from a [listener](${DESTINATIONS}/overview#by-hand).`,
     loads: `\`ga4-*.js\` (about 2 KB), only when it is on. The SDK never loads the Google tag: the page has
 \`gtag\`. Without it the SDK logs one warning and sends nothing.`,
     notes: `\`page_viewed\` is not sent: \`gtag('config', …)\` sends GA4's own \`page_view\`. \`checkout_completed\`
-and each \`upsell_completed\` are a \`purchase\` of their own, with the tracking event's \`event_id\` as
-\`transaction_id\`, so GA4 counts each once. A property tagged through GTM uses the
+and each \`upsell_completed\` (one per accepted upsell, with every line it added) are a \`purchase\` of
+their own, with the tracking event's \`event_id\` as \`transaction_id\`, so GA4 counts each once. A property tagged through GTM uses the
 [GTM](${DESTINATIONS}/gtm) pushes instead; with both on, it gets each event twice.`,
     call: (name, e) => `\`\`\`js\ngtag('event', '${name}', ${js(e.params)});\n\`\`\``,
   },

@@ -33,6 +33,18 @@ describe('readDestinations', () => {
     expect(readDestinations()).toEqual({ gtm: false, ga4: true, meta: true, rudderstack: true, storeName: 'shop' });
   });
 
+  it('keeps the tracking events in destinations.ga4.blockedEvents off GA4', () => {
+    configure({ ga4: { enabled: true, blockedEvents: ['upsell_completed'] } });
+    const skip = readDestinations().blocked!.ga4!;
+    expect(skip({ event_type: 'upsell_completed' } as never)).toEqual({
+      name: 'upsell_completed',
+      reason: 'in blockedEvents',
+    });
+    expect(skip({ event_type: 'checkout_completed' } as never)).toBeUndefined();
+    configure({ ga4: { enabled: true, blockedEvents: [] } });
+    expect(readDestinations().blocked).toBeUndefined();
+  });
+
   it('follows the 0.4.x options', () => {
     expect(readDestinations({ dataLayer: false })).toMatchObject({ gtm: false });
     expect(readDestinations({ meta: true, storeName: 'legacy' })).toEqual({
@@ -71,7 +83,7 @@ describe('startDestinations', () => {
     );
     expect(startLegacyDataLayer).toHaveBeenCalledWith(engine, { ...options, dataLayer: true });
     await vi.waitFor(() => {
-      expect(startGa4).toHaveBeenCalledWith(engine);
+      expect(startGa4).toHaveBeenCalledWith(engine, {});
       expect(startMeta).toHaveBeenCalledWith(engine, { storeName: 'shop' });
       expect(startRudderStack).toHaveBeenCalledWith(engine, { apiKey: 'pk' });
     });

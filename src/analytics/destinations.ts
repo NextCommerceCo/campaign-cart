@@ -13,7 +13,7 @@ export type DataLayerStart = (
 
 interface DestinationsConfig {
   gtm?: Switch;
-  ga4?: Switch;
+  ga4?: Switch & { blockedEvents?: string[] };
   meta?: Switch & { storeName?: string };
   rudderstack?: Switch;
 }
@@ -26,8 +26,16 @@ export interface Destinations {
   rudderstack: boolean;
   storeName?: string;
   /** What each destination leaves out: `dl_*` names off `window.dataLayer`, tracking events off a vendor. */
-  blocked?: { dataLayer?: string[]; meta?: Skip; rudderstack?: Skip };
+  blocked?: { dataLayer?: string[]; ga4?: Skip; meta?: Skip; rudderstack?: Skip };
 }
+
+/** `destinations.<name>.blockedEvents`: the tracking events, by name, that destination leaves out. */
+const skipEvents = (names: unknown): Skip | undefined => {
+  const list = Array.isArray(names) ? names : [];
+  return list.length
+    ? ({ event_type }) => (list.includes(event_type) ? { name: event_type, reason: 'in blockedEvents' } : undefined)
+    : undefined;
+};
 
 /** `nextConfig.analytics.destinations`, over what the 0.4.x options asked for. GTM is on unless turned off. */
 export function readDestinations(
@@ -43,7 +51,8 @@ export function readDestinations(
     rudderstack: config.rudderstack?.enabled ?? legacy.rudderstack === true,
     ...(storeName && { storeName }),
   };
-  return destinations;
+  const ga4 = skipEvents(config.ga4?.blockedEvents);
+  return ga4 ? { ...destinations, blocked: { ga4 } } : destinations;
 }
 
 /**
@@ -59,7 +68,7 @@ export function startDestinations(
 ): (e: EngineEvent) => void {
   const { blocked = {} } = destinations;
   const exitIntent = startDataLayer(engine, { ...options, dataLayer: destinations.gtm, blocked: blocked.dataLayer });
-  if (destinations.ga4) void import('../destinations/ga4').then((m) => m.startGa4(engine));
+  if (destinations.ga4) void import('../destinations/ga4').then((m) => m.startGa4(engine, { skip: blocked.ga4 }));
   if (destinations.meta)
     void import('../destinations/meta').then((m) =>
       m.startMeta(engine, { storeName: destinations.storeName, skip: blocked.meta }),

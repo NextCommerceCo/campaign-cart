@@ -55,6 +55,7 @@ vendor gets.
 | `analytics.enabled: false`               | No analytics at all: no chunk loads and `next.analytics.on` receives nothing  |
 | `destinations.gtm.enabled: false`        | Nothing on `window.dataLayer`; pushes still reach `window.NextDataLayer`      |
 | `destinations.ga4.enabled: true`         | Tracking events go to `gtag`                                                  |
+| `destinations.ga4.blockedEvents: [...]`  | The tracking events named, such as `upsell_completed`, stay off GA4           |
 | `destinations.meta.enabled: true`        | Tracking events go to `fbq`; `storeName` sets an order's `Purchase` `eventID` |
 | `destinations.rudderstack.enabled: true` | Tracking events go to `rudderanalytics`, as 0.4.x sent them                   |
 

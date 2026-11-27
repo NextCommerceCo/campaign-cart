@@ -130,6 +130,24 @@ describe('ga4Event', () => {
     });
   });
 
+  it('sends an accepted upsell that added two lines as one purchase of both', () => {
+    const order = EXAMPLES.upsell_completed.data as { upsell: { lines: Array<Record<string, unknown>> } };
+    const [line] = order.upsell.lines;
+    const lines = [line!, { ...line, id: '100', product_title: 'Case', price: 5, total: 10, quantity: 2 }];
+    const sent = ga4Event(event('upsell_completed', { ...order, upsell: { number: 1, lines, line: lines[0] } }));
+    expect(sent).toMatchObject({
+      name: 'purchase',
+      params: {
+        transaction_id: 'R1-US1',
+        value: 30,
+        items: [
+          { item_id: '99', price: 20, quantity: 1 },
+          { item_id: '100', item_name: 'Case', price: 5, quantity: 2, index: 1 },
+        ],
+      },
+    });
+  });
+
   it('sends the first coupon and a payment method other than a card as it is', () => {
     const params = ga4Event(
       withCart('checkout_payment_info_submitted', { payment_method: 'paypal', cart: { coupons: ['SAVE10', 'VIP'] } }),
@@ -198,6 +216,22 @@ describe('startGa4', () => {
       }),
       expect.objectContaining({ message: 'destination ga4 purchase sent' }),
     ]);
+  });
+
+  it('leaves out an event its skip names, and logs it as skipped', () => {
+    const gtag = vi.fn();
+    win.gtag = gtag;
+    const engine = quietEngine();
+    startGa4(engine, {
+      skip: (e) =>
+        e.event_type === 'upsell_completed' ? { name: e.event_type, reason: 'in blockedEvents' } : undefined,
+    });
+    engine.events.emit('analytics', event('upsell_completed'));
+    engine.events.emit('analytics', event('checkout_completed'));
+    expect(gtag.mock.calls.map((c) => c[1])).toEqual(['purchase']);
+    expect(logged(engine, 'debug').map((e) => e.data)).toContainEqual(
+      expect.objectContaining({ destination: 'ga4', name: 'upsell_completed', skipped: 'in blockedEvents' }),
+    );
   });
 
   it('warns once while the page has no Google tag and sends once it appears', () => {
