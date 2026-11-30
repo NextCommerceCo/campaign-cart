@@ -712,6 +712,24 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     delete (window as unknown as { nextConfig?: unknown }).nextConfig;
   });
 
+  it('writes the error box from text keys, and its field names as the country calls them', async () => {
+    const hide = (body: HTMLElement) =>
+      body.querySelector<HTMLElement>('[data-next-checkout-field="postal"]')!.style.setProperty('display', 'none');
+    const english = await mount('olympus/checkout.html', { markup: hide });
+    await english.submit();
+    expect(english.$('[data-next-component="credit-error-text"]').textContent).toBe(
+      'Please check the following fields: City, State, ZIP Code',
+    );
+    const translated = await mount('olympus/checkout.html', {
+      markup: hide,
+      translations: { en: { 'order.errors.hidden_fields': 'Verifique: {{fields}}' } },
+    });
+    await translated.submit();
+    expect(translated.$('[data-next-component="credit-error-text"]').textContent).toBe(
+      'Verifique: City, State, ZIP Code',
+    );
+  });
+
   it('titles the address suggestions in English, or with the text of checkout.address_suggestions.title', async () => {
     (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
     const suggest = async (options?: Parameters<typeof mount>[1]) => {
@@ -1130,7 +1148,7 @@ describe('SDK-built address blocks (starter templates, data-next-address)', () =
       'Select an expiry year',
     ]);
     expect($('[data-next-component="credit-error-text"]').textContent).toBe(
-      'Please check the following fields: City, State or province, Postal code',
+      'Please check the following fields: City, State, ZIP Code',
     );
   });
 

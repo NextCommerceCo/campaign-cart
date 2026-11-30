@@ -7,8 +7,7 @@ order: 3
 
 # What's new in 0.5.2
 
-`blockedEvents` for every destination, a header for address suggestions that can be translated, and
-one checkout fix. Your page works without changes.
+`blockedEvents` for every destination, checkout texts that can be translated, and one checkout fix. Your page works without changes.
 
 ## New
 
@@ -28,6 +27,10 @@ one checkout fix. Your page works without changes.
 
 - **A translated header for address suggestions.** The header reads `Suggestions` unless
   `checkout.address_suggestions.title` is set, in the page's `translations` or by the address service.
+  [Language](attribute-reference/setup/language.md)
+
+- **Every message of the error box can be translated.** Each has a text key now, and "Please check
+  the following fields" names each field as its country does.
   [Language](attribute-reference/setup/language.md)
 
 ## Fixed
