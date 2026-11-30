@@ -32,6 +32,8 @@ That page adds package 42 to a cart, shows its price in the campaign's currency,
 
 **[What's new in 0.5.1](./guides/whats-new-in-0.5.1.md)**: prices that show which dollar, and fixes for purchases and tracking.
 
+**[What's new in 0.5.2](./guides/whats-new-in-0.5.2.md)**: `blockedEvents` for every destination, and address suggestions that stay closed.
+
 **[Migrating from 0.4.x](./guides/migrating-from-0.4.md)**: pages built for 0.4.x keep working. This lists what changes for a page builder.
 
 **Building Pages**: one page per step of a funnel: [Landing and Presell](./guides/building-pages/landing-and-presell.md), [Checkout](./guides/building-pages/checkout-page.md) with its [Payments](./guides/building-pages/payments.md), [Upsell](./guides/building-pages/upsell-page.md) and [Receipt](./guides/building-pages/receipt-page.md).

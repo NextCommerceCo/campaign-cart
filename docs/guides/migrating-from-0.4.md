@@ -2,7 +2,7 @@
 title: 'Start Here/Migrating from 0.4.x'
 group: 'Start Here'
 category: 'Start Here'
-order: 3
+order: 4
 ---
 
 # Migrating from 0.4.x
@@ -84,6 +84,10 @@ Every 0.4.43 attribute, method, event and config key is listed in
   `fbq('track', 'PageView')` sends it twice, so remove that line.
 - The Meta destination sends one `Purchase` per order, as 0.4.x did. An accepted upsell sends none:
   the store's server-side `Purchase` counts it in the order.
+- GA4 has a built-in destination, off by default: `destinations.ga4.enabled` sends tracking events
+  to the page's `gtag` under GA4's own event names, which differ from the `dl_*` names a GTM tag
+  reads. A property tagged through GTM needs no change; with both on it gets each event twice. See
+  [GA4](analytics-reference/destinations/ga4.md).
 - `dl_upsell_purchase` is sent on the next page from the order's own lines; nothing is queued in
   sessionStorage. As in 0.4.x, a line the order was paid with (an order bump with
   `data-next-is-upsell="true"`) is in `dl_purchase`, not a `dl_upsell_purchase`.
@@ -127,7 +131,7 @@ Still works. Use the right column on new pages.
 | `nextConfig.currencyBehavior: 'auto'`                                                                                                                                      | `data-currency="auto"` on the script tag ([Loader script](attribute-reference/setup/loader-script.md))                                                                                                                                                                    |
 | `nextConfig.analytics.providers.gtm.enabled`, `providers.facebook.enabled`, `nextConfig.storeName`                                                                         | `nextConfig.analytics.destinations.gtm.enabled`, `destinations.meta.enabled` and `destinations.meta.storeName` ([Destinations](analytics-reference/destinations/overview.md#config)). The Meta pixel is built in again, and the 0.4.x keys still turn GTM off and Meta on |
 | `nextConfig.analytics.providers.rudderstack.enabled`                                                                                                                       | `nextConfig.analytics.destinations.rudderstack.enabled` ([RudderStack](analytics-reference/destinations/rudderstack.md)): the same calls, event names and properties as 0.4.x. The 0.4.x key still turns it on                                                            |
-| `nextConfig.analytics.providers.<gtm\|facebook\|rudderstack>.blockedEvents`                                                                                                | Still read (deprecated): each `dl_*` name, matched verbatim, stays off that one destination (`window.dataLayer`, Meta, RudderStack). `window.NextDataLayer` still gets it                                                                                                 |
+| `nextConfig.analytics.providers.<gtm\|facebook\|rudderstack>.blockedEvents`                                                                                                | Still works: each `dl_*` name, matched verbatim, stays off that one destination (`window.dataLayer`, Meta, RudderStack). `window.NextDataLayer` still gets it. `destinations.<name>.blockedEvents` does the same for every destination, GA4 too, by tracking event name   |
 | `nextConfig.analytics.providers.custom`                                                                                                                                    | A listener: `next.analytics.on('*', (event) => fetch(url, { method: 'POST', keepalive: true, body: JSON.stringify(event) }))` ([By hand](analytics-reference/destinations/overview.md#by-hand))                                                                           |
 | `data-next-timer`, `data-next-accordion`, `data-next-tooltip`, `data-next-component="scroll-hint"`                                                                         | Your own script or CSS: `<details>` for an accordion, `title` or CSS for a tooltip                                                                                                                                                                                        |
 | `<meta name="data-next-tracking-tag">`, `os-tracking-tag`                                                                                                                  | `next.actions.setMetadata({ fb_test_code: 'TEST30399' })` from a script ([JavaScript API](javascript-api.md))                                                                                                                                                             |

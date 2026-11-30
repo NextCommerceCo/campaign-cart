@@ -8,6 +8,7 @@ import {
   perUnit,
   PRODUCT_LIST,
   promotionFields,
+  type Skip,
   startDestination,
   trackingCurrency,
   trackingLineId,
@@ -233,9 +234,10 @@ export function ga4Event(e: TrackingEvent, packages?: Packages): Ga4Event | unde
 }
 
 /** Sends every tracking event of this page, and each later one, to the page's `gtag`. */
-export function startGa4(engine: Engine): void {
+export function startGa4(engine: Engine, options: { skip?: Skip } = {}): void {
   startDestination(engine, {
     destination: 'ga4',
+    skip: options.skip,
     vendor: () => {
       const gtag = (window as Win).gtag;
       return typeof gtag === 'function' ? gtag : undefined;

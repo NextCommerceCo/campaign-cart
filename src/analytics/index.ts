@@ -28,9 +28,10 @@ const NEXT_CAMPAIGN_SCRIPT = 'https://campaigns.apps.29next.com/js/v1/campaign/'
 
 export function startAnalytics(engine: Engine, options: AnalyticsOptions): void {
   const win = window as Win;
+  const destinations = readDestinations(options.legacy);
   const legacyExitIntent = startDestinations(
     engine,
-    { ...readDestinations(options.legacy), blocked: legacyBlocked() },
+    { ...destinations, blocked: { ...legacyBlocked(), ...destinations.blocked } },
     { apiKey: options.apiKey, version: options.version },
     startLegacyDataLayer,
   );

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.2] — Unreleased — blockedEvents for Every Destination and Address Suggestions
+
+Your page works without changes.
+
+### New
+
+- **`destinations.<name>.blockedEvents` keeps tracking events off one destination**, by name, for `gtm`, `ga4`, `meta` and `rudderstack`: `ga4: { enabled: true, blockedEvents: ['upsell_completed'] }`. The 0.4.x `analytics.providers.<name>.blockedEvents` still works as it did, with `dl_*` names. See [Destinations](docs/guides/analytics-reference/destinations/overview.md#config). ([#171](https://github.com/NextCommerceCo/campaign-cart/issues/171))
+
+### Checkout
+
+- **The header of the address suggestions can be translated.** It reads `Suggestions` unless the text key `checkout.address_suggestions.title` is set, in the page's `translations` or by the address service; `checkout.address_suggestions.close` names the close button. See [Language](docs/guides/attribute-reference/setup/language.md). ([#170](https://github.com/NextCommerceCo/campaign-cart/issues/170))
+- **Address suggestions stay closed once the shopper has left the address field.** A lookup that answers later no longer opens the list over the fields below; it shows when the shopper returns to the field. ([#168](https://github.com/NextCommerceCo/campaign-cart/issues/168))
+
 ## [0.5.1] — 2026-11-26 — Purchases, Attribution and Currency Symbols as in 0.4.x
 
 Fixes for pages and tags that moved to 0.5.0, and a few things a page can now do. Your page works without changes. Read Before you upgrade if your campaign is priced in CAD, AUD, NZD, HKD or MXN, or sends to the Meta pixel.

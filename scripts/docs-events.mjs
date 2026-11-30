@@ -402,7 +402,12 @@ new code listens with \`next.analytics.on\`.`,
 
 ${config('{ gtm: { enabled: false } }')}
 
-The 0.4.x \`analytics.providers.gtm.enabled: false\` does the same.`,
+The 0.4.x \`analytics.providers.gtm.enabled: false\` does the same.
+
+\`blockedEvents\` keeps pushes off \`window.dataLayer\`, by tracking event name or \`dl_*\` name;
+\`window.NextDataLayer\` still gets them:
+
+${config("{ gtm: { blockedEvents: ['upsell_completed'] } }")}`,
     loads: `Nothing of its own: the analytics chunk pushes. The SDK never loads GTM: the container is the
 page's own tag.`,
     notes: `\`dl_add_to_cart\` and \`dl_remove_from_cart\` are pushed once per burst of lines, where
@@ -449,7 +454,14 @@ Every push carries the fields of [\`DataLayerPush\`](#datalayerpush). The exampl
 with GA4's \`items\` built from the SDK's lines.`,
     config: `Off by default. On:
 
-${config('{ ga4: { enabled: true } }')}`,
+${config('{ ga4: { enabled: true } }')}
+
+\`blockedEvents\` keeps tracking events off GA4, by name:
+
+${config("{ ga4: { enabled: true, blockedEvents: ['upsell_completed'] } }")}
+
+Event names and parameters are fixed. To send GA4 your own, leave the destination off and call
+\`gtag\` from a [listener](${DESTINATIONS}/overview#by-hand).`,
     loads: `\`ga4-*.js\` (about 2 KB), only when it is on. The SDK never loads the Google tag: the page has
 \`gtag\`. Without it the SDK logs one warning and sends nothing.`,
     notes: `\`page_viewed\` is not sent: \`gtag('config', …)\` sends GA4's own \`page_view\`. \`checkout_completed\`
@@ -474,7 +486,11 @@ and each \`upsell_completed\` are a \`purchase\` of their own, with the tracking
 ${config("{ meta: { enabled: true, storeName: 'shop' } }")}
 
 The 0.4.x \`analytics.providers.facebook.enabled: true\` turns it on too, and \`nextConfig.storeName\`
-is read when \`storeName\` is not set.`,
+is read when \`storeName\` is not set.
+
+\`blockedEvents\` keeps tracking events off Meta, by name:
+
+${config("{ meta: { enabled: true, blockedEvents: ['upsell_completed'] } }")}`,
     loads: `\`meta-*.js\` (about 2 KB), only when it is on. The SDK never loads the pixel: the page has its
 base code, without its \`fbq('track', 'PageView')\` line. Without \`fbq\` the SDK logs one warning and sends nothing.`,
     notes: `\`AddToCart\` is sent for the first add of the session only, the \`product_added_to_cart\` whose
@@ -504,7 +520,11 @@ destinations and warehouse tables built on 0.4.x keep working.`,
 
 ${config('{ rudderstack: { enabled: true } }')}
 
-The 0.4.x \`analytics.providers.rudderstack.enabled: true\` turns it on too.`,
+The 0.4.x \`analytics.providers.rudderstack.enabled: true\` turns it on too.
+
+\`blockedEvents\` keeps tracking events off RudderStack, by name:
+
+${config("{ rudderstack: { enabled: true, blockedEvents: ['upsell_completed'] } }")}`,
     loads: `\`rudderstack-*.js\` (about 3 KB), only when it is on. The SDK never loads RudderStack: the page has
 its JavaScript SDK snippet, whose \`ready()\` the SDK waits for. Without \`rudderanalytics\` the SDK
 logs one warning and sends nothing.`,

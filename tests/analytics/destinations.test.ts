@@ -33,6 +33,27 @@ describe('readDestinations', () => {
     expect(readDestinations()).toEqual({ gtm: false, ga4: true, meta: true, rudderstack: true, storeName: 'shop' });
   });
 
+  it.each(['ga4', 'meta', 'rudderstack'] as const)(
+    'keeps the tracking events in destinations.%s.blockedEvents off it',
+    (name) => {
+      configure({ [name]: { enabled: true, blockedEvents: ['upsell_completed', 7] } });
+      const blocked = readDestinations().blocked!;
+      expect(Object.keys(blocked)).toEqual([name]);
+      expect(blocked[name]!({ event_type: 'upsell_completed' } as never)).toEqual({
+        name: 'upsell_completed',
+        reason: 'in blockedEvents',
+      });
+      expect(blocked[name]!({ event_type: 'checkout_completed' } as never)).toBeUndefined();
+      configure({ [name]: { enabled: true, blockedEvents: [] } });
+      expect(readDestinations().blocked).toBeUndefined();
+    },
+  );
+
+  it('reads destinations.gtm.blockedEvents as the names to keep off window.dataLayer', () => {
+    configure({ gtm: { blockedEvents: ['checkout_started', 'dl_purchase'] } });
+    expect(readDestinations().blocked).toEqual({ dataLayer: ['checkout_started', 'dl_purchase'] });
+  });
+
   it('follows the 0.4.x options', () => {
     expect(readDestinations({ dataLayer: false })).toMatchObject({ gtm: false });
     expect(readDestinations({ meta: true, storeName: 'legacy' })).toEqual({
@@ -71,7 +92,7 @@ describe('startDestinations', () => {
     );
     expect(startLegacyDataLayer).toHaveBeenCalledWith(engine, { ...options, dataLayer: true });
     await vi.waitFor(() => {
-      expect(startGa4).toHaveBeenCalledWith(engine);
+      expect(startGa4).toHaveBeenCalledWith(engine, {});
       expect(startMeta).toHaveBeenCalledWith(engine, { storeName: 'shop' });
       expect(startRudderStack).toHaveBeenCalledWith(engine, { apiKey: 'pk' });
     });

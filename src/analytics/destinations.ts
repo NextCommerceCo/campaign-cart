@@ -3,7 +3,7 @@ import type { Engine } from '../engine/engine';
 import type { EngineEvent } from '../engine/events/bus';
 import type { Skip } from '../engine/tracking';
 
-type Switch = { enabled?: boolean } | undefined;
+type Switch = { enabled?: boolean; blockedEvents?: string[] } | undefined;
 
 /** Starts the `dl_*` data layer (compat/analytics, wired in by the chunk entry); returns its exit-intent handler. */
 export type DataLayerStart = (
@@ -25,9 +25,20 @@ export interface Destinations {
   meta: boolean;
   rudderstack: boolean;
   storeName?: string;
-  /** What each destination leaves out: `dl_*` names off `window.dataLayer`, tracking events off a vendor. */
-  blocked?: { dataLayer?: string[]; meta?: Skip; rudderstack?: Skip };
+  /** What each destination leaves out: names off `window.dataLayer`, tracking events off a vendor. */
+  blocked?: { dataLayer?: string[]; ga4?: Skip; meta?: Skip; rudderstack?: Skip };
 }
+
+/** `destinations.<name>.blockedEvents`: the tracking events, by name, that destination leaves out. */
+const blockedEvents = (names: unknown): string[] =>
+  Array.isArray(names) ? names.filter((name): name is string => typeof name === 'string') : [];
+
+const skipEvents = (names: string[]): Skip | undefined =>
+  names.length
+    ? ({ event_type }) => (names.includes(event_type) ? { name: event_type, reason: 'in blockedEvents' } : undefined)
+    : undefined;
+
+const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v)) as Partial<T>;
 
 /** `nextConfig.analytics.destinations`, over what the 0.4.x options asked for. GTM is on unless turned off. */
 export function readDestinations(
@@ -43,7 +54,14 @@ export function readDestinations(
     rudderstack: config.rudderstack?.enabled ?? legacy.rudderstack === true,
     ...(storeName && { storeName }),
   };
-  return destinations;
+  const gtm = blockedEvents(config.gtm?.blockedEvents);
+  const blocked: Destinations['blocked'] = defined({
+    dataLayer: gtm.length ? gtm : undefined,
+    ga4: skipEvents(blockedEvents(config.ga4?.blockedEvents)),
+    meta: skipEvents(blockedEvents(config.meta?.blockedEvents)),
+    rudderstack: skipEvents(blockedEvents(config.rudderstack?.blockedEvents)),
+  });
+  return Object.keys(blocked).length ? { ...destinations, blocked } : destinations;
 }
 
 /**
@@ -59,7 +77,7 @@ export function startDestinations(
 ): (e: EngineEvent) => void {
   const { blocked = {} } = destinations;
   const exitIntent = startDataLayer(engine, { ...options, dataLayer: destinations.gtm, blocked: blocked.dataLayer });
-  if (destinations.ga4) void import('../destinations/ga4').then((m) => m.startGa4(engine));
+  if (destinations.ga4) void import('../destinations/ga4').then((m) => m.startGa4(engine, { skip: blocked.ga4 }));
   if (destinations.meta)
     void import('../destinations/meta').then((m) =>
       m.startMeta(engine, { storeName: destinations.storeName, skip: blocked.meta }),

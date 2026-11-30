@@ -15,7 +15,7 @@ const skipBlocked = (names: string[]): Skip | undefined =>
 /**
  * @deprecated 0.4.x `analytics.providers.<gtm|facebook|rudderstack>.blockedEvents`: `dl_*` names, matched
  * verbatim, each kept from that one destination. Meta and RudderStack leave out the tracking event the name
- * is pushed for. Filter in your own tag or `next.analytics.on('*', fn)` instead.
+ * is pushed for. `analytics.destinations.<name>.blockedEvents` takes tracking event names instead.
  */
 export function legacyBlocked() {
   const gtm = blockedEvents('gtm');
