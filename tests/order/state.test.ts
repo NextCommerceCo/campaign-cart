@@ -261,21 +261,6 @@ describe('order', () => {
     expect(upsells().length + back.upsells().length).toBe(2);
   });
 
-  it('records the lines each accepted upsell added as one entry, kept across pages of the tab', async () => {
-    const session = new MemoryStorage();
-    const two = withUpsell(withUpsell(ORDER, 99, 1), 100, 1);
-    const three = withUpsell(two, 101, 2);
-    let accepts = 0;
-    const { engine, order } = await setup({ session, api: { upsell: () => json(accepts++ ? three : two) } });
-    await order.load('R1');
-    expect(await order.accept(PLAIN, '/up-1/')).toBe('accepted');
-    expect(engine.getState().order!.upsells).toEqual([['R1:99', 'R1:100']]);
-    const next = await setup({ session, api: { upsell: () => json(three), getOrder: () => json(two) } });
-    await next.order.load('R1');
-    expect(await next.order.accept(PLAIN, '/up-2/')).toBe('accepted');
-    expect(next.engine.getState().order!.upsells).toEqual([['R1:99', 'R1:100'], ['R1:101']]);
-  });
-
   it('keeps the order as it was paid on this page, after an upsell changes it, and never saves it', async () => {
     const session = new MemoryStorage();
     const local = new MemoryStorage();

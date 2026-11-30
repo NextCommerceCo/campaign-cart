@@ -1,18 +1,12 @@
 # Changelog
 
-## [0.5.2] — Unreleased — One Upsell Purchase per Accepted Upsell
+## [0.5.2] — Unreleased — GA4 blockedEvents and Address Suggestions
 
-Your page works without changes. Read Before you upgrade if a tag or report counts `dl_upsell_purchase`, or reads its `-US<n>` transaction id.
-
-### Before you upgrade
-
-- **An accepted upsell sends one `dl_upsell_purchase`, whatever it added.** An upsell that adds two products sends one push with both in `items` and their total as `value`; 0.5.0 and 0.5.1 sent one per product. GA4 and RudderStack get one `purchase` and one `Order Completed` the same way. ([#172](https://github.com/NextCommerceCo/campaign-cart/issues/172))
-- **`-US<n>` and `upsell_metadata.upsell_number` count accepted upsells again**, as in 0.4.x: `<ref_id>-US2` is the second upsell the shopper accepted. ([#172](https://github.com/NextCommerceCo/campaign-cart/issues/172))
+Your page works without changes.
 
 ### New
 
 - **`destinations.ga4.blockedEvents` keeps tracking events off GA4**, by name: `ga4: { enabled: true, blockedEvents: ['upsell_completed'] }`. See [Destinations](docs/guides/analytics-reference/destinations/overview.md#config). ([#171](https://github.com/NextCommerceCo/campaign-cart/issues/171))
-- **`upsell_completed` carries `upsell.lines`**, every line the upsell added. `upsell.line`, the first of them, is deprecated. ([#172](https://github.com/NextCommerceCo/campaign-cart/issues/172))
 
 ### Checkout
 

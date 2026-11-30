@@ -1,5 +1,5 @@
 import type { EventName } from '../engine/events/bus';
-import type { Order, OrderItem } from '../engine/events/orders';
+import type { Order } from '../engine/events/orders';
 import { appliedCodes, paidLineId, publicOrder, purchaseId, upsellId } from '../engine/order/order';
 import type { ApiOrder, ApiOrderLine } from '../engine/types';
 import type { Handlers, Report } from './report';
@@ -35,26 +35,6 @@ export function orderReports({ engine, emit, skip, once }: Report): Handlers {
     });
   };
 
-  /**
-   * The lines added after the order was paid, one group per accepted upsell, in the order's line order. Lines
-   * no accept of this tab recorded form one group of those already sent and one of the new.
-   */
-  const upsellsOf = (raw: ApiOrder, order: Order) => {
-    const recorded = engine.getState().order?.upsells ?? [];
-    const groups = new Map<string, { ids: string[]; lines: OrderItem[] }>();
-    (raw.lines ?? []).forEach((line, i) => {
-      if (paidWith(raw, line)) return;
-      const id = upsellId(raw, line);
-      const accept = recorded.findIndex((ids) => ids.includes(id));
-      const key = accept >= 0 ? `accept:${accept}` : once.sent('browser', id) ? 'sent' : 'new';
-      const group = groups.get(key) ?? { ids: [], lines: [] };
-      group.ids.push(id);
-      group.lines.push(order.lines[i]!);
-      groups.set(key, group);
-    });
-    return [...groups.values()].map((group, i) => ({ ...group, number: i + 1 }));
-  };
-
   return {
     'order.paid': ({ ref_id }) => {
       const raw = engine.getState().order?.paidOrder;
@@ -68,12 +48,16 @@ export function orderReports({ engine, emit, skip, once }: Report): Handlers {
       if (!raw) return skip('order.loaded', 'upsell_completed', 'The order is not in the state');
       purchaseOwed(raw);
       const order = orderOf(raw);
-      const upsells = upsellsOf(raw, order).filter((u) => u.ids.map((id) => once('browser', id)).some(Boolean));
+      const upsells = (raw.lines ?? [])
+        .map((line, i) => ({ id: upsellId(raw, line), line: order.lines[i]!, paid: paidWith(raw, line) }))
+        .filter((u) => !u.paid)
+        .map((u, i) => ({ ...u, number: i + 1 }))
+        .filter((u) => once('browser', u.id));
       if (!upsells.length) return skip('order.loaded', 'upsell_completed', 'No new accepted upsell');
-      for (const { number, lines } of upsells)
+      for (const { number, line } of upsells)
         emit(
           'upsell_completed',
-          { ...order, upsell: { number, lines, line: lines[0]! } },
+          { ...order, upsell: { number, line } },
           { trigger: 'order.loaded', reason: `Accepted upsell ${number}`, id: `${raw.ref_id}-US${number}` },
         );
     },

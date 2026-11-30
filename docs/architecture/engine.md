@@ -164,11 +164,9 @@ not in the reported list (localStorage, last 50), and adds the id as it sends it
 replays it within the page as `checkout_completed`. With the id it adds each `is_upsell` line the
 order has then (`paid:<ref>:<line>`), such as an order bump: those lines were paid with the order,
 so they are part of `checkout_completed`, also when it is sent on a later page. Upsell purchases
-are the other `is_upsell` lines, added after payment. `order.accept` keeps the lines each accept
-added as one entry of `order.upsells` (session storage, last 50); on `order.loaded` analytics sends
-one `upsell_completed` per entry, numbered by accept, and marks each line with `once('browser', …)`
-as it does, so a late or missing analytics chunk never uses them up. Lines no entry names (the
-accept was in another tab) are sent as one upsell. Nothing is queued across a redirect.
+are the other `is_upsell` lines, added after payment: analytics sends `upsell_completed` for each
+on `order.loaded` and marks it with `once('browser', …)` as it does, so a late or missing analytics
+chunk never uses them up. Nothing is queued across a redirect.
 
 ### 3.4.1 Order details
 

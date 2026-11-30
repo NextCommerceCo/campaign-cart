@@ -88,8 +88,8 @@ Every 0.4.43 attribute, method, event and config key is listed in
   to the page's `gtag` under GA4's own event names, which differ from the `dl_*` names a GTM tag
   reads. A property tagged through GTM needs no change; with both on it gets each event twice. See
   [GA4](analytics-reference/destinations/ga4.md).
-- `dl_upsell_purchase` is sent once per accepted upsell, with every product it added in `items`,
-  on the next page from the order's own lines; nothing is queued in sessionStorage. As in 0.4.x, a line the order was paid with (an order bump with
+- `dl_upsell_purchase` is sent on the next page from the order's own lines; nothing is queued in
+  sessionStorage. As in 0.4.x, a line the order was paid with (an order bump with
   `data-next-is-upsell="true"`) is in `dl_purchase`, not a `dl_upsell_purchase`.
 - `user_properties` carries:
 

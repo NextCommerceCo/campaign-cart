@@ -288,8 +288,8 @@ export class Engine {
     if (slice === 'campaign') this.local.set(this.campaignKey(), campaign);
     if (slice === 'debug' && debug) this.debugStore.set('debug', debug);
     if (slice === 'order' && order) {
-      const { refId, order: saved, loadedAt, accepted, upsells, coupon } = order;
-      this.session.set('order', { refId, order: saved, loadedAt, accepted, upsells, coupon });
+      const { refId, order: saved, loadedAt, accepted, coupon } = order;
+      this.session.set('order', { refId, order: saved, loadedAt, accepted, coupon });
     }
     const pick = this.persisted[slice];
     if (pick && this.state[slice]) this.session.set(slice, pick(this.state[slice] as never));

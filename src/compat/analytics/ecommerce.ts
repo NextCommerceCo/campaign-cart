@@ -100,17 +100,16 @@ export const purchase = (
   };
 };
 
-/** GA4's `purchase` params for the lines one accepted upsell added to the order. */
-export const upsellPurchase = (engine: Engine, order: ApiOrder, lines: ApiOrderLine[], transaction: string) => {
-  const incl = taxIncluded(engine, order);
-  const items = lines.map((l, i) => orderItem(engine, order, l, i, incl));
+/** GA4's `purchase` params for one accepted upsell line of the order. */
+export const upsellPurchase = (engine: Engine, order: ApiOrder, line: ApiOrderLine, transaction: string) => {
+  const item = orderItem(engine, order, line, 0, taxIncluded(engine, order));
   return {
-    currency: order.currency ?? currency(engine),
+    currency: item.currency,
     transaction_id: transaction,
-    value: valueOf(items),
+    value: valueOf([item]),
     tax: 0,
     shipping: 0,
     affiliation: 'Upsell' as const,
-    items,
+    items: [item],
   };
 };

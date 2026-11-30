@@ -13,7 +13,6 @@ import {
   paymentMethodCode,
   publicOrder,
   reportPaid,
-  upsellId,
 } from '../engine/order/order';
 import { cardLines, pickedCard } from '../engine/cart/selectors';
 import { latestWins } from '../engine/runtime/flow';
@@ -28,8 +27,6 @@ export interface OrderState {
   status: 'idle' | 'loading' | 'ready' | 'failed' | 'accepting';
   error?: CheckoutError;
   accepted: string[];
-  /** The lines each accepted upsell added, as their `upsellId`: one entry per accept. */
-  upsells: string[][];
   /** The codes the checkout sent with the order: `code` is the first, `codes` the shopper's own. */
   coupon?: { refId: string; code?: string; codes: string[] };
   /** The order as it was when `order.paid` was sent, before any upsell; never saved. */
@@ -133,15 +130,12 @@ function settle(ctx: Context, cart: CartActions, order: ApiOrder): void {
   if (completed) ctx.emit('checkout.completed', { ...completed, ref_id: order.ref_id });
 }
 
-function upsellAdded(ctx: Context, before: ApiOrder, updated: ApiOrder, key: string, upsell: Upsell): Accepted {
-  const known = new Set((before.lines ?? []).map((l) => String(l.id)));
-  const added = (updated.lines ?? []).filter((l) => l.is_upsell && !known.has(String(l.id)));
+function upsellAdded(ctx: Context, updated: ApiOrder, key: string, upsell: Upsell): Accepted {
   setOrder(ctx, {
     order: updated,
     loadedAt: ctx.now(),
     status: 'ready',
     accepted: [...orderOf(ctx).accepted, key].slice(-50),
-    ...(added.length && { upsells: [...orderOf(ctx).upsells, added.map((l) => upsellId(updated, l))].slice(-50) }),
   });
   ctx.emit('upsell.accepted', upsell);
   ctx.emit('order.updated', publicOrder(updated, appliedCodes(updated, orderOf(ctx).coupon)));
@@ -160,7 +154,7 @@ async function upsellFailed(
     const after = await fetchOrder(ctx, refId).catch(() => undefined);
     if (after && hasOfferLines(order, after, sent.body, ctx.getPackage)) {
       ctx.log.info(`upsell.add failed (${code}), but the order now has the upsell: accepted`);
-      return upsellAdded(ctx, order, after, sent.key, upsell);
+      return upsellAdded(ctx, after, sent.key, upsell);
     }
   }
   setOrder(ctx, { status: 'ready', error: orderError(err) });
@@ -188,7 +182,7 @@ function reportPaymentFailed(ctx: Context, ledger: Ledger): void {
 
 export function createOrder(ctx: Context, cart: CartActions) {
   const loads = latestWins();
-  setOrder(ctx, { status: 'idle', accepted: [], upsells: [], ...ctx.saved<Partial<OrderState>>('order') });
+  setOrder(ctx, { status: 'idle', accepted: [], ...ctx.saved<Partial<OrderState>>('order') });
   const ledger = createLedger(ctx);
 
   return {
@@ -256,7 +250,7 @@ export function createOrder(ctx: Context, cart: CartActions) {
           currency: upsell.currency,
           ...(card?.vouchers.length && { vouchers: card.vouchers }),
         });
-        return upsellAdded(ctx, order, updated, key, upsell);
+        return upsellAdded(ctx, updated, key, upsell);
       } catch (err) {
         return upsellFailed(ctx, err, { order, refId, key, body, upsell });
       }
