@@ -17,6 +17,7 @@ import { bindBilling, cloneBillingRows } from './address/billing';
 import { bindExpress } from './payment/express';
 import { bindPaymentWidget } from './payment/widget';
 import { bindFields, type Fields, phoneRequired, scanFields, syncFields } from './form/fields';
+import { rulesOf } from './form/names';
 import { bindLabels } from './form/labels';
 import type { Checkout } from '../engine/events/checkout';
 import type { CheckoutHooks } from './hooks';
@@ -143,7 +144,8 @@ function errorText(state: CheckoutState, fields: Fields, box: string): string {
     .sort((a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1));
   const parts = [];
   if (state.errors.form) parts.push(formText(state.errors.form));
-  if (unshown.length) parts.push(formText({ code: 'unshown' }, { fields: unshown.map((n) => label(n)).join(', ') }));
+  if (unshown.length)
+    parts.push(formText({ code: 'unshown' }, { fields: unshown.map((n) => label(n, rulesOf(state, n))).join(', ') }));
   const text = parts.join(' ');
   return box === 'express' && text && !state.errors.form?.field ? expressText(text) : text;
 }
