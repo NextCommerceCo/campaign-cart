@@ -34,3 +34,6 @@ English. Every key, its default in each language and how to override it:
 | A declined payment                               | `payment.errors.<code>`, else `payment.errors.generic` ([Payment errors](https://i18n-rules-docs.next-commerce.workers.dev/reference/payment-errors/)) |
 | The address suggestions' header and close button | `checkout.address_suggestions.title`, `checkout.address_suggestions.close`                                                                             |
 | An order the API refused by field                | `order.errors.<field>` (`lines`, `shipping_address`, `billing_address`, `user`, `payment_detail`), else `order.errors.generic`                         |
+
+The error box's other messages have no key and read in English: too many requests, a server
+error, an empty cart, a failed express payment.
