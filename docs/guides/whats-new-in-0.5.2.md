@@ -25,6 +25,10 @@ One new setting for every destination and one checkout fix. Your page works with
   The 0.4.x `analytics.providers.<name>.blockedEvents` still works as it did, with `dl_*` names.
   [Destinations](analytics-reference/destinations/overview.md#config)
 
+- **A translated header for address suggestions.** The header reads `Suggestions` unless
+  `checkout.address_suggestions.title` is set, in the page's `translations` or by the address service.
+  [Language](attribute-reference/setup/language.md)
+
 ## Fixed
 
 - Address suggestions stay closed once the shopper has left the address field. A lookup that

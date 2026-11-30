@@ -712,6 +712,31 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     delete (window as unknown as { nextConfig?: unknown }).nextConfig;
   });
 
+  it('titles the address suggestions in English, or with the text of checkout.address_suggestions.title', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
+    const suggest = async (options?: Parameters<typeof mount>[1]) => {
+      const { field } = await mount('olympus/checkout.html', options);
+      const input = field('address1');
+      input.focus();
+      input.value = '1 Main';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 350));
+      const box = document.querySelector<HTMLElement>('.pac-container-nextcommerce')!;
+      const shown = {
+        title: box.style.getPropertyValue('--next-suggestions-title'),
+        close: box.querySelector('button')!.getAttribute('aria-label'),
+      };
+      input.blur();
+      return shown;
+    };
+    expect(await suggest()).toEqual({ title: '"Suggestions"', close: 'Close suggestions' });
+    const translations = {
+      en: { 'checkout.address_suggestions.title': 'Sugestões "aqui"', 'checkout.address_suggestions.close': 'Fechar' },
+    };
+    expect(await suggest({ translations })).toEqual({ title: '"Sugestões \\"aqui\\""', close: 'Fechar' });
+    delete (window as unknown as { nextConfig?: unknown }).nextConfig;
+  });
+
   it('keeps the address suggestions closed when the field is left before they arrive, and shows them on return', async () => {
     (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
     const { field, api } = await mount('olympus/checkout.html');
