@@ -18,7 +18,7 @@ type Options = {
   apiKey: string;
   version: string;
   dataLayer?: boolean;
-  /** The `dl_*` names 0.4.x `providers.gtm.blockedEvents` keeps off `window.dataLayer`. */
+  /** The names `blockedEvents` keeps off `window.dataLayer`: a `dl_*` name, or the tracking event it is pushed for. */
   blocked?: string[];
 };
 
@@ -111,6 +111,8 @@ export function startLegacyDataLayer(engine: Engine, options: Options): (e: Engi
     ...fields,
   });
 
+  const blocked = new Set((options.blocked ?? []).map((name) => (NAMES as Record<string, string>)[name] ?? name));
+
   const deliver = startDestination<Win, DataLayerPush>(engine, {
     destination: 'NextDataLayer',
     vendor: () => win,
@@ -140,7 +142,7 @@ export function startLegacyDataLayer(engine: Engine, options: Options): (e: Engi
       if (!out) return false;
       w.NextDataLayer!.push(out);
       if (options.dataLayer === false) return;
-      if (options.blocked?.includes(out.event))
+      if (blocked.has(out.event))
         return void engine.log.debug(`destination dataLayer ${out.event} not sent: ${BLOCKED}`, {
           trace: 'destination',
           destination: 'dataLayer',

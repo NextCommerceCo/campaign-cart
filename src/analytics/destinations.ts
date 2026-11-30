@@ -3,7 +3,7 @@ import type { Engine } from '../engine/engine';
 import type { EngineEvent } from '../engine/events/bus';
 import type { Skip } from '../engine/tracking';
 
-type Switch = { enabled?: boolean } | undefined;
+type Switch = { enabled?: boolean; blockedEvents?: string[] } | undefined;
 
 /** Starts the `dl_*` data layer (compat/analytics, wired in by the chunk entry); returns its exit-intent handler. */
 export type DataLayerStart = (
@@ -13,7 +13,7 @@ export type DataLayerStart = (
 
 interface DestinationsConfig {
   gtm?: Switch;
-  ga4?: Switch & { blockedEvents?: string[] };
+  ga4?: Switch;
   meta?: Switch & { storeName?: string };
   rudderstack?: Switch;
 }
@@ -25,17 +25,20 @@ export interface Destinations {
   meta: boolean;
   rudderstack: boolean;
   storeName?: string;
-  /** What each destination leaves out: `dl_*` names off `window.dataLayer`, tracking events off a vendor. */
+  /** What each destination leaves out: names off `window.dataLayer`, tracking events off a vendor. */
   blocked?: { dataLayer?: string[]; ga4?: Skip; meta?: Skip; rudderstack?: Skip };
 }
 
 /** `destinations.<name>.blockedEvents`: the tracking events, by name, that destination leaves out. */
-const skipEvents = (names: unknown): Skip | undefined => {
-  const list = Array.isArray(names) ? names : [];
-  return list.length
-    ? ({ event_type }) => (list.includes(event_type) ? { name: event_type, reason: 'in blockedEvents' } : undefined)
+const blockedEvents = (names: unknown): string[] =>
+  Array.isArray(names) ? names.filter((name): name is string => typeof name === 'string') : [];
+
+const skipEvents = (names: string[]): Skip | undefined =>
+  names.length
+    ? ({ event_type }) => (names.includes(event_type) ? { name: event_type, reason: 'in blockedEvents' } : undefined)
     : undefined;
-};
+
+const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v)) as Partial<T>;
 
 /** `nextConfig.analytics.destinations`, over what the 0.4.x options asked for. GTM is on unless turned off. */
 export function readDestinations(
@@ -51,8 +54,14 @@ export function readDestinations(
     rudderstack: config.rudderstack?.enabled ?? legacy.rudderstack === true,
     ...(storeName && { storeName }),
   };
-  const ga4 = skipEvents(config.ga4?.blockedEvents);
-  return ga4 ? { ...destinations, blocked: { ga4 } } : destinations;
+  const gtm = blockedEvents(config.gtm?.blockedEvents);
+  const blocked: Destinations['blocked'] = defined({
+    dataLayer: gtm.length ? gtm : undefined,
+    ga4: skipEvents(blockedEvents(config.ga4?.blockedEvents)),
+    meta: skipEvents(blockedEvents(config.meta?.blockedEvents)),
+    rudderstack: skipEvents(blockedEvents(config.rudderstack?.blockedEvents)),
+  });
+  return Object.keys(blocked).length ? { ...destinations, blocked } : destinations;
 }
 
 /**

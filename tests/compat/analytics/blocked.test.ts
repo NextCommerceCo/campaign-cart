@@ -38,7 +38,11 @@ const track = (engine: Engine, type: TrackingName) =>
   } as TrackingEvent);
 
 /** Starts every 0.4.x provider with these `blockedEvents`, sends `type`, and returns what each destination got. */
-async function send(type: TrackingName, blockedEvents: Partial<Record<Provider, string[]>>) {
+async function send(
+  type: TrackingName,
+  blockedEvents: Partial<Record<Provider, string[]>>,
+  destinations?: Partial<Record<'gtm' | 'meta' | 'rudderstack', { blockedEvents: string[] }>>,
+) {
   const fbq = vi.fn();
   const ra = { page: vi.fn(), track: vi.fn(), identify: vi.fn() };
   win.fbq = fbq;
@@ -47,15 +51,16 @@ async function send(type: TrackingName, blockedEvents: Partial<Record<Provider, 
   win.nextConfig = {
     analytics: {
       providers: { gtm: enabled('gtm'), facebook: enabled('facebook'), rudderstack: enabled('rudderstack') },
+      ...(destinations && { destinations }),
     },
   };
-  const legacy = readLegacyAnalytics();
+  const read = readDestinations(readLegacyAnalytics());
   const { engine } = makeEngine();
   await engine.start();
   engine.attach((ctx) => ctx.update('order', { paidOrder: ORDER }));
   startDestinations(
     engine,
-    { ...readDestinations(legacy), blocked: legacyBlocked() },
+    { ...read, blocked: { ...legacyBlocked(), ...read.blocked } },
     { apiKey: 'pk_test', version: '1.0.0' },
     startLegacyDataLayer,
   );
@@ -140,5 +145,39 @@ describe('0.4.x blockedEvents', () => {
     const got = await send('checkout_completed', { facebook: ['purchase'], gtm: ['purchase'] });
     expect(got.meta).toContain('Purchase');
     expect(got.dataLayer).toContain('dl_purchase');
+  });
+});
+
+describe('destinations blockedEvents', () => {
+  it.each([
+    ['gtm', 'dataLayer'],
+    ['meta', 'meta'],
+    ['rudderstack', 'rudderstack'],
+  ] as const)('keeps checkout_started from %s only, by its tracking event name', async (destination, place) => {
+    const got = await send('checkout_started', {}, { [destination]: { blockedEvents: ['checkout_started'] } });
+    const sent = {
+      dataLayer: got.dataLayer.includes('dl_begin_checkout'),
+      meta: got.meta.includes('InitiateCheckout'),
+      rudderstack: got.rudderstack.includes('Checkout Started'),
+    };
+    expect(sent).toEqual({ dataLayer: true, meta: true, rudderstack: true, [place]: false });
+    expect(got.NextDataLayer).toContain('dl_begin_checkout');
+  });
+
+  it('keeps a dl_* name in destinations.gtm.blockedEvents off window.dataLayer', async () => {
+    const got = await send('checkout_started', {}, { gtm: { blockedEvents: ['dl_begin_checkout'] } });
+    expect(got.dataLayer).not.toContain('dl_begin_checkout');
+    expect(got.NextDataLayer).toContain('dl_begin_checkout');
+  });
+
+  it('leaves the 0.4.x list of another provider working beside it', async () => {
+    const got = await send(
+      'checkout_started',
+      { facebook: ['dl_begin_checkout'] },
+      { rudderstack: { blockedEvents: ['checkout_started'] } },
+    );
+    expect(got.meta).not.toContain('InitiateCheckout');
+    expect(got.rudderstack).not.toContain('Checkout Started');
+    expect(got.dataLayer).toContain('dl_begin_checkout');
   });
 });

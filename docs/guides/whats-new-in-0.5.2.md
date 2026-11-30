@@ -7,12 +7,12 @@ order: 3
 
 # What's new in 0.5.2
 
-One new setting for the GA4 destination and one checkout fix. Your page works without changes.
+One new setting for every destination and one checkout fix. Your page works without changes.
 
 ## New
 
-- **Keep an event off GA4.** `blockedEvents` now works for the GA4 destination too, by tracking
-  event name:
+- **Keep an event off one destination.** `destinations.<name>.blockedEvents` takes tracking event
+  names, for `gtm`, `ga4`, `meta` and `rudderstack`:
 
   ```js
   window.nextConfig = {
@@ -22,6 +22,7 @@ One new setting for the GA4 destination and one checkout fix. Your page works wi
   };
   ```
 
+  The 0.4.x `analytics.providers.<name>.blockedEvents` still works as it did, with `dl_*` names.
   [Destinations](analytics-reference/destinations/overview.md#config)
 
 ## Fixed

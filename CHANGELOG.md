@@ -1,12 +1,12 @@
 # Changelog
 
-## [0.5.2] — Unreleased — GA4 blockedEvents and Address Suggestions
+## [0.5.2] — Unreleased — blockedEvents for Every Destination and Address Suggestions
 
 Your page works without changes.
 
 ### New
 
-- **`destinations.ga4.blockedEvents` keeps tracking events off GA4**, by name: `ga4: { enabled: true, blockedEvents: ['upsell_completed'] }`. See [Destinations](docs/guides/analytics-reference/destinations/overview.md#config). ([#171](https://github.com/NextCommerceCo/campaign-cart/issues/171))
+- **`destinations.<name>.blockedEvents` keeps tracking events off one destination**, by name, for `gtm`, `ga4`, `meta` and `rudderstack`: `ga4: { enabled: true, blockedEvents: ['upsell_completed'] }`. The 0.4.x `analytics.providers.<name>.blockedEvents` still works as it did, with `dl_*` names. See [Destinations](docs/guides/analytics-reference/destinations/overview.md#config). ([#171](https://github.com/NextCommerceCo/campaign-cart/issues/171))
 
 ### Checkout
 
