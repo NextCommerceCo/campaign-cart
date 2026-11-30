@@ -7,7 +7,8 @@ order: 3
 
 # What's new in 0.5.2
 
-One new setting for every destination and one checkout fix. Your page works without changes.
+`blockedEvents` for every destination, a header for address suggestions that can be translated, and
+one checkout fix. Your page works without changes.
 
 ## New
 
