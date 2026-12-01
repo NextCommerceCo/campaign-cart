@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.2] — Unreleased — blockedEvents for Every Destination and Address Suggestions
+## [0.5.2] — 2026-12-01 — blockedEvents for Every Destination and Address Suggestions
 
 Your page works without changes.
 
