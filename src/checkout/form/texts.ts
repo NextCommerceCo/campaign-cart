@@ -34,6 +34,7 @@ const FIELD: Record<string, string> = {
 const CARD: Record<string, string> = {
   number: 'Enter a valid card number',
   cvv: 'Enter a valid security code',
+  cvv_cleared: 'Enter your security code again',
   month: 'Select an expiry month',
   year: 'Select an expiry year',
   expiry: 'Enter the expiry date as MM / YY',
@@ -66,9 +67,11 @@ const REFUSED: Record<string, string> = {
 const CARD_KEYS: Record<string, string> = {
   number: 'payment.card.number.errors.invalid',
   cvv: 'payment.card.cvv.errors.invalid',
+  cvv_cleared: 'payment.card.cvv.errors.cleared',
   month: 'payment.card.expiry_month.errors.blank',
   year: 'payment.card.expiry_year.errors.blank',
   expired: 'payment.card.expiry_month.errors.expired',
+  expiry: 'payment.card.expiry.errors.invalid',
 };
 
 const CARD_FIELDS: Record<string, string> = {
@@ -78,7 +81,22 @@ const CARD_FIELDS: Record<string, string> = {
   year: 'expiry_year',
 };
 
-const FORM_KEYS: Record<string, string> = { card_expired: 'payment.card.errors.session_expired' };
+const FORM_KEYS: Record<string, string> = {
+  too_many_requests: 'payment.errors.throttled',
+  auth: 'order.errors.auth',
+  invalid_order: 'order.errors.invalid',
+  server: 'order.errors.server',
+  failed: 'order.errors.failed',
+  card: 'payment.card.errors.invalid',
+  card_expired: 'payment.card.errors.session_expired',
+  empty_cart: 'order.errors.empty_cart',
+  unshown: 'order.errors.hidden_fields',
+  express: 'payment.errors.express',
+};
+
+/** `{name}` or i18n-rules' `{{name}}`, filled in. */
+const filled = (text: string, values: Record<string, string>) =>
+  Object.entries(values).reduce((t, [k, v]) => t.replace(`{{${k}}}`, v).replace(`{${k}}`, v), text);
 
 let page: Texts = {};
 let service: Texts | undefined;
@@ -127,8 +145,8 @@ export function formText(error: CheckoutError, fill: Record<string, string> = {}
       ? declineText(error)
       : error.field
         ? refusedOrder(error.field)
-        : (error.message ?? textOf(FORM_KEYS[error.code], FORM[error.code] ?? FORM.failed!));
-  return Object.entries(fill).reduce((t, [k, v]) => t.replace(`{${k}}`, v), text);
+        : (error.message ?? textOf(FORM_KEYS[error.code] ?? FORM_KEYS.failed, FORM[error.code] ?? FORM.failed!));
+  return filled(text, fill);
 }
 
 /** `checkout.errors` as a page reads it: each field's message under its name and key, and `payment`, the error box's. */
@@ -148,4 +166,5 @@ export const cardText = (problem: string) => textOf(CARD_KEYS[problem], CARD[pro
 export const refusedText = (field: string) =>
   textOf(`payment.card.${CARD_FIELDS[field]}.errors.invalid`, `Please enter a valid ${label(field).toLowerCase()}`);
 
-export const expressText = (message: string) => FORM.express!.replace('{message}', message.replace(/\.$/, ''));
+export const expressText = (message: string) =>
+  filled(textOf(FORM_KEYS.express, FORM.express!), { message: message.replace(/\.$/, '') });

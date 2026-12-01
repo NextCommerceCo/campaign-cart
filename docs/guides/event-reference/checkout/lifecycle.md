@@ -50,7 +50,7 @@ An express button (Apple Pay, Google Pay, PayPal, … in `data-next-express-chec
 wallet's details:
 
 - The form is not checked, only that the cart has lines.
-- PayPal, Apple Pay or Google Pay picked as the payment method in the form gets the checks the
+- PayPal, Apple Pay, Google Pay or Shop Pay picked as the payment method in the form gets the checks the
   0.4.x `nextConfig.paymentConfig.expressCheckout.requireValidation` asks for, or the full checks
   when it is unset. Klarna and the other methods get the full checks, like a card.
 
@@ -154,8 +154,12 @@ from `address.entered` on.
 
 - Only with the 0.4.x `nextConfig.addressConfig.enableAutocomplete`; the lookup runs 300 ms after
   the second word, or on focus, for the country picked (else `US`).
+- The list opens only while the address field has focus. Leaving the field stops the lookup; the
+  list shows when the shopper returns to it.
 - Picking one fills the fields through the form, so `address.entered` or `address.updated` follows
   once the address is valid.
+- The header reads `Suggestions`, or the text of `checkout.address_suggestions.title`
+  ([Language](../../attribute-reference/setup/language.md)).
 
 ### The checks
 

@@ -123,7 +123,7 @@ src/
                                    product and tax-basis guess (@deprecated)
     runtime/                       what the engine runs on: api.ts (the API; also maps order errors: one request less per
                                    lazy chunk), storage.ts, session.ts (the campaign session the NEXT analytics script
-                                   shares), log.ts (the one logger), flow.ts (latestWins, serialize), id.ts (event ids)
+                                   shares, one per campaign of a domain), log.ts (the one logger), flow.ts (latestWins, serialize), id.ts (event ids)
     visit/                         the visit: visit.ts (timers, exit-intent count: engine.visit), attribution.ts, params.ts
                                    (kept URL params), scope.ts (storage scope), geo.ts (the visitor's country; a chunk),
                                    debug-config.ts (a nextConfig tried from the debug panel)
@@ -243,10 +243,10 @@ src/
 | Chunk        | Loaded when                                                                                         | Budget (gzip) |
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------- |
 | loader       | always, inline                                                                                      | 2.5 KB        |
-| boot         | always                                                                                              | 26.1 KB       |
+| boot         | always                                                                                              | 26.5 KB       |
 | checkout     | `form[data-next-checkout]`                                                                          | 30 KB         |
 | order        | `[data-next-upsell]` or `order.*`                                                                   | 10 KB         |
-| analytics    | idle after ready                                                                                    | 8 KB          |
+| analytics    | idle after ready                                                                                    | 8.5 KB        |
 | ga4          | after analytics, when `destinations.ga4` is on                                                      | 2 KB          |
 | meta         | after analytics, when `destinations.meta` is on                                                     | 2 KB          |
 | rudderstack  | after analytics, when `destinations.rudderstack` is on                                              | 3 KB          |

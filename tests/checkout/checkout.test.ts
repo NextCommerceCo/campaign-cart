@@ -33,12 +33,14 @@ class FakeNextPayment {
   static refuse: Array<{ attribute?: string; message?: string }> | undefined;
   static submitted: Array<Record<string, string>> = [];
   static metadata: Record<string, string> | undefined;
+  static last: FakeNextPayment;
   onReady = () => {};
   onFieldStateChange = (_: unknown) => {};
   onValidation = (_: unknown) => {};
   onError = (_: unknown) => {};
   onTokenized = (_: unknown) => {};
   constructor() {
+    FakeNextPayment.last = this;
     queueMicrotask(() => this.onReady());
   }
   submit(card: Record<string, string>, options?: { metadata?: Record<string, string> }) {
@@ -371,6 +373,87 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     expect(orders()).toHaveLength(0);
   });
 
+  it('asks for the security code again, at its field, once the hosted field emptied it', async () => {
+    const { fill, card, submit, $, orders } = await mount('olympus/checkout.html');
+    const again = 'Enter your security code again';
+    const atField = () => document.querySelector('.next-error-label[data-next-error-for="cvv"]')?.textContent;
+    fill(SHIPPING);
+    card();
+    FakeNextPayment.last.onError({ message: 'Session ended', reason: 'timeout' });
+    expect(atField()).toBeUndefined();
+    FakeNextPayment.last.onError({ message: 'CVV expired after 3 minutes', reason: 'PCI DSS 3.2.3 TTL compliance' });
+    expect(atField()).toBe(again);
+    const scrolled = vi.fn();
+    $('#spreedly-cvv').scrollIntoView = scrolled;
+    await submit();
+    await flush();
+    expect(FakeNextPayment.submitted).toHaveLength(0);
+    expect([atField(), $('[data-next-component="credit-error-text"]').textContent]).toEqual([again, again]);
+    await new Promise((r) => setTimeout(r, 120));
+    expect(scrolled).toHaveBeenCalled();
+    FakeNextPayment.last.onFieldStateChange({ field: 'cvv', action: 'input', validCvv: true });
+    expect(atField()).toBeUndefined();
+    await submit();
+    await flush();
+    expect(orders()).toHaveLength(1);
+  });
+
+  describe('when the hosted field empties the security code', () => {
+    const again = 'Enter your security code again';
+    const atField = () => document.querySelector('.next-error-label[data-next-error-for="cvv"]')?.textContent;
+    const typed = { validNumber: true, validCvv: true, numberLength: 16, cvvLength: 3 };
+    const emptied = { validNumber: true, validCvv: false, numberLength: 16, cvvLength: 0 };
+
+    async function typedCard() {
+      const page = await mount('olympus/checkout.html');
+      page.fill(SHIPPING);
+      page.card();
+      const fields = FakeNextPayment.last;
+      fields.onFieldStateChange({ ...typed, field: 'cvv', action: 'focus' });
+      fields.onFieldStateChange({ ...typed, field: 'cvv', action: 'input' });
+      fields.onFieldStateChange({ ...typed, field: 'cvv', action: 'blur' });
+      return { ...page, fields };
+    }
+
+    it('asks for it again at its field as soon as the field reports it empty', async () => {
+      const { fields } = await typedCard();
+      fields.onFieldStateChange({ ...emptied, field: 'cvv', action: 'input' });
+      expect(atField()).toBe(again);
+    });
+
+    it('keeps asking when the field reports itself empty after the clear message', async () => {
+      const { fields } = await typedCard();
+      fields.onError({ message: 'CVV expired after 3 minutes', reason: 'PCI DSS 3.2.3 TTL compliance' });
+      fields.onFieldStateChange({ ...emptied, field: 'cvv', action: 'input' });
+      expect(atField()).toBe(again);
+    });
+
+    it('does not ask again when the shopper deletes it in the field', async () => {
+      const { fields } = await typedCard();
+      fields.onFieldStateChange({ ...typed, field: 'cvv', action: 'focus' });
+      fields.onFieldStateChange({ ...emptied, field: 'cvv', action: 'input' });
+      expect(atField()).toBeUndefined();
+    });
+
+    it('asks for it again on pay, not “required”, when payment.js refuses a code it reported typed', async () => {
+      const { fields, submit, $, orders } = await typedCard();
+      FakeNextPayment.refuse = [{ attribute: 'cvv', message: 'Security code is required' }];
+      await submit();
+      await flush();
+      expect([atField(), $('[data-next-component="credit-error-text"]').textContent]).toEqual([again, again]);
+      FakeNextPayment.refuse = undefined;
+      await submit();
+      await flush();
+      expect(FakeNextPayment.submitted).toHaveLength(1);
+      expect(atField()).toBe(again);
+      fields.onFieldStateChange({ ...typed, field: 'cvv', action: 'input' });
+      expect(atField()).toBeUndefined();
+      await submit();
+      await flush();
+      expect(orders()).toHaveLength(1);
+    });
+  });
+
   it('words what payment.js refused without a message in the page’s translations', async () => {
     const { fill, card, submit, $ } = await mount('olympus/checkout.html', {
       locale: 'th-TH',
@@ -382,6 +465,27 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     await submit();
     await flush();
     expect($('.next-error-label[data-next-error-for="number"]').textContent).toBe('กรุณากรอกหมายเลขบัตรให้ถูกต้อง');
+  });
+
+  it('pays by SEPA under `sepa_debit`, the code the page and the orders API share', async () => {
+    const { fill, submit, orders, $ } = await mount('starter/olympus-checkout.html', {
+      campaign: {
+        available_payment_methods: [
+          ...CAMPAIGN.available_payment_methods!,
+          { code: 'sepa_debit', label: 'SEPA Direct Debit' },
+        ],
+      },
+    });
+    expect($('[data-next-payment-method="sepa_debit"]').classList.contains('next-hidden')).toBe(false);
+    const sepa = $('input[name="payment_method"][value="sepa_debit"]');
+    sepa.checked = true;
+    sepa.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect($('[data-next-payment-method="sepa_debit"]').classList.contains('next-selected')).toBe(true);
+    fill(SHIPPING);
+    await submit();
+    await flush();
+    expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'sepa_debit' });
   });
 
   it('pays by Klarna without touching the card form', async () => {
@@ -514,6 +618,54 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     expect(off.orders()).toHaveLength(1);
   });
 
+  it('draws an express button for each method the campaign offers, by name when the SDK has no logo for it', async () => {
+    const page = await mount('olympus/checkout.html', {
+      campaign: {
+        available_express_payment_methods: [
+          ...CAMPAIGN.available_express_payment_methods!,
+          { code: 'link', label: 'Link' },
+          { code: 'acme_pay', label: 'Acme Pay' },
+        ],
+      },
+    });
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-next-express-checkout]')];
+    expect(buttons.map((b) => b.getAttribute('data-next-express-checkout'))).toEqual([
+      'paypal',
+      'apple_pay',
+      'link',
+      'acme_pay',
+    ]);
+    expect(buttons.slice(0, 3).every((b) => b.querySelector('svg'))).toBe(true);
+    expect(buttons[2]!.classList).toContain('cc-link');
+    expect(buttons[3]!.querySelector('.payment-btn__label')?.textContent).toBe('Acme Pay');
+    buttons[3]!.click();
+    await flush();
+    await flush();
+    expect(page.orders()[0]!.body.payment_detail).toMatchObject({ payment_method: 'acme_pay' });
+  });
+
+  it('applies the same checks to Shop Pay picked in the form, as 0.4.x did', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = {
+      paymentConfig: { expressCheckout: { requireValidation: true, requiredFields: ['email'] } },
+    };
+    const page = await mount('olympus/checkout.html', {
+      campaign: {
+        available_payment_methods: [...CAMPAIGN.available_payment_methods!, { code: 'shop_pay', label: 'Shop Pay' }],
+      },
+      markup: (body) =>
+        body
+          .querySelector('input[name="payment_method"][value="paypal"]')!
+          .insertAdjacentHTML('afterend', '<input type="radio" name="payment_method" value="shop_pay">'),
+    });
+    const radio = page.$('input[name="payment_method"][value="shop_pay"]');
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    page.type('email', 'jane@example.com');
+    await page.submit();
+    expect(page.orders()).toHaveLength(1);
+    expect(page.orders()[0]!.body.payment_detail).toMatchObject({ payment_method: 'shop_pay' });
+  });
+
   it('keeps the states and express order nextConfig.addressConfig and paymentConfig ask for, like 0.4.x', async () => {
     (window as unknown as { nextConfig: unknown }).nextConfig = {
       addressConfig: { dontShowStates: ['NY'] },
@@ -557,6 +709,72 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       'NY',
     ]);
     expect(engine.getState().checkout!.fields).toMatchObject({ line1: '1 Main St', city: 'Austin', state: 'NY' });
+    delete (window as unknown as { nextConfig?: unknown }).nextConfig;
+  });
+
+  it('writes the error box from text keys, and its field names as the country calls them', async () => {
+    const hide = (body: HTMLElement) =>
+      body.querySelector<HTMLElement>('[data-next-checkout-field="postal"]')!.style.setProperty('display', 'none');
+    const english = await mount('olympus/checkout.html', { markup: hide });
+    await english.submit();
+    expect(english.$('[data-next-component="credit-error-text"]').textContent).toBe(
+      'Please check the following fields: City, State, ZIP Code',
+    );
+    const translated = await mount('olympus/checkout.html', {
+      markup: hide,
+      translations: { en: { 'order.errors.hidden_fields': 'Verifique: {{fields}}' } },
+    });
+    await translated.submit();
+    expect(translated.$('[data-next-component="credit-error-text"]').textContent).toBe(
+      'Verifique: City, State, ZIP Code',
+    );
+  });
+
+  it('titles the address suggestions in English, or with the text of checkout.address_suggestions.title', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
+    const suggest = async (options?: Parameters<typeof mount>[1]) => {
+      const { field } = await mount('olympus/checkout.html', options);
+      const input = field('address1');
+      input.focus();
+      input.value = '1 Main';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 350));
+      const box = document.querySelector<HTMLElement>('.pac-container-nextcommerce')!;
+      const shown = {
+        title: box.style.getPropertyValue('--next-suggestions-title'),
+        close: box.querySelector('button')!.getAttribute('aria-label'),
+      };
+      input.blur();
+      return shown;
+    };
+    expect(await suggest()).toEqual({ title: '"Suggestions"', close: 'Close suggestions' });
+    const translations = {
+      en: { 'checkout.address_suggestions.title': 'Sugestões "aqui"', 'checkout.address_suggestions.close': 'Fechar' },
+    };
+    expect(await suggest({ translations })).toEqual({ title: '"Sugestões \\"aqui\\""', close: 'Fechar' });
+    delete (window as unknown as { nextConfig?: unknown }).nextConfig;
+  });
+
+  it('keeps the address suggestions closed when the field is left before they arrive, and shows them on return', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
+    const { field, api } = await mount('olympus/checkout.html');
+    const input = field('address1');
+    const lookups = () => api.calls.filter((c) => c.url.includes('/addresses/autocomplete/'));
+    const open = () =>
+      [...document.querySelectorAll<HTMLElement>('.pac-container-nextcommerce')].filter(
+        (box) => box.style.display === 'block',
+      );
+    input.focus();
+    input.value = '1 Main';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    field('city').focus();
+    await new Promise((r) => setTimeout(r, 350));
+    expect(lookups()).toHaveLength(0);
+    expect(open()).toHaveLength(0);
+    input.focus();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(lookups()).toHaveLength(1);
+    expect(open()).toHaveLength(1);
     delete (window as unknown as { nextConfig?: unknown }).nextConfig;
   });
 
@@ -930,7 +1148,7 @@ describe('SDK-built address blocks (starter templates, data-next-address)', () =
       'Select an expiry year',
     ]);
     expect($('[data-next-component="credit-error-text"]').textContent).toBe(
-      'Please check the following fields: City, State or province, Postal code',
+      'Please check the following fields: City, State, ZIP Code',
     );
   });
 

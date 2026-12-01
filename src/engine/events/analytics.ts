@@ -46,7 +46,7 @@ export interface TrackingMap {
    */
   cart_updated: Cart;
   /**
-   * Once per checkout, when its form is ready.
+   * Once per checkout, when its form is ready and the cart is priced: after the cart's `product_added_to_cart`.
    * @group Checkout
    */
   checkout_started: Checkout;
@@ -159,7 +159,7 @@ export interface AnalyticsTrace {
 
 export interface DestinationTrace {
   trace: 'destination';
-  destination: 'NextDataLayer' | 'ga4' | 'meta' | 'rudderstack';
+  destination: 'NextDataLayer' | 'dataLayer' | 'ga4' | 'meta' | 'rudderstack';
   name: string;
   /** None on a push no tracking event made (exit intent). */
   tracking?: TrackingName;

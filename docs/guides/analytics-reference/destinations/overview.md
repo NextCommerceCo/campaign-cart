@@ -28,9 +28,10 @@ The Meta destination sends `PageView` itself, as 0.4.x did. A page that keeps
 `fbq('track', 'PageView')` in its pixel base code sends it twice: remove that line.
 
 The `checkout_*` events carry the Checkout and `checkout_completed` the Order as `next.on` does,
-with the shopper's `user` and addresses. GTM, GA4 and Meta leave them out; RudderStack sends the
-`identify()` 0.4.x sent, with the email, name, phone and address; a listener picks what its vendor
-gets.
+with the shopper's `user` and addresses. GA4 and Meta leave them out; the `dl_*` pushes carry what
+0.4.x sent in `user_properties` ([Migrating from 0.4](../../migrating-from-0.4.md)); RudderStack sends
+the `identify()` 0.4.x sent, with the email, name, phone and address; a listener picks what its
+vendor gets.
 
 ## Config
 
@@ -49,23 +50,25 @@ gets.
 </script>
 ```
 
-| Setting                                  | Effect                                                                        |
-| ---------------------------------------- | ----------------------------------------------------------------------------- |
-| `analytics.enabled: false`               | No analytics at all: no chunk loads and `next.analytics.on` receives nothing  |
-| `destinations.gtm.enabled: false`        | Nothing on `window.dataLayer`; pushes still reach `window.NextDataLayer`      |
-| `destinations.ga4.enabled: true`         | Tracking events go to `gtag`                                                  |
-| `destinations.meta.enabled: true`        | Tracking events go to `fbq`; `storeName` sets an order's `Purchase` `eventID` |
-| `destinations.rudderstack.enabled: true` | Tracking events go to `rudderanalytics`, as 0.4.x sent them                   |
+| Setting                                    | Effect                                                                                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analytics.enabled: false`                 | No analytics at all: no chunk loads and `next.analytics.on` receives nothing                                                                             |
+| `destinations.gtm.enabled: false`          | Nothing on `window.dataLayer`; pushes still reach `window.NextDataLayer`                                                                                 |
+| `destinations.ga4.enabled: true`           | Tracking events go to `gtag`                                                                                                                             |
+| `destinations.meta.enabled: true`          | Tracking events go to `fbq`; `storeName` sets an order's `Purchase` `eventID`                                                                            |
+| `destinations.rudderstack.enabled: true`   | Tracking events go to `rudderanalytics`, as 0.4.x sent them                                                                                              |
+| `destinations.<name>.blockedEvents: [...]` | The tracking events named, such as `upsell_completed`, stay off that destination. For `gtm` they stay off `window.dataLayer`, not `window.NextDataLayer` |
 
 The 0.4.x keys still work under `destinations`, which wins when both are set:
 
-| 0.4.x                                     | Reads as                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| `analytics.providers.gtm.enabled`         | `destinations.gtm.enabled`                                        |
-| `analytics.providers.facebook.enabled`    | `destinations.meta.enabled`                                       |
-| `nextConfig.storeName`                    | `destinations.meta.storeName`                                     |
-| `analytics.providers.rudderstack.enabled` | `destinations.rudderstack.enabled`                                |
-| `analytics.providers.custom`              | Nothing: the SDK logs a warning. Send from a [listener](#by-hand) |
+| 0.4.x                                                            | Reads as                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `analytics.providers.gtm.enabled`                                | `destinations.gtm.enabled`                                               |
+| `analytics.providers.facebook.enabled`                           | `destinations.meta.enabled`                                              |
+| `nextConfig.storeName`                                           | `destinations.meta.storeName`                                            |
+| `analytics.providers.rudderstack.enabled`                        | `destinations.rudderstack.enabled`                                       |
+| `analytics.providers.<gtm\|facebook\|rudderstack>.blockedEvents` | `destinations.<gtm\|meta\|rudderstack>.blockedEvents`, with `dl_*` names |
+| `analytics.providers.custom`                                     | Nothing: the SDK logs a warning. Send from a [listener](#by-hand)        |
 
 ## By hand
 

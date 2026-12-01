@@ -26,23 +26,33 @@ That page adds package 42 to a cart, shows its price in the campaign's currency,
 
 ## Where to go next
 
-**[Quickstart](./guides/quickstart.md)**: a whole landing page to copy, line by line. **[Recipes](./guides/recipes/bundle-tiers.md)**: one common task per page: bundle tiers, order bumps, variants, coupons, upsells, the receipt.
+### Start
 
-**[What 0.5 improves](./guides/whats-new-in-0.5.md)**: about 5× less JavaScript on a landing page, prices sooner, events shaped like webhooks.
+| You are                  | Read                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Building a new page      | [Quickstart](./guides/quickstart.md): a whole landing page to copy                             |
+| Moving a page from 0.4.x | [Migrating from 0.4.x](./guides/migrating-from-0.4.md): what changes for a page builder        |
+| Upgrading within 0.5     | [What's new in 0.5.2](./guides/whats-new-in-0.5.2.md), [0.5.1](./guides/whats-new-in-0.5.1.md) |
+| Deciding on 0.5          | [What 0.5 improves](./guides/whats-new-in-0.5.md): less JavaScript, prices sooner              |
 
-**[What's new in 0.5.1](./guides/whats-new-in-0.5.1.md)**: prices that show which dollar, and fixes for purchases and tracking.
+### Build a page
 
-**[Migrating from 0.4.x](./guides/migrating-from-0.4.md)**: pages built for 0.4.x keep working. This lists what changes for a page builder.
+| Step               | Page                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| Landing or presell | [Landing and Presell](./guides/building-pages/landing-and-presell.md)                                 |
+| Checkout           | [Checkout](./guides/building-pages/checkout-page.md), [Payments](./guides/building-pages/payments.md) |
+| Upsell             | [Upsell](./guides/building-pages/upsell-page.md)                                                      |
+| Receipt            | [Receipt](./guides/building-pages/receipt-page.md)                                                    |
+| One common task    | [Recipes](./guides/recipes/bundle-tiers.md): bundle tiers, order bumps, variants, coupons             |
 
-**Building Pages**: one page per step of a funnel: [Landing and Presell](./guides/building-pages/landing-and-presell.md), [Checkout](./guides/building-pages/checkout-page.md), [Upsell](./guides/building-pages/upsell-page.md) and [Receipt](./guides/building-pages/receipt-page.md).
+### Look something up
 
-**Reference**: [Attributes](./guides/attributes.md) for everything the SDK reads from a page, [JavaScript API](./guides/javascript-api.md) for `window.next`, and [Events](./guides/events.md) for what `next.on` and `next.analytics.on` receive.
+| You have                | Read                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| An attribute in markup  | [Attributes](./guides/attributes.md)                                                                             |
+| A `window.next` method  | [JavaScript API](./guides/javascript-api.md), [`window.next`](/nextapi)                                          |
+| An event from `next.on` | [Events](./guides/events.md), [Event Reference](./guides/events.md#event-reference), [event envelope](/sdkevent) |
 
-**[Event Reference](./guides/events.md#event-reference)**: every event `next.on` receives, with its fields and an example. [`window.next`](/nextapi) and the [event envelope](/sdkevent) are generated from the source.
-
-## Reading this site
-
-- [**Start Here**](./guides/migrating-from-0.4.md) is for a page moving from 0.4.x.
-- **Attributes**, **Events** and **JavaScript API**, picked with the switcher above the sidebar, are for looking things up mid-build: an [attribute](./guides/attributes.md) you found in markup, a [method](./guides/javascript-api.md), an [event](./guides/events.md).
-- The **Event Reference** is generated from the SDK's types, so its fields always match the shipped code.
-- The version selector at the top of the page switches between released SDK versions. A page pinned to an older version documents that version, not this one.
+The switcher above the sidebar moves between Guides, Attributes, Events and JavaScript API. The
+version selector at the top switches between released SDK versions; a page pinned to an older
+version documents that version.

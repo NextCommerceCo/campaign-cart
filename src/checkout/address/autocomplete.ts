@@ -1,6 +1,7 @@
 import type { CheckoutActions } from '../state/checkout';
 import type { AddressSuggestion } from '../../engine/types';
 import type { Fields } from '../form/fields';
+import { textOf } from '../form/texts';
 
 const DEBOUNCE = 300;
 const searchable = (text: string) => /\S\s+\S/.test(text);
@@ -29,7 +30,7 @@ function closeButton(onClose: () => void): HTMLButtonElement {
     className: 'pac-close-button',
     textContent: '×',
   });
-  button.setAttribute('aria-label', 'Close suggestions');
+  button.setAttribute('aria-label', textOf('checkout.address_suggestions.close', 'Close suggestions'));
   button.style.cssText =
     'position:absolute;top:.4rem;right:.75rem;background:none;border:none;font-size:20px;line-height:24px;color:#6b7280;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;border-radius:4px;width:24px;height:24px';
   button.addEventListener('click', onClose);
@@ -133,6 +134,10 @@ function suggestionList(input: HTMLInputElement, choose: (s: AddressSuggestion) 
     close();
     box = Object.assign(document.createElement('div'), { className: 'pac-container-nextcommerce pac-logo' });
     box.style.cssText = 'display:none;position:absolute;z-index:9999';
+    box.style.setProperty(
+      '--next-suggestions-title',
+      JSON.stringify(textOf('checkout.address_suggestions.title', 'Suggestions')),
+    );
     box.addEventListener('mousedown', (e) => e.preventDefault());
     document.addEventListener('click', outside);
     document.body.append(box);
@@ -192,7 +197,7 @@ function attach(
     const found = await search(query, country(), signal);
     if (signal.aborted) return;
     last = { query, results: found };
-    list.show(query, found);
+    if (document.activeElement === input) list.show(query, found);
   };
 
   input.addEventListener('keydown', (e) => {
@@ -216,6 +221,8 @@ function attach(
     } else if (searchable(input.value)) void lookup(input.value);
   });
   input.addEventListener('blur', () => {
+    clearTimeout(timer);
+    controller?.abort();
     if (!navigating) list.close();
     navigating = false;
   });

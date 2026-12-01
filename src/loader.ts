@@ -1,5 +1,5 @@
-import { announceLegacyLoaded, legacyGlobals } from './compat/config';
-import { campaignUrl, pagePreloads, readConfig } from './config';
+import { announceLegacyLoaded, keepLegacyVisitorId, legacyGlobals } from './compat/config';
+import { campaignUrl, keepCurrency, pagePreloads, readConfig, visitorCurrency } from './config';
 
 const STYLESHEET = 'campaign-cart.css';
 
@@ -14,14 +14,19 @@ if (!config.apiKey) {
   console.error('[next] no campaign key: add data-campaign="pk_…" to the loader.js script tag');
   document.documentElement.setAttribute('data-next-error', 'config');
 } else {
-  const campaign = fetch(campaignUrl(config.apiBase, config.currency), {
-    headers: { Authorization: config.apiKey },
-  }).then((r) =>
-    r.ok
-      ? r.json()
-      : Promise.reject(Object.assign(new Error(`campaign request failed: ${r.status}`), { status: r.status })),
+  const load = (currency?: string) =>
+    fetch(campaignUrl(config.apiBase, currency), { headers: { Authorization: config.apiKey } }).then((r) =>
+      r.ok
+        ? r.json()
+        : Promise.reject(Object.assign(new Error(`campaign request failed: ${r.status}`), { status: r.status })),
+    );
+  const located = config.autoCurrency ? visitorCurrency(window) : undefined;
+  const campaign = located ? located.then(load) : load(config.currency);
+  campaign.then(
+    (answer: { currency?: string }) =>
+      config.currency && answer.currency && keepCurrency(window, config.apiKey, answer.currency),
+    () => {},
   );
-  campaign.catch(() => {});
 
   const parsed =
     document.readyState === 'loading'
@@ -43,7 +48,8 @@ if (!config.apiKey) {
     .then(async ({ boot }) => {
       announceLegacyLoaded(window);
       await parsed;
-      boot(config, campaign);
+      const next = boot(located ? { ...config, currency: await located } : config, campaign);
+      keepLegacyVisitorId(document, window, config.apiKey, next.context().session_id);
     })
     .catch((err) => {
       console.error('[next] failed to start', err);

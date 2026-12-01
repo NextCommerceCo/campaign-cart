@@ -1,6 +1,7 @@
 import type { TrackingMap } from '../engine/events/analytics';
 import type { EventName } from '../engine/events/bus';
 import type { Checkout } from '../engine/events/checkout';
+import { addPending } from './carts';
 import type { Handlers, Report } from './report';
 
 type OncePerCheckout = { [K in keyof TrackingMap]: TrackingMap[K] extends Checkout ? K : never }[keyof TrackingMap];
@@ -35,11 +36,25 @@ export function checkoutReports({ engine, emit, skip, once }: Report) {
       );
   };
 
+  const BEGIN = 'Once per checkout, when its form is ready, the cart is priced and its add is reported';
+  let owed = false;
+  const begin = (trigger: EventName, reason: string, unpriced = false) => {
+    const checkout = current();
+    const wait =
+      checkout.cart.total === undefined
+        ? 'The cart is not priced yet'
+        : addPending(engine)
+          ? 'product_added_to_cart has not been sent for the cart yet'
+          : undefined;
+    owed = !!wait && started() && !unpriced && !once.sent('checkout', 'checkout_started');
+    if (wait && owed) return skip(trigger, 'checkout_started', wait);
+    oncePerCheckout(trigger, 'checkout_started', () => checkout, reason);
+    shippingSteps(trigger);
+  };
+
   const handlers: Handlers = {
-    'checkout.started': (checkout, name) => {
-      oncePerCheckout(name, 'checkout_started', () => checkout, 'Once per checkout, when its form is ready');
-      shippingSteps(name);
-    },
+    'checkout.started': (_, name) => begin(name, BEGIN),
+    'cart.calculated': (_, name) => (owed ? begin(name, BEGIN) : undefined),
     'user.created': (_, name) =>
       emit('checkout_contact_info_submitted', current(), {
         trigger: name,
@@ -50,23 +65,20 @@ export function checkoutReports({ engine, emit, skip, once }: Report) {
       current().shipping_address
         ? shippingSteps(name)
         : skip(name, 'checkout_shipping_method_submitted', 'The shipping address is not valid yet'),
-    'checkout.submitted': (checkout, name) =>
+    'checkout.submitted': (checkout, name) => {
+      if (owed) begin(name, 'The cart was never priced before the submit', true);
       oncePerCheckout(
         name,
         'checkout_payment_info_submitted',
         () => checkout,
         'Once per checkout, when a submit passes its checks',
-      ),
+      );
+    },
   };
 
   const beginOwed = () => {
     if (started() && !once.sent('checkout', 'checkout_started'))
-      oncePerCheckout(
-        'checkout.started',
-        'checkout_started',
-        current,
-        'Not sent on the page that started this checkout',
-      );
+      return begin('checkout.started', 'Not sent on the page that started this checkout');
     shippingSteps('checkout.started');
   };
 

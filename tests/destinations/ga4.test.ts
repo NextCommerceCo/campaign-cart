@@ -200,6 +200,22 @@ describe('startGa4', () => {
     ]);
   });
 
+  it('leaves out an event its skip names, and logs it as skipped', () => {
+    const gtag = vi.fn();
+    win.gtag = gtag;
+    const engine = quietEngine();
+    startGa4(engine, {
+      skip: (e) =>
+        e.event_type === 'upsell_completed' ? { name: e.event_type, reason: 'in blockedEvents' } : undefined,
+    });
+    engine.events.emit('analytics', event('upsell_completed'));
+    engine.events.emit('analytics', event('checkout_completed'));
+    expect(gtag.mock.calls.map((c) => c[1])).toEqual(['purchase']);
+    expect(logged(engine, 'debug').map((e) => e.data)).toContainEqual(
+      expect.objectContaining({ destination: 'ga4', name: 'upsell_completed', skipped: 'in blockedEvents' }),
+    );
+  });
+
   it('warns once while the page has no Google tag and sends once it appears', () => {
     const engine = quietEngine();
     startGa4(engine);

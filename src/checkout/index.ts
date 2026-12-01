@@ -17,6 +17,7 @@ import { bindBilling, cloneBillingRows } from './address/billing';
 import { bindExpress } from './payment/express';
 import { bindPaymentWidget } from './payment/widget';
 import { bindFields, type Fields, phoneRequired, scanFields, syncFields } from './form/fields';
+import { rulesOf } from './form/names';
 import { bindLabels } from './form/labels';
 import type { Checkout } from '../engine/events/checkout';
 import type { CheckoutHooks } from './hooks';
@@ -122,12 +123,13 @@ function stepOf(engine: Engine, form: HTMLFormElement, page: string, stepUrl: st
   );
 }
 
-function focusFirstError(engine: Engine, fields: Fields): void {
+function focusFirstError(engine: Engine, fields: Fields, card?: Card): void {
   const errors = engine.getState().checkout?.errors ?? {};
   const first = [...fields].find(([name, el]) => errors[name] && shown(el))?.[1];
   setTimeout(() => {
-    first?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-    first?.focus({ preventScroll: true });
+    if (!first) return void card?.focus();
+    first.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    first.focus({ preventScroll: true });
   }, 100);
 }
 
@@ -142,7 +144,8 @@ function errorText(state: CheckoutState, fields: Fields, box: string): string {
     .sort((a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1));
   const parts = [];
   if (state.errors.form) parts.push(formText(state.errors.form));
-  if (unshown.length) parts.push(formText({ code: 'unshown' }, { fields: unshown.map((n) => label(n)).join(', ') }));
+  if (unshown.length)
+    parts.push(formText({ code: 'unshown' }, { fields: unshown.map((n) => label(n, rulesOf(state, n))).join(', ') }));
   const text = parts.join(' ');
   return box === 'express' && text && !state.errors.form?.field ? expressText(text) : text;
 }
@@ -244,7 +247,7 @@ function bindOrder(
     if (!order) {
       const errors = Object.keys(engine.getState().checkout?.errors ?? {});
       if (!expressMethod && box === 'card_token' && errors.some((name) => name !== 'form')) card?.check();
-      return focusFirstError(engine, fields);
+      return focusFirstError(engine, fields, box === 'card_token' ? card : undefined);
     }
     hooks.placed?.();
     navigate(redirectFor(order, successUrl(), current(), engine.getState().visit.params));

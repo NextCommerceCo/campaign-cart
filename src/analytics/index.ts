@@ -10,6 +10,7 @@ import { reportPage } from './pages';
 import { promotionReports } from './promotions';
 import { createReport, dispatch } from './report';
 import { startLegacyDataLayer } from '../compat/analytics';
+import { legacyBlocked } from '../compat/analytics/blocked';
 
 export interface AnalyticsOptions {
   apiKey: string;
@@ -27,9 +28,10 @@ const NEXT_CAMPAIGN_SCRIPT = 'https://campaigns.apps.29next.com/js/v1/campaign/'
 
 export function startAnalytics(engine: Engine, options: AnalyticsOptions): void {
   const win = window as Win;
+  const destinations = readDestinations(options.legacy);
   const legacyExitIntent = startDestinations(
     engine,
-    readDestinations(options.legacy),
+    { ...destinations, blocked: { ...legacyBlocked(), ...destinations.blocked } },
     { apiKey: options.apiKey, version: options.version },
     startLegacyDataLayer,
   );
