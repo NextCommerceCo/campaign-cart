@@ -1,4 +1,11 @@
-import { type Attribution, buildAttribution, eventAttribution, type Visit } from '../../engine/visit/attribution';
+import {
+  type Attribution,
+  buildAttribution,
+  eventAttribution,
+  landedCookies,
+  PIXEL_COOKIES,
+  type Visit,
+} from '../../engine/visit/attribution';
 import { isAttributionParam, trackingIgnored } from '../../engine/visit/params';
 import { plural } from '../ui/view';
 
@@ -60,7 +67,8 @@ const PLATFORMS: Array<[RegExp, string]> = [
 type Flat = Record<string, unknown>;
 const onOrder = ({ metadata, ...fields }: Attribution): Flat => ({ ...metadata, ...fields });
 const onEvents = (a: Attribution): Flat => ({ ...eventAttribution(a) });
-const built = (params: Record<string, string>) => buildAttribution({ params }, undefined, 0);
+const built = (params: Record<string, string>, jar: Record<string, string> = {}) =>
+  buildAttribution({ params }, undefined, 0, { get: (name) => jar[name] });
 
 const groupOf = (key: string) => GROUPS.find(([, test]) => test.test(key))?.[0];
 const parse = (url = '') => {
@@ -74,10 +82,10 @@ const query = (url?: string) => parse(url)?.searchParams ?? new URLSearchParams(
 const host = (url?: string) => parse(url)?.hostname ?? '';
 const path = (url?: string) => parse(url)?.pathname ?? '';
 
-/** Whether `key=value` fills a field of `shape` that the real attribution holds with the same value. */
-const reaches = (key: string, value: string, shape: (a: Attribution) => Flat, real: Flat) => {
+/** Whether `filled` sets a field of `shape` that the real attribution holds with the same value. */
+const reaches = (filled: Attribution, shape: (a: Attribution) => Flat, real: Flat) => {
   const empty = shape(built({}));
-  return Object.entries(shape(built({ [key]: value }))).some(([f, v]) => v !== empty[f] && real[f] === v);
+  return Object.entries(shape(filled)).some(([f, v]) => v !== empty[f] && real[f] === v);
 };
 
 /** The URL's attribution params: where each came from and whether it reached the order and the events. */
@@ -95,25 +103,17 @@ const fromUrl = (input: SourceInput, order: Flat, events: Flat): SourceParam[] =
         group,
         from: was === value ? 'landing' : here.get(key) === value ? 'page' : 'earlier',
         ...(was !== undefined && was !== value && { was }),
-        order: reaches(key, value, onOrder, order),
-        events: reaches(key, value, onEvents, events),
+        order: reaches(built({ [key]: value }), onOrder, order),
+        events: reaches(built({ [key]: value }), onEvents, events),
       },
     ];
   });
 };
 
-/** A pixel cookie, its `metadata` key on the order, and its field on the landing visit and the events. */
-const COOKIES: Array<[name: string, metadata: string, visit?: 'fbc' | 'fbp']> = [
-  ['_fbc', 'fb_fbc', 'fbc'],
-  ['_fbp', 'fb_fbp', 'fbp'],
-  ['_axeid', 'ax_aleid'],
-  ['_axart', 'ax_alart'],
-  ['_axwrt', 'ax_axwrt'],
-];
-
-const fromCookies = ({ landing, cookie }: SourceInput, order: Flat, events: Flat) =>
-  COOKIES.flatMap(([name, metadata, visit]): SourceParam[] => {
-    const read = visit && landing?.[visit];
+const fromCookies = ({ landing, cookie }: SourceInput, order: Flat, events: Flat) => {
+  const landed = landedCookies(landing);
+  return Object.values(PIXEL_COOKIES).flatMap((name): SourceParam[] => {
+    const read = landed[name];
     const value = read || cookie(name);
     if (!value) return [];
     return [
@@ -122,12 +122,13 @@ const fromCookies = ({ landing, cookie }: SourceInput, order: Flat, events: Flat
         value,
         group: 'click',
         from: 'cookie',
-        ...(visit && !read && { note: 'Set after the landing page read it' }),
-        order: order[metadata] === value,
-        events: !!visit && events[visit] === value,
+        ...(name in landed && !read && { note: 'Set after the landing page read it' }),
+        order: reaches(built({}, { [name]: value }), onOrder, order),
+        events: reaches(built({}, { [name]: value }), onEvents, events),
       },
     ];
   });
+};
 
 const fromVisit = ({ landing, attribution }: SourceInput, order: Flat, events: Flat): SourceParam[] =>
   (
@@ -214,7 +215,7 @@ export function checkLink(href: string) {
   const params = Object.fromEntries(url.searchParams);
   const order = onOrder(built(params));
   const keys = Object.keys(params);
-  const recorded = (k: string) => reaches(k, params[k]!, onOrder, order);
+  const recorded = (k: string) => reaches(built({ [k]: params[k]! }), onOrder, order);
   return {
     order: keys.filter((k) => isAttributionParam(k) && recorded(k)),
     linksOnly: keys.filter((k) => isAttributionParam(k) && !recorded(k)),

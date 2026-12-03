@@ -43,6 +43,21 @@ export interface Attribution {
 
 const CLICK_IDS = ['fbclid', 'clickid', 'ttclid', 'msclkid', 'gbraid', 'wbraid'];
 
+/** The pixel cookies `metadata` carries, by key. */
+export const PIXEL_COOKIES = {
+  fb_fbp: '_fbp',
+  fb_fbc: '_fbc',
+  ax_aleid: '_axeid',
+  ax_alart: '_axart',
+  ax_axwrt: '_axwrt',
+};
+
+/** The pixel cookies the landing page read: the fallback when one is gone by the time it is sent. */
+export const landedCookies = (visit?: Visit): Record<string, string | undefined> => ({
+  _fbp: visit?.fbp,
+  _fbc: visit?.fbc,
+});
+
 /** The platform's limit for one metadata value, in code points; an order with a longer one is refused. */
 const METADATA_MAX = 2000;
 export const capped = (value: string | number) =>
@@ -72,6 +87,7 @@ export function buildAttribution(
   const pick = (...keys: string[]) => keys.map((k) => params[k]).find(Boolean);
   const sub = (n: number) => pick(`subaffiliate${n}`, `sub${n}`)?.slice(0, 225);
   const evclid = String(metadata?.everflow_transaction_id || params.evclid || storedEvclid || '');
+  const landed = landedCookies(visit);
   const result: Attribution = {
     affiliate: pick('affid', 'aff'),
     funnel: params.funnel || funnel,
@@ -93,11 +109,9 @@ export function buildAttribution(
         referrer: visit?.referrer ?? '',
         device: visit?.device ?? '',
         device_type: visit?.deviceType ?? 'desktop',
-        fb_fbp: cookies?.get('_fbp') || visit?.fbp || '',
-        fb_fbc: cookies?.get('_fbc') || visit?.fbc || '',
-        ax_aleid: cookies?.get('_axeid') || '',
-        ax_alart: cookies?.get('_axart') || '',
-        ax_axwrt: cookies?.get('_axwrt') || '',
+        ...Object.fromEntries(
+          Object.entries(PIXEL_COOKIES).map(([key, name]) => [key, cookies?.get(name) || landed[name] || '']),
+        ),
         domain: visit?.domain ?? '',
         fb_pixel_id: visit?.pixelId ?? '',
         sdk_version: __VERSION__,
