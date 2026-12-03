@@ -22,8 +22,9 @@ const input = (
     params,
     landing,
     current,
-    attribution: buildAttribution({ params, landing }, 'bf-main', 0, { get: (name) => opts.jar?.[name] }),
-    cookie: (name) => ({ _fbc: cookieFbc, ...opts.jar })[name],
+    attribution: buildAttribution({ params, landing }, 'bf-main', 0, {
+      get: (name) => ({ _fbc: cookieFbc, ...opts.jar })[name],
+    }),
   };
 };
 const landed = Object.fromEntries(new URL(LANDING).searchParams);
@@ -70,7 +71,7 @@ describe('source of a tab', () => {
 
   it('flags a Meta cookie set after the landing page read it', () => {
     const fbc = readSource(input(landed, { fbc: '', cookieFbc: 'fb.1.2.IwAR1' })).params.find((p) => p.key === '_fbc');
-    expect(fbc).toMatchObject({ value: 'fb.1.2.IwAR1', note: 'Set after the landing page read it', order: false });
+    expect(fbc).toMatchObject({ value: 'fb.1.2.IwAR1', note: 'Set after the landing page read it', order: true });
   });
 
   it('lists AppLovin’s cookies as on the order and not on the events', () => {

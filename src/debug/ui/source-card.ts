@@ -18,8 +18,6 @@ const FROM: Record<From, string> = {
   cookie: 'Cookie',
   visit: 'Visit',
 };
-const cookie = (name: string) =>
-  decodeURIComponent(document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1] ?? '') || undefined;
 
 export const sourceOf = (engine: Engine) => {
   const { visit } = engine.getState();
@@ -28,7 +26,6 @@ export const sourceOf = (engine: Engine) => {
     landing: visit.landing,
     current: location.href,
     attribution: engine.attribution(),
-    cookie,
   });
 };
 
@@ -84,7 +81,7 @@ export function sourceView(engine: Engine): HTMLElement {
         {},
         p.order && badge('Order', 'secondary'),
         p.events && badge('Events', 'secondary'),
-        !p.order && badge(p.from === 'cookie' ? 'Not recorded' : 'Links only', 'warning'),
+        !p.order && badge('Links only', 'warning'),
       ),
     );
   const groups = (['campaign', 'click', 'affiliate', 'visit'] as const).flatMap((g) => {

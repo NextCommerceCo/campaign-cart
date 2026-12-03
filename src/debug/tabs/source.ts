@@ -46,7 +46,6 @@ export interface SourceInput {
   landing?: Visit;
   current: string;
   attribution: Attribution;
-  cookie: (name: string) => string | undefined;
 }
 
 const GROUPS: Array<[Group, RegExp]> = [
@@ -110,11 +109,11 @@ const fromUrl = (input: SourceInput, order: Flat, events: Flat): SourceParam[] =
   });
 };
 
-const fromCookies = ({ landing, cookie }: SourceInput, order: Flat, events: Flat) => {
+/** The pixel cookies as the order carries them: the engine reads them when it is sent. */
+const fromCookies = ({ landing, attribution }: SourceInput, events: Flat) => {
   const landed = landedCookies(landing);
-  return Object.values(PIXEL_COOKIES).flatMap((name): SourceParam[] => {
-    const read = landed[name];
-    const value = read || cookie(name);
+  return Object.entries(PIXEL_COOKIES).flatMap(([field, name]): SourceParam[] => {
+    const value = String(attribution.metadata[field] ?? '');
     if (!value) return [];
     return [
       {
@@ -122,8 +121,8 @@ const fromCookies = ({ landing, cookie }: SourceInput, order: Flat, events: Flat
         value,
         group: 'click',
         from: 'cookie',
-        ...(name in landed && !read && { note: 'Set after the landing page read it' }),
-        order: reaches(built({}, { [name]: value }), onOrder, order),
+        ...(name in landed && !landed[name] && { note: 'Set after the landing page read it' }),
+        order: true,
         events: reaches(built({}, { [name]: value }), onEvents, events),
       },
     ];
@@ -185,7 +184,7 @@ export function readSource(input: SourceInput): Source {
   const order = onOrder(attribution);
   const events = onEvents(attribution);
   const carried = fromUrl(input, order, events);
-  const rows = [...carried, ...fromCookies(input, order, events), ...fromVisit(input, order, events)];
+  const rows = [...carried, ...fromCookies(input, events), ...fromVisit(input, order, events)];
   const referrer = host(landing?.referrer);
   const source = attribution.utm_source || referrer || 'direct';
   const medium = attribution.utm_medium || (referrer ? 'referral' : 'none');
