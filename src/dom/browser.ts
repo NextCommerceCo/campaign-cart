@@ -8,7 +8,14 @@ export const browserStorage = (get: () => Storage): Storage | null => {
   }
 };
 
-const cookie = (name: string) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
+const cookie = (name: string) => {
+  const raw = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
+  try {
+    return raw && decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+};
 
 const pixelId = () =>
   document.querySelector<HTMLMetaElement>('meta[name="os-facebook-pixel"], meta[name="facebook-pixel-id"]')?.content ||

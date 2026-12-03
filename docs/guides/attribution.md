@@ -47,16 +47,16 @@ same-site links carry them on.
 | `device`, `device_type`                                      | The user agent; `mobile` on a touch screen, else `desktop`        | ✓    | ✓     |
 | `fb_fbp`, `fb_fbc`                                           | The `_fbp` and `_fbc` cookies                                     | ✓    | ✓     |
 | `fb_pixel_id`                                                | The page's `fbq('init', …)`                                       | ✓    | ✓     |
-| `ax_aleid`, `ax_alart`, `ax_axwrt`                           | AppLovin's `_axeid`, `_axart` and `_axwrt` cookies, decoded       | ✓    | ✓     |
+| `ax_aleid`, `ax_alart`, `ax_axwrt`                           | AppLovin's `_axeid`, `_axart` and `_axwrt` cookies                | ✓    | ✓     |
 | `fbclid`, `ttclid`, `msclkid`, `gbraid`, `wbraid`, `clickid` | The URL param of the same name, when there is one                 | ✓    | ✓     |
 | `user_ip`                                                    | The shopper's IP, once the SDK has looked up where the shopper is | ✓    | ✓     |
 | `sdk_version`, `conversion_timestamp`                        | The SDK; the time it was sent, in milliseconds                    | ✓    | ✓     |
 | `ax_event_source_url`                                        | The checkout page, without its query                              |      | ✓     |
 | Any other key                                                | [`next.actions.setMetadata`](./javascript-api.md)                 | ✓    | ✓     |
 
-Cookies are read when the cart or order is sent, so a pixel that sets one after the page loads is
-still in time; a cookie that is not set sends `''`. Each value is cut to 2000 characters. A key the
-page sets with `setMetadata` takes the place of the SDK's own.
+Cookies are read, URL-decoded, when the cart or order is sent, so a pixel that sets one after the
+page loads is still in time; a cookie that is not set sends `''`. Each value is cut to 2000
+characters. A key the page sets with `setMetadata` takes the place of the SDK's own.
 
 The cart is the Open Cart, saved when the shopper gives an email or phone at checkout. Tracking
 events carry a smaller copy, `attribution` in the [event envelope](/sdkevent).

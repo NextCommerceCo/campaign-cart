@@ -73,17 +73,14 @@ describe('attribution', () => {
     });
   });
 
-  it('copies AppLovin’s _axeid, _axart and _axwrt cookies, decoded, as ax_aleid, ax_alart and ax_axwrt', () => {
-    const jar: Record<string, string> = { _axeid: 'click%3A9', _axart: 'art-7', _axwrt: 'w'.repeat(2500) };
+  it('copies AppLovin’s _axeid, _axart and _axwrt cookies as ax_aleid, ax_alart and ax_axwrt', () => {
+    const jar: Record<string, string> = { _axeid: 'click:9', _axart: 'art-7', _axwrt: 'w'.repeat(2500) };
     const cookies = { get: (name: string) => jar[name] };
     const built = (metadata?: Record<string, string | number>) =>
       buildAttribution({ params: {}, metadata }, undefined, 0, cookies).metadata;
 
     expect(built()).toMatchObject({ ax_aleid: 'click:9', ax_alart: 'art-7', ax_axwrt: 'w'.repeat(2000) });
     expect(built({ ax_aleid: 'PAGE' }).ax_aleid).toBe('PAGE');
-
-    jar._axeid = '%E0%A4%A';
-    expect(built().ax_aleid).toBe('%E0%A4%A');
 
     expect(buildAttribution({ params: {} }, undefined, 0).metadata).toMatchObject({
       ax_aleid: '',
