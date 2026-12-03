@@ -339,6 +339,14 @@
       icon: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
     },
     {
+      id: 'attribution',
+      name: 'Attribution',
+      blurb: 'What the cart and order carry',
+      path: 'attribution',
+      groups: ['Attribution'],
+      icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    },
+    {
       id: 'api',
       name: 'JavaScript API',
       blurb: 'window.next and types',

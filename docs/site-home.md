@@ -52,7 +52,8 @@ That page adds package 42 to a cart, shows its price in the campaign's currency,
 | An attribute in markup  | [Attributes](./guides/attributes.md)                                                                             |
 | A `window.next` method  | [JavaScript API](./guides/javascript-api.md), [`window.next`](/nextapi)                                          |
 | An event from `next.on` | [Events](./guides/events.md), [Event Reference](./guides/events.md#event-reference), [event envelope](/sdkevent) |
+| A key on the order      | [Attribution](./guides/attribution.md): UTMs, click ids, cookies and `setMetadata` keys                          |
 
-The switcher above the sidebar moves between Guides, Attributes, Events and JavaScript API. The
-version selector at the top switches between released SDK versions; a page pinned to an older
-version documents that version.
+The switcher above the sidebar moves between Guides, Attributes, Events, Analytics, Attribution and
+JavaScript API. The version selector at the top switches between released SDK versions; a page
+pinned to an older version documents that version.
