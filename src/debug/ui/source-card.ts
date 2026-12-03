@@ -28,7 +28,7 @@ export const sourceOf = (engine: Engine) => {
     landing: visit.landing,
     current: location.href,
     attribution: engine.attribution(),
-    cookies: { fbc: cookie('_fbc'), fbp: cookie('_fbp') },
+    cookie,
   });
 };
 

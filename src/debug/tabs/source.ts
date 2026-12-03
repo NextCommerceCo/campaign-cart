@@ -39,7 +39,7 @@ export interface SourceInput {
   landing?: Visit;
   current: string;
   attribution: Attribution;
-  cookies: { fbc?: string; fbp?: string };
+  cookie: (name: string) => string | undefined;
 }
 
 const GROUPS: Array<[Group, RegExp]> = [
@@ -51,6 +51,7 @@ const UTMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_te
 const PLATFORMS: Array<[RegExp, string]> = [
   [/^(gclid|gbraid|wbraid)$/, 'Google Ads'],
   [/^(fbclid|_fbc)$/, 'Meta'],
+  [/^_axeid$/, 'AppLovin'],
   [/^ttclid$/, 'TikTok'],
   [/^msclkid$/, 'Microsoft Ads'],
   [/^evclid$/, 'Everflow'],
@@ -101,20 +102,29 @@ const fromUrl = (input: SourceInput, order: Flat, events: Flat): SourceParam[] =
   });
 };
 
-const fromCookies = ({ landing, cookies }: SourceInput, order: Flat, events: Flat) =>
-  (['fbc', 'fbp'] as const).flatMap((name): SourceParam[] => {
-    const read = landing?.[name];
-    const value = read || cookies[name];
+/** A pixel cookie, its `metadata` key on the order, and its field on the landing visit and the events. */
+const COOKIES: Array<[name: string, metadata: string, visit?: 'fbc' | 'fbp']> = [
+  ['_fbc', 'fb_fbc', 'fbc'],
+  ['_fbp', 'fb_fbp', 'fbp'],
+  ['_axeid', 'ax_aleid'],
+  ['_axart', 'ax_alart'],
+  ['_axwrt', 'ax_axwrt'],
+];
+
+const fromCookies = ({ landing, cookie }: SourceInput, order: Flat, events: Flat) =>
+  COOKIES.flatMap(([name, metadata, visit]): SourceParam[] => {
+    const read = visit && landing?.[visit];
+    const value = read || cookie(name);
     if (!value) return [];
     return [
       {
-        key: `_${name}`,
+        key: name,
         value,
         group: 'click',
         from: 'cookie',
-        ...(!read && { note: 'Set after the landing page read it' }),
-        order: order[`fb_${name}`] === value,
-        events: events[name] === value,
+        ...(visit && !read && { note: 'Set after the landing page read it' }),
+        order: order[metadata] === value,
+        events: !!visit && events[visit] === value,
       },
     ];
   });
