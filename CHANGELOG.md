@@ -6,7 +6,7 @@ Your page works without changes.
 
 ### Attribution
 
-- **AppLovin's browser ids and the checkout page reach the order.** The `_axeid`, `_axart` and `_axwrt` cookies are sent as `ax_aleid`, `ax_alart` and `ax_axwrt` in the cart and order metadata, read when they are sent as `_fbp` and `_fbc` are, and the order carries the checkout page's address, without its query string, as `ax_event_source_url`. The AXON app's server reads them to send the purchase through AppLovin's Conversions API. A key the page sets with `setMetadata` takes its place.
+- **AppLovin's browser ids and the checkout page reach the order.** The `_axeid`, `_axart` and `_axwrt` cookies are sent as `ax_aleid`, `ax_alart` and `ax_axwrt` in the cart and order metadata, read when they are sent as `_fbp` and `_fbc` are, with the page they are sent from, without its query string, as `ax_event_source_url`. The AXON app's server reads them to send the purchase through AppLovin's Conversions API. A key the page sets with `setMetadata` takes its place.
 
 ## [0.5.2] — 2026-12-01 — blockedEvents for Every Destination and Address Suggestions
 

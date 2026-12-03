@@ -62,6 +62,7 @@ describe('attribution', () => {
         ax_aleid: '',
         ax_alart: '',
         ax_axwrt: '',
+        ax_event_source_url: '',
         domain: 'shop.test',
         fb_pixel_id: '123456',
         sdk_version: expect.any(String),
@@ -87,6 +88,17 @@ describe('attribution', () => {
       ax_alart: '',
       ax_axwrt: '',
     });
+  });
+
+  it('sends the page it is sent from as ax_event_source_url, unless the page set that key', () => {
+    const built = (metadata?: Record<string, string>) =>
+      buildAttribution({ params: {}, page: 'https://shop.test/checkout', metadata }, undefined, 0).metadata;
+
+    expect(built().ax_event_source_url).toBe('https://shop.test/checkout');
+    expect(built({ ax_event_source_url: 'https://lander.test/offer' }).ax_event_source_url).toBe(
+      'https://lander.test/offer',
+    );
+    expect(makeEngine().engine.attribution().metadata.ax_event_source_url).toBe('https://shop.test/');
   });
 
   it('records the TikTok, Microsoft and Google app click ids on the order', () => {

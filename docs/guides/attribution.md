@@ -51,7 +51,7 @@ same-site links carry them on.
 | `fbclid`, `ttclid`, `msclkid`, `gbraid`, `wbraid`, `clickid` | The URL param of the same name, when there is one                 | ✓    | ✓     |
 | `user_ip`                                                    | The shopper's IP, once the SDK has looked up where the shopper is | ✓    | ✓     |
 | `sdk_version`, `conversion_timestamp`                        | The SDK; the time it was sent, in milliseconds                    | ✓    | ✓     |
-| `ax_event_source_url`                                        | The checkout page, without its query                              |      | ✓     |
+| `ax_event_source_url`                                        | The page it is sent from, without its query                       | ✓    | ✓     |
 | Any other key                                                | [`next.actions.setMetadata`](./javascript-api.md)                 | ✓    | ✓     |
 
 Cookies are read, URL-decoded, when the cart or order is sent, so a pixel that sets one after the

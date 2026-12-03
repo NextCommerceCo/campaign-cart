@@ -60,12 +60,13 @@ export const landedCookies = (visit?: Visit): Record<string, string | undefined>
 
 /** The platform's limit for one metadata value, in code points; an order with a longer one is refused. */
 const METADATA_MAX = 2000;
-export const capped = (value: string | number) =>
+const capped = (value: string | number) =>
   typeof value === 'string' ? [...value].slice(0, METADATA_MAX).join('') : value;
 
 /**
- * `metadata` is what the page set with `setMetadata`: its keys come after the SDK's own, so the page's value is the
- * one sent. The Everflow id is the page's, else `?evclid`, else `storedEvclid` (0.4.x `localStorage.evclid`).
+ * `page` is the page it is sent from, without its query. `metadata` is what the page set with `setMetadata`: its keys
+ * come after the SDK's own, so the page's value is the one sent. The Everflow id is the page's, else `?evclid`, else
+ * `storedEvclid` (0.4.x `localStorage.evclid`).
  */
 export function buildAttribution(
   {
@@ -73,11 +74,13 @@ export function buildAttribution(
     landing: visit,
     geo,
     metadata,
+    page,
   }: {
     params: Record<string, string>;
     landing?: Visit;
     geo?: { ip: string | null };
     metadata?: Record<string, string | number>;
+    page?: string;
   },
   funnel: string | undefined,
   now: number,
@@ -112,6 +115,7 @@ export function buildAttribution(
         ...Object.fromEntries(
           Object.entries(PIXEL_COOKIES).map(([key, name]) => [key, cookies?.get(name) || landed[name] || '']),
         ),
+        ax_event_source_url: page ?? '',
         domain: visit?.domain ?? '',
         fb_pixel_id: visit?.pixelId ?? '',
         sdk_version: __VERSION__,

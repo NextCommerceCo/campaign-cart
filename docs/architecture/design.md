@@ -162,10 +162,10 @@ Analytics is a subscriber in its own chunk. It loads when the browser is idle af
 - **Attribution:** UTM, gclid, gbraid, wbraid, fbclid, ttclid, msclkid, affiliate, sub1–5, clickid,
   evclid, `_fbp`/`_fbc`, AppLovin's `_axeid`/`_axart`/`_axwrt` (as `ax_aleid`/`ax_alart`/`ax_axwrt`)
   and the funnel are kept for the tab session, with the first landing page and the metadata a page
-  sets with `next.actions.setMetadata`. The same object goes on every event and on the order, which
-  also gets `ax_event_source_url` (the checkout page without its query). The `_fb*` and `_ax*`
-  cookies are read, URL-decoded, when it is built, so a cookie a pixel writes after boot is in it,
-  and each `metadata` value is cut to 2000 code points, the most the platform takes.
+  sets with `next.actions.setMetadata`. The same object goes on every event and on the order, with
+  `ax_event_source_url`, the page it is sent from without its query. The `_fb*` and `_ax*` cookies
+  are read, URL-decoded, when it is built, so a cookie a pixel writes after boot is in it, and each
+  `metadata` value is cut to 2000 code points, the most the platform takes.
 - **Links:** same-site links carry the session's params (this replaces `utmTransfer`). A page
   whose visit has no attribution params takes them from a same-origin referrer: a link followed
   before the SDK loaded.

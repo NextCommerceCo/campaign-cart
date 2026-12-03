@@ -1,4 +1,4 @@
-import { type Attribution, capped, withoutQuery } from '../../engine/visit/attribution';
+import type { Attribution } from '../../engine/visit/attribution';
 import { shippingMethodOf } from '../../engine/cart/public';
 import { nextUrl } from '../../engine/visit/params';
 import type { Line } from '../../engine/cart/types';
@@ -35,11 +35,6 @@ function address(checkout: CheckoutState, prefix: '' | 'billing_', phone?: strin
 export const publicAddress = (checkout: CheckoutState, prefix: '' | 'billing_'): Address =>
   addressFromApi(address(checkout, prefix, phoneOf(checkout, `${prefix}phone_number`)))!;
 
-const withEventSource = (attribution: Attribution, pageUrl: string): Attribution => ({
-  ...attribution,
-  metadata: { ax_event_source_url: capped(withoutQuery(pageUrl)), ...attribution.metadata },
-});
-
 export function orderBody(
   state: State,
   order: {
@@ -57,7 +52,7 @@ export function orderBody(
   const body: OrderBody = {
     lines: order.lines,
     vouchers: order.vouchers,
-    attribution: withEventSource(order.attribution, urls.pageUrl),
+    attribution: order.attribution,
     currency: campaign.currency,
     shipping_method: shippingMethodOf(state) ?? 1,
     payment_detail: { payment_method: method, ...(token && { card_token: token }) },

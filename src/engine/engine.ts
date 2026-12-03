@@ -217,7 +217,7 @@ export class Engine {
   attribution(): Attribution {
     const { visit, campaign } = this.state;
     return buildAttribution(
-      visit,
+      { ...visit, page: this.options.environment().page_location },
       this.options.funnel || campaign?.name,
       this.context.now(),
       this.options.cookies,

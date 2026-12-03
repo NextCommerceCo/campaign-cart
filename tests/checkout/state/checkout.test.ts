@@ -367,31 +367,6 @@ describe('checkout', () => {
     expect(unseen.user).not.toHaveProperty('ip');
   });
 
-  it('sends the checkout page without its query as ax_event_source_url, unless the page set it', async () => {
-    const { engine } = await setup();
-    await engine.cart.addItem(1);
-    const metadata = (pageUrl: string, page: Record<string, string> = {}) => {
-      const attribution = engine.attribution();
-      return orderBody(engine.getState(), {
-        method: 'card_token',
-        express: true,
-        lines: engine.cart.lines(),
-        vouchers: [],
-        attribution: { ...attribution, metadata: { ...attribution.metadata, ...page } },
-        urls: { ...URLS, pageUrl },
-      }).attribution.metadata;
-    };
-
-    expect(metadata('https://shop.test/checkout?email=jane%40example.com#pay').ax_event_source_url).toBe(
-      'https://shop.test/checkout',
-    );
-    expect(metadata(`https://shop.test/${'a'.repeat(2000)}`).ax_event_source_url).toHaveLength(2000);
-    expect(engine.attribution().metadata).not.toHaveProperty('ax_event_source_url');
-
-    const page = { ax_event_source_url: 'https://lander.test/offer' };
-    expect(metadata('https://shop.test/checkout', page).ax_event_source_url).toBe('https://lander.test/offer');
-  });
-
   it('saves the lead on the email, the phone, both, the first field or never, as data-next-lead says', async () => {
     const created = async (lead: Lead, fields: Record<string, string>, leave: string) => {
       const { engine, checkout, fill, posts } = await setup({ lead });
