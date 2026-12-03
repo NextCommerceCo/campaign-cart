@@ -7,7 +7,7 @@ const LANDING =
 
 const input = (
   params: Record<string, string>,
-  opts: { landingPage?: string; current?: string; fbc?: string; cookieFbc?: string } = {},
+  opts: { landingPage?: string; current?: string; fbc?: string; cookieFbc?: string; jar?: Record<string, string> } = {},
 ): SourceInput => {
   const { landingPage = LANDING, current = LANDING, fbc = 'fb.1.1.IwAR1' } = opts;
   const cookieFbc = opts.cookieFbc ?? fbc;
@@ -22,8 +22,9 @@ const input = (
     params,
     landing,
     current,
-    attribution: buildAttribution({ params, landing }, 'bf-main', 0),
-    cookies: { fbc: cookieFbc },
+    attribution: buildAttribution({ params, landing }, 'bf-main', 0, {
+      get: (name) => ({ _fbc: cookieFbc, ...opts.jar })[name],
+    }),
   };
 };
 const landed = Object.fromEntries(new URL(LANDING).searchParams);
@@ -70,7 +71,19 @@ describe('source of a tab', () => {
 
   it('flags a Meta cookie set after the landing page read it', () => {
     const fbc = readSource(input(landed, { fbc: '', cookieFbc: 'fb.1.2.IwAR1' })).params.find((p) => p.key === '_fbc');
-    expect(fbc).toMatchObject({ value: 'fb.1.2.IwAR1', note: 'Set after the landing page read it', order: false });
+    expect(fbc).toMatchObject({ value: 'fb.1.2.IwAR1', note: 'Set after the landing page read it', order: true });
+  });
+
+  it('lists AppLovin’s cookies as on the order and not on the events', () => {
+    const jar = { _axeid: 'ax-1', _axart: 'art-2' };
+    const s = readSource(input(landed, { jar }));
+    expect(s.platforms).toContain('AppLovin');
+    expect(
+      s.params.filter((p) => p.key.startsWith('_ax')).map((p) => [p.key, p.value, p.order, p.events, p.note]),
+    ).toEqual([
+      ['_axeid', 'ax-1', true, false, undefined],
+      ['_axart', 'art-2', true, false, undefined],
+    ]);
   });
 
   it('calls a visit with no params and no referrer direct', () => {

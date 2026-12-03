@@ -59,6 +59,10 @@ describe('attribution', () => {
         device_type: 'mobile',
         fb_fbp: 'fb.1',
         fb_fbc: '',
+        ax_aleid: '',
+        ax_alart: '',
+        ax_axwrt: '',
+        ax_event_source_url: '',
         domain: 'shop.test',
         fb_pixel_id: '123456',
         sdk_version: expect.any(String),
@@ -68,6 +72,33 @@ describe('attribution', () => {
         everflow_transaction_id: 'E',
       },
     });
+  });
+
+  it('copies AppLovin’s _axeid, _axart and _axwrt cookies as ax_aleid, ax_alart and ax_axwrt', () => {
+    const jar: Record<string, string> = { _axeid: 'click:9', _axart: 'art-7', _axwrt: 'w'.repeat(2500) };
+    const cookies = { get: (name: string) => jar[name] };
+    const built = (metadata?: Record<string, string | number>) =>
+      buildAttribution({ params: {}, metadata }, undefined, 0, cookies).metadata;
+
+    expect(built()).toMatchObject({ ax_aleid: 'click:9', ax_alart: 'art-7', ax_axwrt: 'w'.repeat(2000) });
+    expect(built({ ax_aleid: 'PAGE' }).ax_aleid).toBe('PAGE');
+
+    expect(buildAttribution({ params: {} }, undefined, 0).metadata).toMatchObject({
+      ax_aleid: '',
+      ax_alart: '',
+      ax_axwrt: '',
+    });
+  });
+
+  it('sends the page it is sent from as ax_event_source_url, unless the page set that key', () => {
+    const built = (metadata?: Record<string, string>) =>
+      buildAttribution({ params: {}, page: 'https://shop.test/checkout', metadata }, undefined, 0).metadata;
+
+    expect(built().ax_event_source_url).toBe('https://shop.test/checkout');
+    expect(built({ ax_event_source_url: 'https://lander.test/offer' }).ax_event_source_url).toBe(
+      'https://lander.test/offer',
+    );
+    expect(makeEngine().engine.attribution().metadata.ax_event_source_url).toBe('https://shop.test/');
   });
 
   it('records the TikTok, Microsoft and Google app click ids on the order', () => {

@@ -1,4 +1,11 @@
-import { type Attribution, buildAttribution, eventAttribution, type Visit } from '../../engine/visit/attribution';
+import {
+  type Attribution,
+  buildAttribution,
+  eventAttribution,
+  landedCookies,
+  PIXEL_COOKIES,
+  type Visit,
+} from '../../engine/visit/attribution';
 import { isAttributionParam, trackingIgnored } from '../../engine/visit/params';
 import { plural } from '../ui/view';
 
@@ -39,7 +46,6 @@ export interface SourceInput {
   landing?: Visit;
   current: string;
   attribution: Attribution;
-  cookies: { fbc?: string; fbp?: string };
 }
 
 const GROUPS: Array<[Group, RegExp]> = [
@@ -51,6 +57,7 @@ const UTMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_te
 const PLATFORMS: Array<[RegExp, string]> = [
   [/^(gclid|gbraid|wbraid)$/, 'Google Ads'],
   [/^(fbclid|_fbc)$/, 'Meta'],
+  [/^_axeid$/, 'AppLovin'],
   [/^ttclid$/, 'TikTok'],
   [/^msclkid$/, 'Microsoft Ads'],
   [/^evclid$/, 'Everflow'],
@@ -59,7 +66,8 @@ const PLATFORMS: Array<[RegExp, string]> = [
 type Flat = Record<string, unknown>;
 const onOrder = ({ metadata, ...fields }: Attribution): Flat => ({ ...metadata, ...fields });
 const onEvents = (a: Attribution): Flat => ({ ...eventAttribution(a) });
-const built = (params: Record<string, string>) => buildAttribution({ params }, undefined, 0);
+const built = (params: Record<string, string>, jar: Record<string, string> = {}) =>
+  buildAttribution({ params }, undefined, 0, { get: (name) => jar[name] });
 
 const groupOf = (key: string) => GROUPS.find(([, test]) => test.test(key))?.[0];
 const parse = (url = '') => {
@@ -73,10 +81,10 @@ const query = (url?: string) => parse(url)?.searchParams ?? new URLSearchParams(
 const host = (url?: string) => parse(url)?.hostname ?? '';
 const path = (url?: string) => parse(url)?.pathname ?? '';
 
-/** Whether `key=value` fills a field of `shape` that the real attribution holds with the same value. */
-const reaches = (key: string, value: string, shape: (a: Attribution) => Flat, real: Flat) => {
+/** Whether `filled` sets a field of `shape` that the real attribution holds with the same value. */
+const reaches = (filled: Attribution, shape: (a: Attribution) => Flat, real: Flat) => {
   const empty = shape(built({}));
-  return Object.entries(shape(built({ [key]: value }))).some(([f, v]) => v !== empty[f] && real[f] === v);
+  return Object.entries(shape(filled)).some(([f, v]) => v !== empty[f] && real[f] === v);
 };
 
 /** The URL's attribution params: where each came from and whether it reached the order and the events. */
@@ -94,30 +102,32 @@ const fromUrl = (input: SourceInput, order: Flat, events: Flat): SourceParam[] =
         group,
         from: was === value ? 'landing' : here.get(key) === value ? 'page' : 'earlier',
         ...(was !== undefined && was !== value && { was }),
-        order: reaches(key, value, onOrder, order),
-        events: reaches(key, value, onEvents, events),
+        order: reaches(built({ [key]: value }), onOrder, order),
+        events: reaches(built({ [key]: value }), onEvents, events),
       },
     ];
   });
 };
 
-const fromCookies = ({ landing, cookies }: SourceInput, order: Flat, events: Flat) =>
-  (['fbc', 'fbp'] as const).flatMap((name): SourceParam[] => {
-    const read = landing?.[name];
-    const value = read || cookies[name];
+/** The pixel cookies as the order carries them: the engine reads them when it is sent. */
+const fromCookies = ({ landing, attribution }: SourceInput, events: Flat) => {
+  const landed = landedCookies(landing);
+  return Object.entries(PIXEL_COOKIES).flatMap(([field, name]): SourceParam[] => {
+    const value = String(attribution.metadata[field] ?? '');
     if (!value) return [];
     return [
       {
-        key: `_${name}`,
+        key: name,
         value,
         group: 'click',
         from: 'cookie',
-        ...(!read && { note: 'Set after the landing page read it' }),
-        order: order[`fb_${name}`] === value,
-        events: events[name] === value,
+        ...(name in landed && !landed[name] && { note: 'Set after the landing page read it' }),
+        order: true,
+        events: reaches(built({}, { [name]: value }), onEvents, events),
       },
     ];
   });
+};
 
 const fromVisit = ({ landing, attribution }: SourceInput, order: Flat, events: Flat): SourceParam[] =>
   (
@@ -174,7 +184,7 @@ export function readSource(input: SourceInput): Source {
   const order = onOrder(attribution);
   const events = onEvents(attribution);
   const carried = fromUrl(input, order, events);
-  const rows = [...carried, ...fromCookies(input, order, events), ...fromVisit(input, order, events)];
+  const rows = [...carried, ...fromCookies(input, events), ...fromVisit(input, order, events)];
   const referrer = host(landing?.referrer);
   const source = attribution.utm_source || referrer || 'direct';
   const medium = attribution.utm_medium || (referrer ? 'referral' : 'none');
@@ -204,7 +214,7 @@ export function checkLink(href: string) {
   const params = Object.fromEntries(url.searchParams);
   const order = onOrder(built(params));
   const keys = Object.keys(params);
-  const recorded = (k: string) => reaches(k, params[k]!, onOrder, order);
+  const recorded = (k: string) => reaches(built({ [k]: params[k]! }), onOrder, order);
   return {
     order: keys.filter((k) => isAttributionParam(k) && recorded(k)),
     linksOnly: keys.filter((k) => isAttributionParam(k) && !recorded(k)),

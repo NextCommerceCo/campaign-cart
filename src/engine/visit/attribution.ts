@@ -43,14 +43,30 @@ export interface Attribution {
 
 const CLICK_IDS = ['fbclid', 'clickid', 'ttclid', 'msclkid', 'gbraid', 'wbraid'];
 
+/** The pixel cookies `metadata` carries, by key. */
+export const PIXEL_COOKIES = {
+  fb_fbp: '_fbp',
+  fb_fbc: '_fbc',
+  ax_aleid: '_axeid',
+  ax_alart: '_axart',
+  ax_axwrt: '_axwrt',
+};
+
+/** The pixel cookies the landing page read: the fallback when one is gone by the time it is sent. */
+export const landedCookies = (visit?: Visit): Record<string, string | undefined> => ({
+  _fbp: visit?.fbp,
+  _fbc: visit?.fbc,
+});
+
 /** The platform's limit for one metadata value, in code points; an order with a longer one is refused. */
 const METADATA_MAX = 2000;
 const capped = (value: string | number) =>
   typeof value === 'string' ? [...value].slice(0, METADATA_MAX).join('') : value;
 
 /**
- * `metadata` is what the page set with `setMetadata`: its keys come after the SDK's own, so the page's value is the
- * one sent. The Everflow id is the page's, else `?evclid`, else `storedEvclid` (0.4.x `localStorage.evclid`).
+ * `page` is the page it is sent from, without its query. `metadata` is what the page set with `setMetadata`: its keys
+ * come after the SDK's own, so the page's value is the one sent. The Everflow id is the page's, else `?evclid`, else
+ * `storedEvclid` (0.4.x `localStorage.evclid`).
  */
 export function buildAttribution(
   {
@@ -58,11 +74,13 @@ export function buildAttribution(
     landing: visit,
     geo,
     metadata,
+    page,
   }: {
     params: Record<string, string>;
     landing?: Visit;
     geo?: { ip: string | null };
     metadata?: Record<string, string | number>;
+    page?: string;
   },
   funnel: string | undefined,
   now: number,
@@ -72,6 +90,7 @@ export function buildAttribution(
   const pick = (...keys: string[]) => keys.map((k) => params[k]).find(Boolean);
   const sub = (n: number) => pick(`subaffiliate${n}`, `sub${n}`)?.slice(0, 225);
   const evclid = String(metadata?.everflow_transaction_id || params.evclid || storedEvclid || '');
+  const landed = landedCookies(visit);
   const result: Attribution = {
     affiliate: pick('affid', 'aff'),
     funnel: params.funnel || funnel,
@@ -93,8 +112,10 @@ export function buildAttribution(
         referrer: visit?.referrer ?? '',
         device: visit?.device ?? '',
         device_type: visit?.deviceType ?? 'desktop',
-        fb_fbp: cookies?.get('_fbp') || visit?.fbp || '',
-        fb_fbc: cookies?.get('_fbc') || visit?.fbc || '',
+        ...Object.fromEntries(
+          Object.entries(PIXEL_COOKIES).map(([key, name]) => [key, cookies?.get(name) || landed[name] || '']),
+        ),
+        ax_event_source_url: page ?? '',
         domain: visit?.domain ?? '',
         fb_pixel_id: visit?.pixelId ?? '',
         sdk_version: __VERSION__,
