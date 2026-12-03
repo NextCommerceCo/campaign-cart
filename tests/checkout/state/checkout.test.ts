@@ -385,7 +385,7 @@ describe('checkout', () => {
     expect(metadata('https://shop.test/checkout?email=jane%40example.com#pay').ax_event_source_url).toBe(
       'https://shop.test/checkout',
     );
-    expect(metadata(`https://shop.test/${'a'.repeat(2000)}`)).not.toHaveProperty('ax_event_source_url');
+    expect(metadata(`https://shop.test/${'a'.repeat(2000)}`).ax_event_source_url).toHaveLength(2000);
     expect(engine.attribution().metadata).not.toHaveProperty('ax_event_source_url');
 
     const page = { ax_event_source_url: 'https://lander.test/offer' };

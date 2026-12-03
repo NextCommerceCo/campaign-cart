@@ -45,7 +45,7 @@ const CLICK_IDS = ['fbclid', 'clickid', 'ttclid', 'msclkid', 'gbraid', 'wbraid']
 
 /** The platform's limit for one metadata value, in code points; an order with a longer one is refused. */
 const METADATA_MAX = 2000;
-const capped = (value: string | number) =>
+export const capped = (value: string | number) =>
   typeof value === 'string' ? [...value].slice(0, METADATA_MAX).join('') : value;
 
 /**
