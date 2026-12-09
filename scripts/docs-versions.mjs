@@ -27,6 +27,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeRootLlms } from './docs-llms.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -253,6 +254,7 @@ function main(argv) {
   mkdirSync(root, { recursive: true });
   writeFileSync(join(root, 'index.html'), renderRootRedirect());
   writeFileSync(join(root, 'versions.json'), json);
+  writeRootLlms(root, index.versions, 'latest/');
 
   const current = index.versions.find((v) => v.current) ?? index.versions[0];
   process.stdout.write(

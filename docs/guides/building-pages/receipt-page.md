@@ -46,6 +46,8 @@ Every price is what the shopper paid, tax included; `tax` sits beside it on each
 
 ```html
 <dl>
+  <dt>Subtotal</dt>
+  <dd data-next-query="order.total - order.shipping_method.price"></dd>
   <dt>Shipping</dt>
   <dd data-next-query="order.shipping_method.price"></dd>
   <dt data-next-show="order.total_discount > 0">Discount</dt>
@@ -57,6 +59,12 @@ Every price is what the shopper paid, tax included; `tax` sits beside it on each
 </dl>
 <p>Ships to <span data-next-query="order.shipping_address"></span></p>
 ```
+
+`Order` has no `subtotal` field (`data-next-query="order.subtotal"` writes nothing and logs
+`unknown field "subtotal" on Order`). Write `data-next-query="order.total - order.shipping_method.price"`
+for the lines after discounts with tax included, or `order.total - order.shipping_method.price - order.tax`
+before tax. On legacy markup, `data-next-display="order.subtotal"` still prints the lines after
+discounts before tax ([Legacy attributes](../attribute-reference/legacy/legacy-attributes.md#paths)).
 
 Every field of the order is on [Order and upsell](../attribute-reference/objects/order.md); an
 address written whole is one line.

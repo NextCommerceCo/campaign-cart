@@ -11,7 +11,7 @@ document.head.append(
 );
 
 if (!config.apiKey) {
-  console.error('[next] no campaign key: add data-campaign="pk_…" to the loader.js script tag');
+  console.error('[next] no campaign key: add data-campaign="{YOUR_CAMPAIGN_API_KEY}" to the loader.js script tag');
   document.documentElement.setAttribute('data-next-error', 'config');
 } else {
   const load = (currency?: string) =>
