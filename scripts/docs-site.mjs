@@ -13,6 +13,7 @@ import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_SITE_ROOT, buildVersionIndex, renderRootRedirect } from './docs-versions.mjs';
+import { writeRootLlms } from './docs-llms.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -85,6 +86,7 @@ function main(argv) {
   writeFileSync(join(root, '_headers'), HEADERS);
   writeFileSync(join(root, 'robots.txt'), renderRobots(baseUrl));
   writeFileSync(join(root, '404.html'), render404(versions));
+  writeRootLlms(root, versions, home);
 
   const files = countFiles(root);
   process.stdout.write(`docs site: ${versions.length} version(s), home ${home}, ${files} file(s)\n`);

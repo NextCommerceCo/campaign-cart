@@ -138,4 +138,18 @@ describe('loader', () => {
       expect(await open('')).toBe(asked('USD'));
     });
   });
+
+  it('logs an unprefixed key placeholder and marks data-next-error="config" when no campaign key is present', async () => {
+    vi.resetModules();
+    document.documentElement.removeAttribute('data-next-error');
+    document.head.innerHTML = '<script></script>';
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await import('../src/loader');
+    expect(err).toHaveBeenCalledWith(
+      '[next] no campaign key: add data-campaign="{YOUR_CAMPAIGN_API_KEY}" to the loader.js script tag',
+    );
+    expect(document.documentElement.getAttribute('data-next-error')).toBe('config');
+    document.documentElement.removeAttribute('data-next-error');
+    err.mockRestore();
+  });
 });

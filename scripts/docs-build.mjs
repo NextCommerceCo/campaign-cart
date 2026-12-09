@@ -11,7 +11,9 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import { Application, PackageJsonReader, TSConfigReader, TypeDocReader } from 'typedoc';
+import { writeVersionLlms } from './docs-llms.mjs';
 
 const folder = process.argv[2];
 if (!folder || !/^[\w.-]+$/.test(folder)) {
@@ -39,3 +41,6 @@ app.validate(project);
 if (failed()) process.exit(1);
 await app.generateOutputs(project);
 if (failed()) process.exit(1);
+
+const docGroups = app.options.getValue('cleanJsdocTheme')?.docGroups ?? [];
+writeVersionLlms(join(cwd, 'docs/site', folder), folder, docGroups);

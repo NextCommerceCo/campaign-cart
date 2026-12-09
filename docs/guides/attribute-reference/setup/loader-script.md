@@ -14,7 +14,7 @@ being parsed.
 <script
   type="module"
   src="https://cdn.jsdelivr.net/gh/NextCommerceCo/campaign-cart@v{{SDK_VERSION}}/dist/loader.js"
-  data-campaign="pk_…"
+  data-campaign="{YOUR_CAMPAIGN_API_KEY}"
 ></script>
 ```
 
@@ -22,11 +22,11 @@ being parsed.
 
 | Attribute       | Means                                                                                                                                                                                                                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-campaign` | The campaign's API key. Without it the SDK does not start, logs an error and sets `html[data-next-error="config"]`                                                                                                                                                                                       |
+| `data-campaign` | The campaign's public API key (an unprefixed plain string from the campaign in the Campaigns app — never `pk_…` and never an Admin API token). Without it the SDK does not start, logs an error and sets `html[data-next-error="config"]`                                                                |
 | `data-funnel`   | Optional. The cart, checkout fields and visit are kept per campaign; this splits them further, for two funnels of one campaign that must not share a cart. Without it, the first folder of the page's path is used (`/vip/checkout.html` → `vip`)                                                        |
 | `data-currency` | Optional. `auto` asks the campaign for the currency of the visitor's country, looked up once per tab before the SDK starts (1.5 s at most; a tab whose lookup fails keeps the campaign's currency). A campaign that does not sell in it answers in its own currency. `?currency=` on the URL comes first |
 
-Every page of one funnel uses the same `data-campaign`. `?currency=EUR` on the
+Every page of one funnel uses the same `data-campaign`. The SDK sends this key in the `Authorization` header to load the campaign (`GET /api/v1/campaigns/`, returning package `ref_id`s, prices and shipping methods) and to load a placed order (`GET /api/v1/orders/<ref_id>/`); see the [Campaign Cart API reference](https://developers.nextcommerce.com/docs/campaigns/api) and [Testing and Verifying Orders](../../building-pages/testing-and-verifying-orders.md). `?currency=EUR` on the
 URL asks the campaign for that currency (see [URL parameters](url-parameters.md)).
 
 The loader creates `window.nextReady` if the page has not: a queue for scripts that run before the

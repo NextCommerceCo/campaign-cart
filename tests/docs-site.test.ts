@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { writeRootLlms, writeVersionLlms } from '../scripts/docs-llms.mjs';
 import { countFiles, render404, renderRobots } from '../scripts/docs-site.mjs';
 import { buildVersionIndex } from '../scripts/docs-versions.mjs';
 
@@ -28,6 +29,46 @@ describe('docs site root files', () => {
     writeFileSync(join(root, 'index.html'), '');
     writeFileSync(join(root, 'latest/a/page.html'), '');
     expect(countFiles(root)).toBe(2);
+  });
+
+  it('writes versioned and root llms.txt and llms-full.txt plain-text indexes', () => {
+    const root = mkdtempSync(join(tmpdir(), 'docs-llms-'));
+    const latest = join(root, 'latest');
+    mkdirSync(join(latest, 'quickstart'), { recursive: true });
+    mkdirSync(join(latest, 'building-pages/testing-and-verifying-orders'), { recursive: true });
+    writeFileSync(join(latest, 'index.md'), '---\ntitle: Home\n---\n\n# Campaign Cart SDK\n\nOverview body.\n');
+    writeFileSync(
+      join(latest, 'quickstart/index.md'),
+      '---\ntitle: Quickstart\nkind: guide\ngroup: Start Here\norder: 0\n---\n\n# Quickstart\n\nQuickstart body.\n',
+    );
+    writeFileSync(
+      join(latest, 'building-pages/testing-and-verifying-orders/index.md'),
+      '---\ntitle: Testing and Verifying Orders\nkind: guide\ngroup: Building Pages\n---\n\n# Testing and Verifying Orders\n\nVerify body.\n',
+    );
+
+    const { pages } = writeVersionLlms(latest, 'latest', ['Start Here', 'Building Pages']);
+    expect(pages).toBe(2);
+    const versionLlms = readFileSync(join(latest, 'llms.txt'), 'utf8');
+    expect(versionLlms).toContain('[Quickstart](/latest/quickstart/index.md)');
+    expect(versionLlms).toContain(
+      '[Testing and Verifying Orders](/latest/building-pages/testing-and-verifying-orders/index.md)',
+    );
+    const versionFull = readFileSync(join(latest, 'llms-full.txt'), 'utf8');
+    expect(versionFull).toContain('Quickstart body.');
+    expect(versionFull).toContain('Verify body.');
+
+    writeRootLlms(
+      root,
+      [
+        { version: '0.5.2', tag: 'v0.5.2', path: 'v0.5.2', current: true },
+        { version: '0.4.43', tag: 'v0.4.43', path: 'v0.4.43', current: false },
+      ],
+      'latest/',
+    );
+    const rootLlms = readFileSync(join(root, 'llms.txt'), 'utf8');
+    expect(rootLlms).toContain('[v0.5.2 (current)](/v0.5.2/) — Markdown index: /v0.5.2/llms.txt');
+    expect(rootLlms).toContain('[Quickstart](/latest/quickstart/index.md)');
+    expect(readFileSync(join(root, 'llms-full.txt'), 'utf8')).toBe(versionFull);
   });
 });
 

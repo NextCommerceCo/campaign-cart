@@ -4,7 +4,7 @@ const meta = (doc: Document, name: string) => doc.querySelector(`meta[name="${na
 /** `legacy/globals.ts`' `nextConfig` for the loader, which shares no module with boot. */
 const nextConfig = (win: Window): NextConfig => (win as { nextConfig?: NextConfig }).nextConfig ?? {};
 
-/** @deprecated Put the key on the script tag: `data-campaign="pk_…"`. */
+/** @deprecated Put the key on the script tag: `data-campaign="{YOUR_CAMPAIGN_API_KEY}"`. */
 export function legacyApiKey(doc: Document, win: Window): string {
   return nextConfig(win).apiKey || meta(doc, 'next-api-key');
 }

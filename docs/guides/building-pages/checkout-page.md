@@ -49,6 +49,8 @@ cart with [data-next-each](../attribute-reference/display/data-next-each.md):
 <p data-next-query="errors.code"></p>
 ```
 
+The cart has no tax field (`cart.tax` does not exist); tax is known once the order is created and read on `order.tax` ([Receipt Page](receipt-page.md)).
+
 An order bump is an option on its own (see [Selector and option](../attribute-reference/objects/selector.md)):
 
 ```html

@@ -240,7 +240,7 @@ export async function startDev(options: DevOptions = {}) {
   if (!existsSync(SITE))
     throw new Error(`no campaign pages at ${SITE}. Delete .campaigns/, or set SITE=/path/to/_site`);
   if (options.api === 'full' && !options.key) {
-    throw new Error('--api full creates real orders: pass --key pk_… of a test campaign');
+    throw new Error('--api full creates real orders: pass --key <key> of a test campaign');
   }
   if (options.dist && !existsSync(join(DIST, 'loader.js'))) throw new Error('no dist/: run `bun run build` first');
   let vite: ViteDevServer;
