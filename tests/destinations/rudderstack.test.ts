@@ -29,7 +29,7 @@ const CONTEXT: EventContext = {
   browser: { user_agent: 'test', language: 'en-US', device_type: 'desktop' },
 };
 const IDS: Partial<Record<TrackingName, string>> = { checkout_completed: '1001', upsell_completed: 'R1-US1' };
-const OPTIONS = { apiKey: 'pk_test' };
+const OPTIONS = { apiKey: 'example_campaign_key' };
 const USER = {
   email: 'jane@example.com',
   first_name: 'Jane',
@@ -63,7 +63,7 @@ const shop = async () => {
 
 const CAMPAIGN = {
   campaign_name: 'Olympus',
-  campaign_api_key: 'pk_test',
+  campaign_api_key: 'example_campaign_key',
   campaign_currency: 'USD',
   campaign_language: 'en',
   campaign_id: '1310',
@@ -475,7 +475,7 @@ describe('startRudderStack', () => {
     expect(ra.page.mock.calls.map((c) => c.slice(0, 2))).toEqual([['product', 'Olympus Earbuds']]);
     expect(ra.track.mock.calls.map((c) => c[0])).toEqual(['Product Page View', 'Product Viewed', 'Order Completed']);
     expect(ra.identify.mock.calls.map((c) => c[0])).toEqual(['jane@example.com']);
-    expect(ra.track.mock.calls[1]![1]).toMatchObject({ campaign_api_key: 'pk_test', product_id: '400' });
+    expect(ra.track.mock.calls[1]![1]).toMatchObject({ campaign_api_key: 'example_campaign_key', product_id: '400' });
     expect(logged(engine, 'debug').filter((e) => e.message.startsWith('destination rudderstack'))).toEqual([
       expect.objectContaining({ message: 'destination rudderstack page Olympus Earbuds sent' }),
       expect.objectContaining({ message: 'destination rudderstack track Product Page View sent' }),

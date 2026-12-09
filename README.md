@@ -5,7 +5,7 @@ analytics and debug tools subscribe to its events. Design:
 [docs/architecture/design.md](docs/architecture/design.md).
 
 ```html
-<script type="module" src=".../loader.js" data-campaign="pk_live_…"></script>
+<script type="module" src=".../loader.js" data-campaign="{YOUR_CAMPAIGN_API_KEY}"></script>
 ```
 
 **Status:** landing, cart, checkout, upsell and receipt pages are built and run on the live 0.4.x
@@ -41,10 +41,10 @@ of every campaign page. Every page shows a badge with the mode it runs in.
 | ------------------------------------- | ------------------------------------------------------------------------------- |
 | `bun dev`                             | **MOCK** — nothing leaves your machine                                          |
 | `bun dev --api live`                  | **LIVE** — real campaign data and prices; orders, prospects and payment.js fake |
-| `bun dev --api full --key pk_…`       | **FULL** — the real API: real orders and real payment.js. Use a test campaign   |
+| `bun dev --api full --key <key>`      | **FULL** — the real API: real orders and real payment.js. Use a test campaign   |
 | `bun dev --api http://localhost:8000` | **LOCAL API** — everything goes to your local backend                           |
 
-Options: `--key pk_…` uses that campaign key on every page instead of the page's own;
+Options: `--key <key>` uses that campaign key on every page instead of the page's own;
 `--dist` serves the built SDK (`bun run build` first) instead of the source; `--port 5180`.
 
 In MOCK and LIVE:
@@ -67,7 +67,7 @@ installed once, no account). It prints a link with a passcode, for example
 `https://random-words.trycloudflare.com/?qa=…`. The link opens the page list; without the
 passcode the server answers "Ask for the full link". It works only while the command runs.
 Every request from QA goes through your machine, so QA never needs your network or your local
-backend. Takes the same `--api` / `--key` options, e.g. `bun run qa --api full --key pk_test_…`;
+backend. Takes the same `--api` / `--key` options, e.g. `bun run qa --api full --key <key>`;
 `--no-tunnel` serves on this machine only.
 
 ### Browser scenarios

@@ -19,7 +19,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -85,7 +85,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -179,7 +179,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -272,7 +272,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -353,7 +353,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -452,7 +452,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -570,7 +570,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -676,7 +676,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -772,7 +772,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -890,7 +890,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1006,7 +1006,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1140,7 +1140,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1296,7 +1296,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1374,7 +1374,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1437,7 +1437,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1494,7 +1494,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
@@ -1553,7 +1553,7 @@
       "campaign_name": "Olympus",
       "campaign_currency": "USD",
       "campaign_language": "en",
-      "campaign_api_key": "pk_test",
+      "campaign_api_key": "example_campaign_key",
       "campaign_session_id": "0b8f3c2d1e4a4f6b9c7d5e3f2a1b0c9d",
       "attribution": {
         "funnel": "Olympus",
