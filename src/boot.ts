@@ -94,6 +94,7 @@ export function boot(config: BootConfig, campaign: Promise<Campaign>): NextApi {
 
   const engine = new Engine({
     environment: pageEnvironment,
+    pageUrl: () => location.href,
     apiKey: config.apiKey,
     apiBase: config.apiBase,
     send,

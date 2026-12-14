@@ -444,7 +444,11 @@ describe('boot', () => {
     await next.actions.addItem(1);
     await vi.waitFor(() => expect(added).toHaveBeenCalledTimes(1));
     expect(added.mock.calls[0]![1]).toMatchObject({ event_type: 'cart.added', object: 'cart', session_id: session });
-    expect(api.calls.at(-1)!.headers['X-Next-Campaign-Session-Id']).toBe(session);
+    expect(api.calls.at(-1)!.headers).toMatchObject({
+      'X-Next-Campaign-Session-Id': session,
+      'X-Next-Campaign-Page-URL': location.href,
+      'X-Next-Campaign-SDK-Version': expect.stringMatching(/^\d+\.\d+\.\d+/),
+    });
     const shipped = vi.fn();
     next.on('shipping.selected', shipped);
     await next.actions.setShipping(1);
