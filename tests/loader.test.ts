@@ -11,10 +11,19 @@ afterAll(() => {
 describe('loader', () => {
   it('links the 0.4.x stylesheet beside itself and keeps the old globals and event', async () => {
     document.head.innerHTML = '<script data-campaign="pk_test"></script>';
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(campaign)));
+    const asked: Array<[string, RequestInit | undefined]> = [];
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      asked.push([String(url), init]);
+      return new Response(JSON.stringify(campaign));
+    });
     const loaded = vi.fn();
     window.addEventListener('next:ready', loaded);
     await import('../src/loader');
+    expect(asked.find(([url]) => url.includes('/api/v1/campaigns/'))![1]!.headers).toEqual({
+      Authorization: 'pk_test',
+      'X-Next-Campaign-SDK-Version': expect.stringMatching(/^\d+\.\d+\.\d+/),
+      'X-Next-Campaign-Page-URL': location.href,
+    });
     const css = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
     expect(css?.href).toMatch(/\/src\/campaign-cart\.css$/);
     expect((window as unknown as { nextReady: unknown }).nextReady).toBeDefined();

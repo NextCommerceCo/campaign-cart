@@ -1,6 +1,8 @@
 import { announceLegacyLoaded, keepLegacyVisitorId, legacyGlobals } from './compat/config';
 import { campaignUrl, keepCurrency, pagePreloads, readConfig, visitorCurrency } from './config';
 
+declare const __VERSION__: string;
+
 const STYLESHEET = 'campaign-cart.css';
 
 legacyGlobals(window);
@@ -15,7 +17,13 @@ if (!config.apiKey) {
   document.documentElement.setAttribute('data-next-error', 'config');
 } else {
   const load = (currency?: string) =>
-    fetch(campaignUrl(config.apiBase, currency), { headers: { Authorization: config.apiKey } }).then((r) =>
+    fetch(campaignUrl(config.apiBase, currency), {
+      headers: {
+        Authorization: config.apiKey,
+        'X-Next-Campaign-SDK-Version': __VERSION__,
+        'X-Next-Campaign-Page-URL': location.href,
+      },
+    }).then((r) =>
       r.ok
         ? r.json()
         : Promise.reject(Object.assign(new Error(`campaign request failed: ${r.status}`), { status: r.status })),
