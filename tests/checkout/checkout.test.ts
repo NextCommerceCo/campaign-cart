@@ -8,6 +8,7 @@ import type { Campaign } from '../../src/engine/types';
 import { fakeApi, json } from '../fixtures/api';
 import { campaign } from '../fixtures/campaign';
 import { flush, makeEngine } from '../fixtures/engine';
+import { releasePageAfterEach } from '../fixtures/release';
 import { fakeRules } from '../fixtures/rules';
 
 const CAMPAIGN: Campaign = {
@@ -87,6 +88,7 @@ async function mount(
   const doc = new DOMParser().parseFromString(source, 'text/html');
   document.head.innerHTML = doc.head.innerHTML;
   document.body.innerHTML = doc.body.innerHTML;
+  doc.documentElement.remove();
   options.markup?.(document.body);
   const rules = fakeRules({ geo: 'US', down: options.rulesDown, locales: options.locales });
   vi.stubGlobal('fetch', rules.send);
@@ -137,6 +139,8 @@ async function mount(
   };
   return { engine, checkout, form, navigate, api, rules, query, $, field, type, fill, submit, orders, card };
 }
+
+releasePageAfterEach();
 
 beforeEach(() => {
   history.replaceState(null, '', '/olympus/checkout/');

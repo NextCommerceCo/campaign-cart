@@ -26,6 +26,7 @@ export interface Environment {
 
 export interface EngineOptions {
   environment: () => Environment;
+  pageUrl?: () => string;
   apiKey: string;
   apiBase: string;
   send: Send;
@@ -94,7 +95,7 @@ export class Engine {
       hash(options.apiKey),
       options.now ?? Date.now,
     );
-    this.api = new Api(options.apiKey, options.send, options.apiBase, this.log, this.sessionId);
+    this.api = new Api(options.apiKey, options.send, options.apiBase, this.log, this.sessionId, options.pageUrl);
     const adapter = (name: string, backends: Array<Storage | null>) =>
       new StorageAdapter({
         prefix: options.storagePrefix,

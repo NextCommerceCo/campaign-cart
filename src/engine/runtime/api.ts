@@ -3,6 +3,8 @@ import type { Line, CartSummary } from '../cart/types';
 import type { AddressSuggestion, ApiOrder, CheckoutError, OpenCart, OrderBody, ProspectBody, Send } from '../types';
 import type { Failure } from '../events/sdk';
 
+declare const __VERSION__: string;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -21,6 +23,7 @@ export class Api {
     private base: string,
     private log: Logger,
     private sessionId: () => string,
+    private pageUrl?: () => string,
   ) {}
 
   calculate(
@@ -67,6 +70,8 @@ export class Api {
         Authorization: this.apiKey,
         'Content-Type': 'application/json',
         'X-Next-Campaign-Session-Id': this.sessionId(),
+        'X-Next-Campaign-SDK-Version': __VERSION__,
+        ...(this.pageUrl && { 'X-Next-Campaign-Page-URL': this.pageUrl() }),
         ...init.headers,
       },
     }).catch((err: unknown) => {

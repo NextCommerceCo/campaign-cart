@@ -1,12 +1,16 @@
 # Changelog
 
-## [0.5.3] — Unreleased — AppLovin Ids on the Order
+## [0.5.3] — 2026-12-15 — AppLovin Ids on the Order
 
 Your page works without changes.
 
 ### Attribution
 
 - **AppLovin's browser ids and the checkout page reach the order.** The `_axeid`, `_axart` and `_axwrt` cookies are sent as `ax_aleid`, `ax_alart` and `ax_axwrt` in the cart and order metadata, read when they are sent as `_fbp` and `_fbc` are, with the page they are sent from, without its query string, as `ax_event_source_url`. The AXON app's server reads them to send the purchase through AppLovin's Conversions API. A key the page sets with `setMetadata` takes its place.
+
+### Analytics
+
+- **Every call to the Campaigns API names its page and the SDK version.** The SDK sends `X-Next-Campaign-Page-URL` and `X-Next-Campaign-SDK-Version` itself, so a cart, order or upsell is counted on the page it came from. Before, the page was sent only when the campaign script loaded ahead of the SDK. ([#180](https://github.com/NextCommerceCo/campaign-cart/issues/180))
 
 ## [0.5.2] — 2026-12-01 — blockedEvents for Every Destination and Address Suggestions
 
