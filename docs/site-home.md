@@ -28,12 +28,12 @@ That page adds package 42 to a cart, shows its price in the campaign's currency,
 
 ### Start
 
-| You are                  | Read                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| Building a new page      | [Quickstart](./guides/quickstart.md): a whole landing page to copy                             |
-| Moving a page from 0.4.x | [Migrating from 0.4.x](./guides/migrating-from-0.4.md): what changes for a page builder        |
-| Upgrading within 0.5     | [What's new in 0.5.2](./guides/whats-new-in-0.5.2.md), [0.5.1](./guides/whats-new-in-0.5.1.md) |
-| Deciding on 0.5          | [What 0.5 improves](./guides/whats-new-in-0.5.md): less JavaScript, prices sooner              |
+| You are                  | Read                                                                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Building a new page      | [Quickstart](./guides/quickstart.md): a whole landing page to copy                                                                      |
+| Moving a page from 0.4.x | [Migrating from 0.4.x](./guides/migrating-from-0.4.md): what changes for a page builder                                                 |
+| Upgrading within 0.5     | [What's new in 0.5.3](./guides/whats-new-in-0.5.3.md), [0.5.2](./guides/whats-new-in-0.5.2.md), [0.5.1](./guides/whats-new-in-0.5.1.md) |
+| Deciding on 0.5          | [What 0.5 improves](./guides/whats-new-in-0.5.md): less JavaScript, prices sooner                                                       |
 
 ### Build a page
 
