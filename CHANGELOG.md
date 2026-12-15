@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.3] — Unreleased — AppLovin Ids on the Order
+## [0.5.3] — 2026-12-15 — AppLovin Ids on the Order
 
 Your page works without changes.
 
