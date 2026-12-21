@@ -11,7 +11,7 @@ After the order is paid: one or two earbuds cases at their offer price, "Yes, ad
 picked one to the order, and "No thanks" to go on without it.
 
 ```html
-<div data-next-selector="cases">
+<div data-next-selector="cases" data-next-defer>
   <button data-next-option="one" data-next-items="3">1 case · <span data-next-query="total"></span></button>
   <button data-next-option="two" data-next-items="3x2" data-next-selected>
     2 cases · <span data-next-query="price"></span> each
@@ -24,10 +24,12 @@ picked one to the order, and "No thanks" to go on without it.
 ```
 
 The page is opened with `?ref_id=<order>`, so the selector is a post-purchase offer, priced for
-that order. `acceptUpsell` adds the picked option to the same order with no new payment;
-`data-next-go` then opens the next page with the same `ref_id`, so offers chain until the
-receipt. An offer is added once per order and page: a second accept moves on without charging
-again.
+that order; `data-next-defer` keeps the selector from writing to the live cart if the page is ever
+opened without `?ref_id`. `acceptUpsell` adds the picked option to the same order with no new
+payment; `data-next-go` then opens the next page with the same `ref_id`, so offers chain until the
+receipt. An offer is added once per order and page within the same browser session
+(`sessionStorage`): a second accept in that tab moves on without charging again, whereas accepting
+from a new tab, browser, or device sends the offer again.
 
 | Style                                    | When                                                                       |
 | ---------------------------------------- | -------------------------------------------------------------------------- |

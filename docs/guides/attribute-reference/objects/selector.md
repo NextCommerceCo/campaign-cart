@@ -48,6 +48,13 @@ arrives, the campaign's prices show (an offer shows nothing until it is priced).
 
 An order bump takes one package (`data-next-items="9"` or `"9x2"`).
 
+> **Warning — upsell and downsell pages:** Always put `data-next-defer` on a `data-next-selector` on
+> post-purchase pages (and keep `acceptUpsell` / `skipUpsell` buttons outside any standalone
+> `data-next-option`). Without `?ref_id` in the URL (for example, during preview or a direct visit
+> before checkout), an undeferred `data-next-selector` runs in checkout (`swap`) mode and writes its
+> picked option into the live cart on load, so a checkout opened afterwards includes that item. See
+> [Upsell Page](../../building-pages/upsell-page.md).
+
 ## Set by the SDK
 
 | On an option                         | When                              |

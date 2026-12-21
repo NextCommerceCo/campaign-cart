@@ -14,7 +14,7 @@ on. Both load the SDK the same way:
   <script
     type="module"
     src="https://cdn.jsdelivr.net/gh/NextCommerceCo/campaign-cart@v{{SDK_VERSION}}/dist/loader.js"
-    data-campaign="pk_…"
+    data-campaign="{YOUR_CAMPAIGN_API_KEY}"
   ></script>
 </head>
 ```

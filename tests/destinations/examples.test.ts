@@ -49,7 +49,7 @@ const trackingEvent = (name: TrackingName, example: Example, data = example.data
 
 type Entry = { from: TrackingName[] } & Record<string, unknown>;
 
-const API_KEY = 'pk_test';
+const API_KEY = 'example_campaign_key';
 /** The shopper of the lead example, whose `checkout` has none. */
 const LEAD = {
   email: 'jane@example.com',

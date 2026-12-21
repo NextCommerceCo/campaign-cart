@@ -14,7 +14,7 @@ import { fakeRules } from './fixtures/rules';
 import { MemoryStorage } from './fixtures/storage';
 
 const FILE = 'docs/analytics-examples.json';
-const OPTIONS = { apiKey: 'pk_test', version: '1.0.0', nextCampaign: false };
+const OPTIONS = { apiKey: 'example_campaign_key', version: '1.0.0', nextCampaign: false };
 
 const NAMES: Record<TrackingName, true> = {
   page_viewed: true,
