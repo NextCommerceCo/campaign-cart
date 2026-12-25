@@ -124,6 +124,20 @@ next.on('payment.failed', (data) => {
 
 Every event of a payment: [Payment lifecycle](../event-reference/payments/lifecycle.md).
 
+## Test a payment
+
+Pay on your own page with a test card: any future expiry date, any CVV. The order is a test order, and no
+money moves.
+
+| Card number           | What it tests                      |
+| --------------------- | ---------------------------------- |
+| `6011 1111 1111 1117` | A payment that goes through        |
+| `6011 0009 9013 9424` | A payment that asks for 3-D Secure |
+
+Add `?ignore=true` to the page URL so the test order sends no tracking
+([URL parameters](../attribute-reference/setup/url-parameters.md)). A declined card needs the store's test
+gateway: [Testing](https://developers.nextcommerce.com/docs/testing).
+
 ## When the shopper pays
 
 1. The form is checked, as [Validation](#validation) says.
