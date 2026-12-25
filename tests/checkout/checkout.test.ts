@@ -1629,6 +1629,35 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(navigate).toHaveBeenCalledWith(`${location.origin}/upsell/?ref_id=R1`);
   });
 
+  it('masks the card expiry as it is typed: digits only, a leading zero and the slash', async () => {
+    await mount('', { html: page() });
+    const expiry = v2('card.expiry');
+    const typed = (text: string, inputType = 'insertText') => {
+      expiry.value = text;
+      expiry.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+      return expiry.value;
+    };
+    expect(['1', '12', '12 / 3', '12 / 30', '12 / 30x', '1230'].map((text) => typed(text))).toEqual([
+      '1',
+      '12 / ',
+      '12 / 3',
+      '12 / 30',
+      '12 / 30',
+      '12 / 30',
+    ]);
+    expect(['5', '1/', '12/2030', '12 / 20301'].map((text) => typed(text))).toEqual([
+      '05 / ',
+      '01 / ',
+      '12 / 2030',
+      '12 / 2030',
+    ]);
+    expect(['12 /', '12'].map((text) => typed(text, 'deleteContentBackward'))).toEqual(['12 /', '12']);
+    expiry.value = '2 / 30';
+    expiry.setSelectionRange(0, 0);
+    expiry.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+    expect(expiry.value).toBe('2 / 30');
+  });
+
   it('reads the expiry as MM/YY or MM/YYYY and refuses anything else before the card is sent', async () => {
     const { submit, $ } = await mount('', { html: page() });
     fillShipping();

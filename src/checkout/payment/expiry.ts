@@ -14,13 +14,17 @@ function monthNames(locale: string): string[] {
   }
 }
 
+/** The digits of a typed expiry, the month with its leading zero: "5", "1/" and "12 / 30" → "05", "01", "1230". */
+const expiryDigits = (text: string) => (/^\d\s*\/|^[2-9]/.test(text) ? '0' : '') + text.replace(/\D/g, '');
+
 /** `card.expiry` as typed: "MM/YY", "MM / YY" or "MM/YYYY". */
 export function parseExpiry(text: string): { month: string; year: string } | undefined {
-  const match = /^\s*(\d{1,2})\s*\/\s*(\d{2}|\d{4})\s*$/.exec(text);
-  const month = Number(match?.[1]);
-  if (!match || month < 1 || month > 12) return undefined;
-  return { month: String(month).padStart(2, '0'), year: match[2]!.length === 2 ? `20${match[2]}` : match[2]! };
+  const match = /^(0[1-9]|1[012])(\d\d|\d{4})$/.exec(expiryDigits(text));
+  return match ? { month: match[1]!, year: match[2]!.padStart(4, '20') } : undefined;
 }
+
+/** `card.expiry` while it is typed: digits only, and " / " after the month. */
+const maskExpiry = (text: string) => expiryDigits(text).slice(0, 6).replace(/../, '$& / ');
 
 function fillSelects(month: HTMLSelectElement | null, year: HTMLSelectElement | null, locale: string): void {
   if (month && month.options.length <= 1) {
@@ -84,7 +88,11 @@ export function bindExpiry(form: HTMLFormElement, locale = 'en'): Expiry {
     onChange(fn) {
       month?.addEventListener('change', () => fn(['month']));
       year?.addEventListener('change', () => fn(['year']));
-      text?.addEventListener('input', () => fn(['month', 'year']));
+      text?.addEventListener('input', (e) => {
+        if (text.selectionStart === text.value.length && (e as InputEvent).inputType?.[0] !== 'd')
+          text.value = maskExpiry(text.value);
+        fn(['month', 'year']);
+      });
     },
   };
 }

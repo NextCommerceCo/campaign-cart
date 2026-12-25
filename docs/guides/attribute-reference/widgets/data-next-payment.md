@@ -34,6 +34,10 @@ is hidden with its label:
 Their text takes its colour, size and font from `--next-card-*` variables on the container; see
 [Payments](../../building-pages/payments.md#style-it).
 
+`card.expiry` is the page's own input. The SDK masks it as the shopper types: digits only, `5`
+becomes `05`, and `/` follows the month, so `1230` reads `12 / 30`. A four-digit year is taken
+too.
+
 ## Set by the SDK
 
 `data-next-value="<method>"` on each drawn method, and `data-next-selected` on the picked one.
