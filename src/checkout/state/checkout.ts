@@ -6,13 +6,14 @@ import { createCountries } from './countries';
 import { announceAddresses, checkPhone, fieldActions } from './fields';
 import { paymentCode } from '../../engine/order/payment';
 import { createPlaceOrder, type PlaceOrder } from './place-order';
+import { createPaymentSheet, type PaymentSheet } from './payment-sheet';
 import { createPhoneReads } from './phone';
 import { formErrors, type RulesApi, type Scope } from './rules';
 import type { AddressType, Checkout } from '../../engine/events/checkout';
 import type { AddressSuggestion, ApiOrder, CheckoutError } from '../../engine/types';
 import type { CheckoutState, FieldError } from './types';
 
-export interface CheckoutActions {
+export interface CheckoutActions extends PaymentSheet {
   placeOrder(input: PlaceOrder): Promise<ApiOrder | undefined>;
   begin(): void;
   reported(name: string): boolean;
@@ -167,6 +168,7 @@ export function createCheckout(
       invalid,
       reset: () => set({ ...emptyCheckout(), status: 'placed' }, { silent: true }),
     }),
+    ...createPaymentSheet(ctx, cart),
     begin() {
       bound = true;
       start();

@@ -14,6 +14,7 @@ export type ErrorAction =
   | 'address.load_rules'
   | 'address.suggest'
   | 'order.create'
+  | 'payment.sheet'
   | 'order.load'
   | 'upsell.add'
   | 'storage.write';

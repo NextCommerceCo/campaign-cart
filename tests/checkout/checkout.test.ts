@@ -5,7 +5,7 @@ import type { Checkout } from '../../src/engine/events/checkout';
 import { Query } from '../../src/engine/display/query';
 import { migrate } from '../../scripts/migrate.mjs';
 import type { Campaign } from '../../src/engine/types';
-import { fakeApi, json } from '../fixtures/api';
+import { AUTHORIZED, fakeApi, json, SHEET } from '../fixtures/api';
 import { campaign } from '../fixtures/campaign';
 import { flush, makeEngine } from '../fixtures/engine';
 import { releasePageAfterEach } from '../fixtures/release';
@@ -58,6 +58,27 @@ class FakeNextPayment {
   destroy() {}
 }
 
+class FakeNextApplePay {
+  static last: FakeNextApplePay | undefined;
+  static canPay = true;
+  completed: Array<{ success: boolean }> = [];
+  onReady = () => {};
+  onClick = async (): Promise<unknown> => ({});
+  onAuthorized = (_: unknown) => {};
+  onSuccess = () => {};
+  onError = (_?: unknown) => {};
+  constructor(readonly config: { el: string }) {
+    FakeNextApplePay.last = this;
+    document.getElementById(config.el)!.replaceChildren(document.createElement('span'));
+    if (FakeNextApplePay.canPay) queueMicrotask(() => this.onReady());
+  }
+  complete(result: { success: boolean }) {
+    this.completed.push(result);
+    if (result.success) queueMicrotask(() => this.onSuccess());
+    else queueMicrotask(() => this.onError(result));
+  }
+}
+
 const SHIPPING = {
   email: 'jane@example.com',
   fname: 'Jane',
@@ -72,6 +93,7 @@ async function mount(
   file: string,
   options: {
     order?: (body: any) => Response;
+    sheet?: (body: any) => Response;
     rulesDown?: boolean;
     countries?: Campaign['available_shipping_countries'];
     markup?: (body: HTMLElement) => void;
@@ -93,7 +115,7 @@ async function mount(
   const rules = fakeRules({ geo: 'US', down: options.rulesDown, locales: options.locales });
   vi.stubGlobal('fetch', rules.send);
   (window as unknown as { NextPayment: unknown }).NextPayment = FakeNextPayment;
-  const api = fakeApi({ order: options.order });
+  const api = fakeApi({ order: options.order, sheet: options.sheet });
   const campaign = {
     ...CAMPAIGN,
     ...(options.countries && { available_shipping_countries: options.countries }),
@@ -147,6 +169,9 @@ beforeEach(() => {
   FakeNextPayment.fail = undefined;
   FakeNextPayment.refuse = undefined;
   FakeNextPayment.submitted = [];
+  FakeNextApplePay.last = undefined;
+  FakeNextApplePay.canPay = true;
+  delete (window as unknown as { NextApplePay?: unknown }).NextApplePay;
   sessionStorage.clear();
 });
 
@@ -839,6 +864,82 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     vi.advanceTimersByTime(500);
     expect(cityLabel!.classList).not.toContain('has-value');
     vi.useRealTimers();
+  });
+
+  describe('Apple Pay on the page', () => {
+    const native = () => document.querySelector<HTMLElement>('[data-next-express-native="apple_pay"]')!;
+    const redirect = () => document.querySelector<HTMLButtonElement>('button[data-next-express-checkout="apple_pay"]')!;
+    const withApplePay = () => ((window as unknown as { NextApplePay: unknown }).NextApplePay = FakeNextApplePay);
+
+    it('opens the payment sheet with the cart’s prices and pays the order without leaving for the gateway', async () => {
+      withApplePay();
+      const { orders, navigate, api } = await mount('olympus/checkout.html');
+      const button = FakeNextApplePay.last!;
+      expect(native().style.display).toBe('');
+      expect(native().firstElementChild).not.toBeNull();
+      expect(redirect().style.display).toBe('none');
+
+      expect(await button.onClick()).toEqual(SHEET);
+      const sheet = api.calls.find((c) => c.url.endsWith('/orders/payment-sheet/'))!.body;
+      button.onAuthorized(AUTHORIZED);
+      await flush();
+      await flush();
+      expect(orders()[0]!.body).toMatchObject({
+        ...sheet,
+        user: { email: 'jane@example.com' },
+        shipping_address: AUTHORIZED.shipping_address,
+        payment_detail: { payment_method: 'apple_pay', ...AUTHORIZED.payment_details },
+      });
+      expect(button.completed).toEqual([{ success: true }]);
+      await flush();
+      expect(navigate).toHaveBeenCalledWith(expect.stringContaining('ref_id=R1'));
+    });
+
+    it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
+      withApplePay();
+      const { navigate, $ } = await mount('olympus/checkout.html', {
+        order: () => json({ payment_details: 'Card declined', payment_response_code: '05' }, 400),
+      });
+      const button = FakeNextApplePay.last!;
+      await button.onClick();
+      button.onAuthorized(AUTHORIZED);
+      await flush();
+      await flush();
+      await flush();
+      expect(button.completed).toEqual([{ success: false }]);
+      expect(navigate).not.toHaveBeenCalled();
+      expect($('[data-next-component="express-error"]').style.display).toBe('flex');
+      expect($('[data-next-component="credit-error"]').style.display).toBe('none');
+    });
+
+    it('says so next to the express buttons when the sheet cannot be priced', async () => {
+      withApplePay();
+      const { $, orders } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
+      expect(await FakeNextApplePay.last!.onClick()).toEqual({});
+      FakeNextApplePay.last!.onError({ success: false, errors: { lines: ['This field is required.'] } });
+      await flush();
+      expect($('[data-next-component="express-error"]').style.display).toBe('flex');
+      expect(orders()).toHaveLength(0);
+    });
+
+    it('keeps the button that pays at the gateway where the device or payment.js has no Apple Pay sheet', async () => {
+      await mount('olympus/checkout.html');
+      expect(FakeNextApplePay.last).toBeUndefined();
+      expect(redirect().style.display).toBe('');
+
+      document.body.innerHTML = '';
+      withApplePay();
+      FakeNextApplePay.canPay = false;
+      const { orders, navigate } = await mount('olympus/checkout.html', {
+        order: () => json({ ref_id: 'R5', payment_complete_url: 'https://pay.test/R5' }),
+      });
+      expect(native().style.display).toBe('none');
+      redirect().click();
+      await flush();
+      await flush();
+      expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
+      expect(navigate).toHaveBeenCalledWith('https://pay.test/R5');
+    });
   });
 
   it('shows an express failure next to the express buttons', async () => {

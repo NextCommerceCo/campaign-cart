@@ -14,3 +14,7 @@ wallet picked in the form ([Migrating from 0.4.x](../../migrating-from-0.4.md)).
 ```html
 <div data-next-express></div>
 ```
+
+Apple Pay opens its payment sheet on the page where the device and the store support it, and the order is
+paid there. Anywhere else its button sends the shopper to the store's payment page, as before. The button on
+the page has `data-next-express-native="apple_pay"` and takes the height of the button it replaces.

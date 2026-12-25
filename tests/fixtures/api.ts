@@ -13,6 +13,7 @@ export interface FakeApiOptions {
   delays?: number[];
   ignoreAbort?: boolean;
   order?: (body: any) => Response;
+  sheet?: (body: any) => Response;
   getOrder?: (ref: string) => Response;
   upsell?: (ref: string, body: any) => Response;
   offers?: Record<number, number>;
@@ -40,6 +41,44 @@ export const OPEN_CART = {
   total_excl_tax: '89.00',
   currency: 'USD',
   checkout_url: 'https://shop.test/c/7',
+};
+
+/** `POST /orders/payment-sheet/`: an order request for a wallet's button. */
+export const SHEET = {
+  currency: 'USD',
+  lines: [{ product_id: 11, quantity: 1, price: '89.00' }],
+  shipping_code: 'standard',
+  shipping_price: '0.00',
+  vouchers: [],
+  payment_gateway: null,
+  payment_gateway_group: 7,
+};
+
+/** What a wallet's button hands `onAuthorized`. */
+export const AUTHORIZED = {
+  user: { email: 'jane@example.com', first_name: 'Jane', last_name: 'Doe' },
+  shipping_address: {
+    first_name: 'Jane',
+    last_name: 'Doe',
+    line1: '1 Main St',
+    line4: 'Austin',
+    state: 'TX',
+    postcode: '73301',
+    country: 'US',
+    phone_number: '+12025550123',
+  },
+  billing_address: {
+    first_name: 'Jane',
+    last_name: 'Doe',
+    line1: '1 Main St',
+    line4: 'Austin',
+    state: 'TX',
+    postcode: '73301',
+    country: 'US',
+  },
+  shipping_code: 'express',
+  payment_method: 'apple_pay',
+  payment_details: { payment_gateway: 466, payment_data: { version: 'EC_v1', data: 'abc' }, cart_token: 'cart_1' },
 };
 
 export const ADDRESSES = [
@@ -84,6 +123,7 @@ export function fakeApi(options: FakeApiOptions = {}) {
     if (init.signal?.aborted && !options.ignoreAbort) throw new DOMException('aborted', 'AbortError');
     const upsell = url.match(/\/orders\/([^/]+)\/upsells\/$/);
     if (upsell) return options.upsell?.(upsell[1]!, body) ?? json(withUpsell(ORDER, 99, body.lines[0].quantity));
+    if (url.endsWith('/orders/payment-sheet/')) return options.sheet?.(body) ?? json(SHEET);
     const order = url.match(/\/orders\/([^/]+)\/$/);
     if (order) return options.getOrder?.(order[1]!) ?? json({ ...ORDER, ref_id: order[1] });
     if (url.endsWith('/orders/')) {

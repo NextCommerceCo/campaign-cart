@@ -5,29 +5,10 @@ import { showField } from '../form/errors';
 import { fieldControl } from '../form/fields';
 import { cardText, formText, refusedText, textOf } from '../form/texts';
 import { bindExpiry, type Expiry } from './expiry';
+import { type FieldChange, loadPaymentJs, type NextPaymentInstance, type Validation } from './script';
 
 declare const __VERSION__: string;
 
-type FieldChange = { field?: string; action?: string; validNumber?: boolean; validCvv?: boolean; cvvLength?: number };
-type Validation = { errors?: Array<{ attribute?: string; message?: string }> };
-
-interface NextPaymentInstance {
-  onReady: () => void;
-  onFieldStateChange: (state?: FieldChange) => void;
-  onValidation: (payload?: Validation) => void;
-  onError: (error: unknown) => void;
-  onTokenized: (result: unknown) => void;
-  submit(card: Record<string, string>, params: { metadata: Record<string, string> }): void;
-  destroy(): void;
-}
-
-declare global {
-  interface Window {
-    NextPayment?: new (options: object) => NextPaymentInstance;
-  }
-}
-
-const SCRIPT = 'https://payments.29next.com/js/v1/payment.js';
 const CREDENTIALS_TTL = 60 * 60 * 1000;
 const TOKENIZE_TIMEOUT = 30_000;
 const FIELD_STYLE = {
@@ -38,27 +19,6 @@ const FIELD_STYLE = {
   height: '100%',
   fontFamily: 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
 };
-
-let script: Promise<void> | undefined;
-
-function loadScript(envKey: string, fresh: boolean): Promise<void> {
-  if (fresh) {
-    delete window.NextPayment;
-    script = undefined;
-  } else if (window.NextPayment) return Promise.resolve();
-  script ??= new Promise<void>((resolve, reject) => {
-    const el = document.createElement('script');
-    el.src = `${SCRIPT}?env_key=${encodeURIComponent(envKey)}${fresh ? `&reload=${Date.now()}` : ''}`;
-    el.async = true;
-    el.onload = () => (window.NextPayment ? resolve() : reject(new Error('payment.js loaded without NextPayment')));
-    el.onerror = () => reject(new Error('payment.js failed to load'));
-    document.head.append(el);
-  }).catch((err: unknown) => {
-    script = undefined;
-    throw err;
-  });
-  return script;
-}
 
 export interface Card {
   tokenize(): Promise<string>;
@@ -226,7 +186,7 @@ function connect(envKey: string, form: HTMLFormElement, view: CardView): Payment
   };
 
   const load = (fresh: boolean) =>
-    loadScript(envKey, fresh).then(() => {
+    loadPaymentJs(envKey, fresh).then(() => {
       loadedAt = Date.now();
       create();
     });
