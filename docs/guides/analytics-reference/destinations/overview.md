@@ -20,7 +20,8 @@ destination gets for it.
 | [RudderStack](rudderstack.md) | Yes      | No            | `destinations.rudderstack`         | `rudderstack-*.js`, about 3 KB | [RudderStack ecommerce spec](https://www.rudderstack.com/docs/event-spec/ecommerce-events-spec/)                 |
 | Any other vendor              | No       |               | A [listener](#by-hand) on the page | Nothing                        |                                                                                                                  |
 
-NEXT's own analytics is on without any config; every destination is off until the page turns it on.
+NEXT's own analytics is always on: the page cannot turn it off. Every destination is off until the
+page turns it on.
 
 The SDK never loads a vendor's tag: GTM, `gtag`, the Meta pixel's base code and RudderStack's
 JavaScript SDK snippet are the page's own. A destination that is on without its tag logs one
@@ -54,7 +55,7 @@ vendor gets.
 
 | Setting                                    | Effect                                                                                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `analytics.enabled: false`                 | No analytics at all: no chunk loads and `next.analytics.on` receives nothing                                                                             |
+| `analytics.enabled: false`                 | No tracking events: no destination gets any and `next.analytics.on` receives nothing. NEXT's own analytics still runs                                    |
 | `destinations.gtm.enabled: true`           | The `dl_*` pushes go to `window.dataLayer`, for GTM tags; they reach `window.NextDataLayer` either way                                                   |
 | `destinations.ga4.enabled: true`           | Tracking events go to `gtag`                                                                                                                             |
 | `destinations.meta.enabled: true`          | Tracking events go to `fbq`; `storeName` sets an order's `Purchase` `eventID`                                                                            |

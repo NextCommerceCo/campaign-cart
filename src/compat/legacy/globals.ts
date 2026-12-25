@@ -23,7 +23,6 @@ export const nextConfig = (): NextConfig => (window as { nextConfig?: NextConfig
 
 export interface LegacyAnalytics {
   enabled: boolean;
-  nextCampaign: boolean;
   dataLayer: boolean;
   /** `providers.facebook`: the Meta destination. */
   meta: boolean;
@@ -41,7 +40,6 @@ export function readLegacyAnalytics(): LegacyAnalytics {
   const providers = config?.providers ?? {};
   return {
     enabled: config?.enabled !== false,
-    nextCampaign: providers.nextCampaign?.enabled !== false,
     dataLayer: providers.gtm?.enabled === true,
     meta: providers.facebook?.enabled === true,
     rudderstack: providers.rudderstack?.enabled === true,

@@ -71,7 +71,7 @@ A listener added late still gets the events this page already sent, in order.
 
 ## Turn it on or off
 
-NEXT's own analytics is on without any config. GTM, GA4, the Meta pixel and RudderStack are off until
+NEXT's own analytics is always on. GTM, GA4, the Meta pixel and RudderStack are off until
 `nextConfig.analytics` turns them on. See [Destinations](destinations/overview.md#config).
 
 ## See what was sent

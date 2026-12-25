@@ -714,7 +714,7 @@ describe('stopping the panel', () => {
     arrived: { lines: [], reset: false },
     reset: () => {},
     off: () => {},
-    analytics: () => ({ enabled: true, nextCampaign: true, dataLayer: true, unsupported: [] }),
+    analytics: () => ({ enabled: true, dataLayer: true, unsupported: [] }),
     send: fakeApi().fetch,
     page: {},
     tried: false,

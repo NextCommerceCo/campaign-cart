@@ -38,7 +38,7 @@ import { fakeRules } from '../../fixtures/rules';
 const EARBUDS: CartItem = { package_id: 1, quantity: 1, product_title: 'Earbuds', sku: 'EB-2', price: 49, total: 49 };
 const CART: Cart = { lines: [EARBUDS], coupons: [], quantity: 1, currency: 'USD', total: 49 };
 const CHECKOUT: Checkout = { id: 'c1', cart: CART };
-const ON: ProviderConfig = { enabled: true, nextCampaign: true, dataLayer: true, unsupported: [] };
+const ON: ProviderConfig = { enabled: true, dataLayer: true, unsupported: [] };
 const DL: Record<TrackingName, string> = {
   page_viewed: 'dl_user_data',
   product_viewed: 'dl_view_item',
@@ -290,13 +290,10 @@ describe('destinations', () => {
   it('turns every destination off with analytics, and names the nextConfig key that turns one off', () => {
     const off = 'Analytics is off for this tab: ?ignore=true. Open a page with ?ignore=false to turn it back on.';
     expect(Object.values(states({ ...ON, ignored: true }))).toEqual(Array(5).fill([false, undefined, off]));
-    expect(analyticsOff({ ...ON, enabled: false })).toBe('Analytics is off: nextConfig.analytics.enabled is false.');
-    expect(states({ ...ON, nextCampaign: false, dataLayer: false })).toMatchObject({
-      NextDataLayer: [
-        true,
-        undefined,
-        'NEXT analytics is off: analytics.providers.nextCampaign.enabled is false in nextConfig.',
-      ],
+    expect(analyticsOff({ ...ON, enabled: false })).toBe(
+      'Tracking events are off: nextConfig.analytics.enabled is false. NEXT analytics still runs.',
+    );
+    expect(states({ ...ON, dataLayer: false })).toMatchObject({
       dataLayer: [false, undefined, nothing('GTM', ' (0.4.x: analytics.providers.gtm.enabled)')],
     });
     expect(unsupportedNotes({ ...ON, unsupported: ['custom'] })).toEqual([
@@ -512,7 +509,9 @@ describe('analytics tab', () => {
     expect(root.querySelector('.empty')!.textContent).toContain('Nothing sent yet');
     const off = setup({ ...ON, enabled: false });
     off.paint();
-    expect(off.notes()).toEqual(['Analytics is off: nextConfig.analytics.enabled is false.']);
+    expect(off.notes()).toEqual([
+      'Tracking events are off: nextConfig.analytics.enabled is false. NEXT analytics still runs.',
+    ]);
     expect(off.flow.notes()).toEqual([]);
   });
 });

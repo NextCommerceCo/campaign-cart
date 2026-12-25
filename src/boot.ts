@@ -307,13 +307,13 @@ function revealWhenBound(
     const analytics = legacyAnalytics(engine.log);
     const ignored = trackingIgnored(engine.getState().visit.params);
     if (ignored) engine.log.info('analytics off for this tab: ?ignore=true (?ignore=false turns it back on)');
-    if (analytics.enabled && !ignored) {
+    if (!ignored) {
       const start = () =>
         import('./analytics').then((m) =>
           m.startAnalytics(engine, {
             apiKey,
             version: next.version,
-            nextCampaign: analytics.nextCampaign,
+            off: !analytics.enabled,
             legacy: analytics,
           }),
         );

@@ -1045,7 +1045,6 @@ describe('nextConfig.analytics (0.4.x)', () => {
     engine.log.level = 'silent';
     expect(legacyAnalytics(engine.log)).toEqual({
       enabled: true,
-      nextCampaign: true,
       dataLayer: true,
       meta: true,
       rudderstack: true,

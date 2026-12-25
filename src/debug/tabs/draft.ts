@@ -62,7 +62,6 @@ export const SECTIONS: Array<[ConfigSection, string, Field[]]> = [
       toggle('analytics.destinations.meta.enabled', 'Meta pixel', false),
       { path: 'analytics.destinations.meta.storeName', label: 'Meta store name', kind: 'text', placeholder: 'Not set' },
       toggle('analytics.destinations.rudderstack.enabled', 'RudderStack', false),
-      toggle('analytics.providers.nextCampaign.enabled', 'NEXT analytics', true),
     ],
   ],
   [
