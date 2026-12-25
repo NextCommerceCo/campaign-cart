@@ -134,7 +134,7 @@ from `address.entered` on.
 | `loading rules` | The country list and the country's rules load                                               | `incomplete`    | none                                                                                                                           |
 | `loading rules` | The country list, or the country's rules, cannot load                                       | `incomplete`    | `sdk.error` (`address.load_rules`); the campaign's countries for the list, a built-in layout and simpler checks for the fields |
 | `incomplete`    | The shopper picks another country                                                           | `loading rules` | none; the state is emptied and the phone read again, then the address is checked again                                         |
-| `incomplete`    | Two words are in line 1, with `data-address-suggest` on the loader script                   | `suggesting`    | none; `sdk.error` (`address.suggest`) and no list when the lookup fails                                                        |
+| `incomplete`    | Two words are in line 1, with `addressConfig.enableAutocomplete`                            | `suggesting`    | none; `sdk.error` (`address.suggest`) and no list when the lookup fails                                                        |
 | `suggesting`    | The list closes: Escape, a click elsewhere, or line 1 back under two words                  | `incomplete`    | none                                                                                                                           |
 | `suggesting`    | The shopper picks a suggestion                                                              | `incomplete`    | `address.autofilled` with the fields it fills; then line 1, the city, the postcode, the country and the state change           |
 | `incomplete`    | The shopper leaves a field they changed and every field is valid, once the checkout is open | `entered`       | `address.entered`                                                                                                              |
@@ -153,9 +153,8 @@ from `address.entered` on.
 ### Suggestions
 
 - Only with
-  [`data-address-suggest`](../../attribute-reference/widgets/data-next-address.md#suggestions) on
-  the loader script, or the 0.4.x `nextConfig.addressConfig.enableAutocomplete`; the lookup runs 300 ms after
-  the second word, or on focus, for the country picked (else `US`).
+  [`nextConfig.addressConfig.enableAutocomplete`](../../attribute-reference/widgets/data-next-address.md#suggestions);
+  the lookup runs 300 ms after the second word, or on focus, for the country picked (else `US`).
 - The list opens only while the address field has focus. Leaving the field stops the lookup; the
   list shows when the shopper returns to it.
 - Picking one fills the fields through the form, so `address.entered` or `address.updated` follows

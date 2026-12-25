@@ -8,7 +8,6 @@ export interface CheckoutHooks {
   lead?(): Lead | undefined;
   countries?(): string[];
   hiddenStates?(): string[];
-  autocomplete?(): boolean;
   addressFilled?(type: 'shipping' | 'billing', components: AddressSuggestion): void;
   expressOrder?(): string[] | undefined;
   walletChecks?(): Scope | null | undefined;

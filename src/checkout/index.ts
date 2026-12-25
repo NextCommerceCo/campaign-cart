@@ -191,8 +191,7 @@ function bindParts(engine: Engine, checkout: CheckoutActions, form: HTMLFormElem
   cloneBillingRows(form);
   const paymentWidget = bindPaymentWidget(engine, form);
   const fields = scanFields(form);
-  const suggests = () => !!document.querySelector('script[data-address-suggest]') || hooks.autocomplete?.();
-  const autocomplete = () => suggests() && bindAutocomplete(fields, checkout, hooks.addressFilled);
+  const autocomplete = () => bindAutocomplete(fields, checkout, hooks.addressFilled);
   const addressForms = bindAddressForms(engine, form, fields, autocomplete);
   const labels = bindLabels(form);
   autocomplete();

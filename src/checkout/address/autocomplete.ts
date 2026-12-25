@@ -244,11 +244,16 @@ function attach(
 
 const attached = new WeakSet<HTMLInputElement>();
 
+const suggests = () =>
+  (window as { nextConfig?: { addressConfig?: { enableAutocomplete?: boolean } } }).nextConfig?.addressConfig
+    ?.enableAutocomplete === true;
+
 export function bindAutocomplete(
   fields: Fields,
   checkout: CheckoutActions,
   filled?: (type: 'shipping' | 'billing', components: AddressSuggestion) => void,
 ): void {
+  if (!suggests()) return;
   for (const prefix of ['', 'billing_'] as const) {
     const input = fields.get(`${prefix}line1`);
     if (!(input instanceof HTMLInputElement) || attached.has(input)) continue;

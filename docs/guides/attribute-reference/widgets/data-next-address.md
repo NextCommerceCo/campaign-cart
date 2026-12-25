@@ -26,16 +26,16 @@ The billing address hides itself (`hidden`) while `billing_same_as_shipping` is 
 
 ## Suggestions
 
-`data-address-suggest` on the [loader script](../setup/loader-script.md) looks addresses up as
-the shopper types the first line of an address, and fills the address with the one they pick:
+`addressConfig.enableAutocomplete` in `window.nextConfig`, set in the `<head>` before the
+[loader script](../setup/loader-script.md), looks addresses up as the shopper types the first line
+of an address, and fills the address with the one they pick:
 
 ```html
-<script
-  type="module"
-  src="https://cdn.jsdelivr.net/gh/NextCommerceCo/campaign-cart@v{{SDK_VERSION}}/dist/loader.js"
-  data-campaign="pk_…"
-  data-address-suggest
-></script>
+<script>
+  window.nextConfig = {
+    addressConfig: { enableAutocomplete: true },
+  };
+</script>
 ```
 
 The lookup starts at the second word, for the country picked, on the shipping and the billing

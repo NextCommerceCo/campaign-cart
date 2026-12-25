@@ -1279,15 +1279,9 @@ describe('SDK-built address blocks (starter templates, data-next-address)', () =
   const lookups = (api: { calls: Array<{ url: string }> }) =>
     api.calls.filter((c) => c.url.includes('/addresses/autocomplete/')).length;
 
-  it('suggests addresses on a page whose loader script has data-address-suggest, and fills the address', async () => {
-    const { field, api, engine } = await mount('starter/olympus-checkout.html', {
-      markup: () => {
-        const loader = Object.assign(document.createElement('script'), { type: 'text/plain' });
-        loader.setAttribute('data-address-suggest', '');
-        document.head.append(loader);
-      },
-    });
-    expect(lookups(api)).toBe(0);
+  it('suggests addresses for both addresses of a page that sets addressConfig.enableAutocomplete', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
+    const { field, api, engine } = await mount('starter/olympus-checkout.html');
     await typeAddress(field('address1'));
     expect(lookups(api)).toBe(1);
     document.querySelector<HTMLElement>('.pac-container-nextcommerce .pac-item-nextcommerce')!.click();
@@ -1300,6 +1294,7 @@ describe('SDK-built address blocks (starter templates, data-next-address)', () =
     expect(engine.getState().checkout!.fields).toMatchObject({ line1: '1 Main St', city: 'Austin' });
     await typeAddress(field('billing-address1'));
     expect(lookups(api)).toBe(2);
+    delete (window as unknown as { nextConfig?: unknown }).nextConfig;
   });
 
   it('looks no address up on a page that asks for no suggestions', async () => {
