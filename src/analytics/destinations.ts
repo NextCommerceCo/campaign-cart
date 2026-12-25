@@ -40,7 +40,7 @@ const skipEvents = (names: string[]): Skip | undefined =>
 
 const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v)) as Partial<T>;
 
-/** `nextConfig.analytics.destinations`, over what the 0.4.x options asked for. GTM is on unless turned off. */
+/** `nextConfig.analytics.destinations`, over what the 0.4.x options asked for. Each is off until turned on. */
 export function readDestinations(
   legacy: Partial<Pick<LegacyAnalytics, 'dataLayer' | 'meta' | 'rudderstack' | 'storeName'>> = {},
 ) {
@@ -48,7 +48,7 @@ export function readDestinations(
   const config = win.nextConfig?.analytics?.destinations ?? {};
   const storeName = config.meta?.storeName ?? legacy.storeName;
   const destinations: Destinations = {
-    gtm: config.gtm?.enabled ?? legacy.dataLayer !== false,
+    gtm: config.gtm?.enabled ?? legacy.dataLayer === true,
     ga4: config.ga4?.enabled === true,
     meta: config.meta?.enabled ?? legacy.meta === true,
     rudderstack: config.rudderstack?.enabled ?? legacy.rudderstack === true,

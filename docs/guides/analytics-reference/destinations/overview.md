@@ -14,11 +14,13 @@ destination gets for it.
 
 | Destination                   | Built in | On by default | Config key                         | Loads                          | Vendor docs                                                                                                      |
 | ----------------------------- | -------- | ------------- | ---------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| [GTM](gtm.md)                 | Yes      | Yes           | `destinations.gtm`                 | Nothing more                   | [Elevar data layer](https://docs.getelevar.com/docs/view-all-event-triggers-and-data-layer-variables)            |
+| [GTM](gtm.md)                 | Yes      | No            | `destinations.gtm`                 | Nothing more                   | [Elevar data layer](https://docs.getelevar.com/docs/view-all-event-triggers-and-data-layer-variables)            |
 | [GA4](ga4.md)                 | Yes      | No            | `destinations.ga4`                 | `ga4-*.js`, about 2 KB         | [GA4 events](https://developers.google.com/analytics/devguides/collection/ga4/reference/events?client_type=gtag) |
 | [Meta pixel](meta.md)         | Yes      | No            | `destinations.meta`                | `meta-*.js`, about 2 KB        | [Meta Pixel standard events](https://developers.facebook.com/docs/meta-pixel/reference#standard-events)          |
 | [RudderStack](rudderstack.md) | Yes      | No            | `destinations.rudderstack`         | `rudderstack-*.js`, about 3 KB | [RudderStack ecommerce spec](https://www.rudderstack.com/docs/event-spec/ecommerce-events-spec/)                 |
 | Any other vendor              | No       |               | A [listener](#by-hand) on the page | Nothing                        |                                                                                                                  |
+
+NEXT's own analytics is on without any config; every destination is off until the page turns it on.
 
 The SDK never loads a vendor's tag: GTM, `gtag`, the Meta pixel's base code and RudderStack's
 JavaScript SDK snippet are the page's own. A destination that is on without its tag logs one
@@ -53,7 +55,7 @@ vendor gets.
 | Setting                                    | Effect                                                                                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `analytics.enabled: false`                 | No analytics at all: no chunk loads and `next.analytics.on` receives nothing                                                                             |
-| `destinations.gtm.enabled: false`          | Nothing on `window.dataLayer`; pushes still reach `window.NextDataLayer`                                                                                 |
+| `destinations.gtm.enabled: true`           | The `dl_*` pushes go to `window.dataLayer`, for GTM tags; they reach `window.NextDataLayer` either way                                                   |
 | `destinations.ga4.enabled: true`           | Tracking events go to `gtag`                                                                                                                             |
 | `destinations.meta.enabled: true`          | Tracking events go to `fbq`; `storeName` sets an order's `Purchase` `eventID`                                                                            |
 | `destinations.rudderstack.enabled: true`   | Tracking events go to `rudderanalytics`, as 0.4.x sent them                                                                                              |

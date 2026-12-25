@@ -57,7 +57,7 @@ export const SECTIONS: Array<[ConfigSection, string, Field[]]> = [
     'Analytics',
     [
       toggle('analytics.enabled', 'Analytics', true),
-      toggle('analytics.destinations.gtm.enabled', 'Google Tag Manager', true),
+      toggle('analytics.destinations.gtm.enabled', 'Google Tag Manager', false),
       toggle('analytics.destinations.ga4.enabled', 'Google Analytics 4', false),
       toggle('analytics.destinations.meta.enabled', 'Meta pixel', false),
       { path: 'analytics.destinations.meta.storeName', label: 'Meta store name', kind: 'text', placeholder: 'Not set' },

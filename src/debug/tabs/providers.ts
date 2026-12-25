@@ -255,9 +255,7 @@ export function destinations(config: ProviderConfig, started: boolean): Destinat
       'dataLayer',
       gtmOn,
       gtm,
-      gtmOn
-        ? 'GTM dataLayer is on, but this page has no GTM container.'
-        : `GTM tags get none of these events: analytics.${set.gtm?.enabled === false ? 'destinations' : 'providers'}.gtm.enabled is false in nextConfig.`,
+      gtmOn ? 'GTM dataLayer is on, but this page has no GTM container.' : turnOn('GTM', 'gtm'),
     ),
     place(
       'ga4',

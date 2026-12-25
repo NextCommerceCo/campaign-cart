@@ -66,6 +66,7 @@ async function start(
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  delete (window as unknown as { nextConfig?: unknown }).nextConfig;
   vi.restoreAllMocks();
   document.body.innerHTML = '';
   sessionStorage.clear();
@@ -466,6 +467,9 @@ describe('debug tools', () => {
   });
 
   it('lists the tracking events sent on this page, each opening to the event next.analytics.on gets', async () => {
+    (window as unknown as { nextConfig?: unknown }).nextConfig = {
+      analytics: { destinations: { gtm: { enabled: true } } },
+    };
     const next = await start('<button data-next-package-id="1">Buy</button>');
     const got: Array<{ event_type: string; event_id: string }> = [];
     next.analytics.on('product_added_to_cart', (event) => {

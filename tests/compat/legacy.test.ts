@@ -1033,7 +1033,12 @@ describe('nextConfig.analytics (0.4.x)', () => {
     win.nextConfig = {
       storeName: 'shop',
       analytics: {
-        providers: { facebook: { enabled: true }, rudderstack: { enabled: true }, custom: { enabled: true } },
+        providers: {
+          gtm: { enabled: true },
+          facebook: { enabled: true },
+          rudderstack: { enabled: true },
+          custom: { enabled: true },
+        },
       },
     };
     const { engine } = makeEngine();

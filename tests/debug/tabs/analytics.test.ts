@@ -282,11 +282,7 @@ describe('destinations', () => {
     expect(destinations({ ...ON, meta: true }, true).filter((d) => !d.on || d.missing || d.title)).toEqual([]);
     win.nextConfig = { analytics: { destinations: { gtm: { enabled: false }, meta: { enabled: false } } } };
     expect(states({ ...ON, meta: true })).toMatchObject({
-      dataLayer: [
-        false,
-        undefined,
-        'GTM tags get none of these events: analytics.destinations.gtm.enabled is false in nextConfig.',
-      ],
+      dataLayer: [false, undefined, nothing('GTM', ' (0.4.x: analytics.providers.gtm.enabled)')],
       meta: [false, undefined, nothing('Meta', ' (0.4.x: analytics.providers.facebook.enabled)')],
     });
   });
@@ -301,11 +297,7 @@ describe('destinations', () => {
         undefined,
         'NEXT analytics is off: analytics.providers.nextCampaign.enabled is false in nextConfig.',
       ],
-      dataLayer: [
-        false,
-        undefined,
-        'GTM tags get none of these events: analytics.providers.gtm.enabled is false in nextConfig.',
-      ],
+      dataLayer: [false, undefined, nothing('GTM', ' (0.4.x: analytics.providers.gtm.enabled)')],
     });
     expect(unsupportedNotes({ ...ON, unsupported: ['custom'] })).toEqual([
       "Custom endpoint is on in nextConfig, but it is not built in: send events from next.analytics.on('*', fn).",
@@ -493,7 +485,7 @@ describe('analytics tab', () => {
       'No platform got it: only next.analytics.on listeners and the page’s own forwarder (NextDataLayer).',
     );
     expect(detail.dialog.querySelector<HTMLElement>('.aplaces > li')!.title).toBe(
-      'GTM tags get none of these events: analytics.providers.gtm.enabled is false in nextConfig.',
+      'GTM is off: turn it on with analytics.destinations.gtm.enabled (0.4.x: analytics.providers.gtm.enabled) in nextConfig.',
     );
     expect(flow.notes()).toEqual([custom]);
   });

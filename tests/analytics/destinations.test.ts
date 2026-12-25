@@ -19,8 +19,8 @@ const configure = (destinations: object) => (win.nextConfig = { analytics: { des
 describe('readDestinations', () => {
   afterEach(() => delete win.nextConfig);
 
-  it('sends to GTM only by default', () => {
-    expect(readDestinations()).toEqual({ gtm: true, ga4: false, meta: false, rudderstack: false });
+  it('sends to no destination until the page turns one on', () => {
+    expect(readDestinations()).toEqual({ gtm: false, ga4: false, meta: false, rudderstack: false });
   });
 
   it('takes nextConfig.analytics.destinations', () => {
@@ -55,9 +55,9 @@ describe('readDestinations', () => {
   });
 
   it('follows the 0.4.x options', () => {
-    expect(readDestinations({ dataLayer: false })).toMatchObject({ gtm: false });
+    expect(readDestinations({ dataLayer: true })).toMatchObject({ gtm: true });
     expect(readDestinations({ meta: true, storeName: 'legacy' })).toEqual({
-      gtm: true,
+      gtm: false,
       ga4: false,
       meta: true,
       rudderstack: false,

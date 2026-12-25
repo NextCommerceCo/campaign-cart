@@ -7,7 +7,7 @@ order: 0.1
 # How analytics works
 
 When a shopper does something that matters (sees a product, adds it to the cart, starts the
-checkout, pays), the SDK sends a **tracking event**. Your tags receive it: GTM is on by default,
+checkout, pays), the SDK sends a **tracking event**. Your tags receive it: GTM,
 GA4, the Meta pixel and RudderStack can be turned on, and your own code can listen too.
 
 ![What the shopper does on each page and the tracking event the SDK sends: on the landing page page_viewed, product_viewed and product_added_to_cart; on the checkout page checkout_started, checkout_contact_info_submitted, checkout_shipping_address_submitted, checkout_shipping_method_submitted, checkout_payment_info_submitted and checkout_completed; on an upsell page upsell_viewed, upsell_completed and upsell_skipped](tracking-funnel.svg)
@@ -71,8 +71,8 @@ A listener added late still gets the events this page already sent, in order.
 
 ## Turn it on or off
 
-GTM is on by default; GA4, the Meta pixel and RudderStack are off until `nextConfig.analytics`
-turns them on. See [Destinations](destinations/overview.md#config).
+NEXT's own analytics is on without any config. GTM, GA4, the Meta pixel and RudderStack are off until
+`nextConfig.analytics` turns them on. See [Destinations](destinations/overview.md#config).
 
 ## See what was sent
 

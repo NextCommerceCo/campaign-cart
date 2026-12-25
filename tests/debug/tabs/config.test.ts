@@ -116,7 +116,6 @@ describe('page config', () => {
     },
     destinations: {
       ga4: { enabled: true },
-      gtm: { enabled: false },
       meta: { enabled: true, storeName: 'Olympus' },
     },
   },

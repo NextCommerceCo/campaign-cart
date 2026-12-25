@@ -42,7 +42,7 @@ export function readLegacyAnalytics(): LegacyAnalytics {
   return {
     enabled: config?.enabled !== false,
     nextCampaign: providers.nextCampaign?.enabled !== false,
-    dataLayer: providers.gtm?.enabled !== false,
+    dataLayer: providers.gtm?.enabled === true,
     meta: providers.facebook?.enabled === true,
     rudderstack: providers.rudderstack?.enabled === true,
     ...(next.storeName && { storeName: next.storeName }),
