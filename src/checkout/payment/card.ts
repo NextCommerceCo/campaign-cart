@@ -20,6 +20,21 @@ const FIELD_STYLE = {
   fontFamily: 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
 };
 
+const PAGE_STYLE = { color: 'color', fontSize: 'font-size', fontWeight: 'font-weight', fontFamily: 'font-family' };
+
+function pageStyle(host: HTMLElement, name: string): string {
+  return getComputedStyle(host).getPropertyValue(`--next-card-${name}`).trim();
+}
+
+function fieldStyle(host: HTMLElement): Record<string, string> {
+  const style: Record<string, string> = { ...FIELD_STYLE };
+  for (const [key, name] of Object.entries(PAGE_STYLE)) {
+    const value = pageStyle(host, name);
+    if (value) style[key] = value;
+  }
+  return style;
+}
+
 export interface Card {
   tokenize(): Promise<string>;
   check(): void;
@@ -50,7 +65,8 @@ function renderHostedFields(hosts: HostedFields, errors: Map<string, string>, va
   }
 }
 
-function hostedFieldOptions(): object {
+function hostedFieldOptions(hosts: HostedFields): object {
+  const placeholder = pageStyle(hosts[0]![0], 'placeholder-color');
   return {
     numberEl: 'spreedly-number',
     cvvEl: 'spreedly-cvv',
@@ -67,7 +83,10 @@ function hostedFieldOptions(): object {
       number: textOf('payment.card.number.title', 'Enter your card number'),
       cvv: textOf('payment.card.cvv.title', 'Enter your Security Code'),
     },
-    styling: { number: FIELD_STYLE, cvv: FIELD_STYLE },
+    styling: {
+      ...Object.fromEntries(hosts.map(([el, field]) => [field, fieldStyle(el)])),
+      ...(placeholder && { placeholder: { color: placeholder } }),
+    },
   };
 }
 
@@ -144,7 +163,7 @@ interface PaymentJs {
   submit(card: Record<string, string>, metadata: Record<string, string>): Promise<string>;
 }
 
-function connect(envKey: string, form: HTMLFormElement, view: CardView): PaymentJs {
+function connect(envKey: string, form: HTMLFormElement, hosts: HostedFields, view: CardView): PaymentJs {
   let instance: NextPaymentInstance | undefined;
   let loadedAt = 0;
   let pending: Pending | undefined;
@@ -162,7 +181,7 @@ function connect(envKey: string, form: HTMLFormElement, view: CardView): Payment
     const NextPayment = window.NextPayment;
     if (!NextPayment) return;
     instance?.destroy();
-    instance = new NextPayment(hostedFieldOptions());
+    instance = new NextPayment(hostedFieldOptions(hosts));
     instance.onReady = () => form.classList.remove('next-loading-spreedly');
     instance.onFieldStateChange = (state) => applyFieldState(state, view) && view.changed();
     instance.onValidation = (payload) => {
@@ -225,7 +244,7 @@ export function bindCard(engine: Engine, checkout: CheckoutActions, form: HTMLFo
   const expiry = bindExpiry(form, localeOf(engine.getState()));
   const view = cardView(hosts, expiry, checkout);
   const { errors, render } = view;
-  const paymentJs = connect(envKey, form, view);
+  const paymentJs = connect(envKey, form, hosts, view);
   expiry.onChange((cleared) => {
     cleared.forEach((key) => errors.delete(key));
     view.changed();

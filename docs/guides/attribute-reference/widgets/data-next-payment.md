@@ -31,6 +31,8 @@ is hidden with its label:
 ```
 
 `card.number` and `card.cvv` are empty containers: the payment provider draws its fields inside.
+Their text takes its colour, size and font from `--next-card-*` variables on the container; see
+[Payments](../../building-pages/payments.md#style-it).
 
 ## Set by the SDK
 

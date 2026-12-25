@@ -84,7 +84,28 @@ For your own layout, write the radios and fields inside `data-next-payment`
 ([data-next-payment](../attribute-reference/widgets/data-next-payment.md)).
 
 The card number and CVV are drawn by the payment provider inside your container. Style the container
-(border, height, padding); the text inside keeps the SDK's font and size.
+(border, height, padding, background) as any other element. The text inside is set with CSS variables
+on the container, read when the fields are drawn:
+
+| Variable                        | Sets                     | Without it      |
+| ------------------------------- | ------------------------ | --------------- |
+| `--next-card-color`             | The text colour          | `#212529`       |
+| `--next-card-font-size`         | The text size            | `.925rem`       |
+| `--next-card-font-weight`       | The text weight          | `400`           |
+| `--next-card-font-family`       | The font                 | The system font |
+| `--next-card-placeholder-color` | The placeholder's colour | The provider's  |
+
+```css
+[data-next-field='card.number'],
+[data-next-field='card.cvv'] {
+  --next-card-color: #f4f1ea;
+  --next-card-font-size: 16px;
+  --next-card-placeholder-color: #8a857c;
+}
+```
+
+The fields are in the provider's frame, so a font the page loads itself is not there: name fonts the
+shopper's device has. A size in `px` is the same inside the frame as on the page.
 
 ## Validation
 

@@ -35,13 +35,15 @@ class FakeNextPayment {
   static submitted: Array<Record<string, string>> = [];
   static metadata: Record<string, string> | undefined;
   static last: FakeNextPayment;
+  static options: { styling?: Record<string, Record<string, string>> } | undefined;
   onReady = () => {};
   onFieldStateChange = (_: unknown) => {};
   onValidation = (_: unknown) => {};
   onError = (_: unknown) => {};
   onTokenized = (_: unknown) => {};
-  constructor() {
+  constructor(options?: typeof FakeNextPayment.options) {
     FakeNextPayment.last = this;
+    FakeNextPayment.options = options;
     queueMicrotask(() => this.onReady());
   }
   submit(card: Record<string, string>, options?: { metadata?: Record<string, string> }) {
@@ -286,6 +288,34 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     await engine.cart.addItem(2);
     expect(started).toHaveBeenCalledOnce();
     expect(engine.getState().checkout!.id).toBeTruthy();
+  });
+
+  it('draws the card fields with the text style the page sets on their containers', async () => {
+    const hosts = '[data-next-checkout-field="cc-number"], [data-next-checkout-field="cvv"]';
+    await mount('olympus/checkout.html', {
+      markup: (body) =>
+        body.querySelectorAll<HTMLElement>(hosts).forEach((el) => {
+          el.style.setProperty('--next-card-color', '#f4f1ea');
+          el.style.setProperty('--next-card-font-size', '16px');
+          el.style.setProperty('--next-card-font-family', 'Georgia, serif');
+          el.style.setProperty('--next-card-font-weight', '500');
+          el.style.setProperty('--next-card-placeholder-color', '#8a857c');
+        }),
+    });
+    const text = { color: '#f4f1ea', fontSize: '16px', fontFamily: 'Georgia, serif', fontWeight: '500' };
+    expect(FakeNextPayment.options!.styling).toMatchObject({
+      number: text,
+      cvv: text,
+      placeholder: { color: '#8a857c' },
+    });
+  });
+
+  it('keeps its own card text style on a page that sets none', async () => {
+    await mount('olympus/checkout.html');
+    const { styling } = FakeNextPayment.options!;
+    expect(styling!.number).toMatchObject({ color: '#212529', fontSize: '.925rem', fontWeight: '400' });
+    expect(styling!.cvv).toEqual(styling!.number);
+    expect(styling!.placeholder).toBeUndefined();
   });
 
   it('places a card order with the page’s fields and goes to the success page', async () => {
