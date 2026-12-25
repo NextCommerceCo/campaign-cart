@@ -20,7 +20,13 @@ const FIELD_STYLE = {
   fontFamily: 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
 };
 
-const PAGE_STYLE = { color: 'color', fontSize: 'font-size', fontWeight: 'font-weight', fontFamily: 'font-family' };
+const PAGE_STYLE = {
+  color: 'color',
+  fontSize: 'font-size',
+  fontWeight: 'font-weight',
+  fontFamily: 'font-family',
+  backgroundColor: 'background',
+};
 
 function pageStyle(host: HTMLElement, name: string): string {
   return getComputedStyle(host).getPropertyValue(`--next-card-${name}`).trim();

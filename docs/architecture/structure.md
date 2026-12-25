@@ -248,7 +248,7 @@ src/
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------- |
 | loader       | always, inline                                                                                      | 2.5 KB        |
 | boot         | always                                                                                              | 26.6 KB       |
-| checkout     | `form[data-next-checkout]`                                                                          | 30.5 KB       |
+| checkout     | `form[data-next-checkout]`                                                                          | 30.6 KB       |
 | order        | `[data-next-upsell]` or `order.*`                                                                   | 10 KB         |
 | analytics    | idle after ready                                                                                    | 8.5 KB        |
 | ga4          | after analytics, when `destinations.ga4` is on                                                      | 2 KB          |

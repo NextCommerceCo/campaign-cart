@@ -84,8 +84,8 @@ For your own layout, write the radios and fields inside `data-next-payment`
 ([data-next-payment](../attribute-reference/widgets/data-next-payment.md)).
 
 The card number and CVV are drawn by the payment provider inside your container. Style the container
-(border, height, padding, background) as any other element. The text inside is set with CSS variables
-on the container, read when the fields are drawn:
+(border, height, padding) as any other element. The text inside and the field's background are set
+with CSS variables on the container, read when the fields are drawn:
 
 | Variable                        | Sets                     | Without it      |
 | ------------------------------- | ------------------------ | --------------- |
@@ -94,6 +94,7 @@ on the container, read when the fields are drawn:
 | `--next-card-font-weight`       | The text weight          | `400`           |
 | `--next-card-font-family`       | The font                 | The system font |
 | `--next-card-placeholder-color` | The placeholder's colour | The provider's  |
+| `--next-card-background`        | The field's background   | The provider's  |
 
 ```css
 [data-next-field='card.number'],
