@@ -1270,6 +1270,40 @@ describe('SDK-built address blocks (starter templates, data-next-address)', () =
     expect(rows('billing')[1]).toEqual(['billing-fname', 'billing-lname']);
   });
 
+  const typeAddress = async (input: HTMLInputElement) => {
+    input.focus();
+    input.value = '1 Main';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 350));
+  };
+  const lookups = (api: { calls: Array<{ url: string }> }) =>
+    api.calls.filter((c) => c.url.includes('/addresses/autocomplete/')).length;
+
+  it('suggests addresses for the address that has data-next-suggest, and fills it', async () => {
+    const { field, api, engine } = await mount('starter/olympus-checkout.html', {
+      markup: (body) => body.querySelector('[data-next-address="shipping"]')!.setAttribute('data-next-suggest', ''),
+    });
+    await typeAddress(field('billing-address1'));
+    expect(lookups(api)).toBe(0);
+    await typeAddress(field('address1'));
+    expect(lookups(api)).toBe(1);
+    document.querySelector<HTMLElement>('.pac-container-nextcommerce .pac-item-nextcommerce')!.click();
+    await new Promise((r) => setTimeout(r, 350));
+    expect([field('address1').value, field('city').value, field('postal').value]).toEqual([
+      '1 Main St',
+      'Austin',
+      '73301',
+    ]);
+    expect(engine.getState().checkout!.fields).toMatchObject({ line1: '1 Main St', city: 'Austin' });
+  });
+
+  it('looks no address up on a page that asks for no suggestions', async () => {
+    const { field, api } = await mount('starter/olympus-checkout.html');
+    await typeAddress(field('address1'));
+    expect(lookups(api)).toBe(0);
+    expect(document.querySelector('.pac-container-nextcommerce')).toBeNull();
+  });
+
   it('shows the card’s problems with the address’s on the first submit, like 0.4.x', async () => {
     const { submit, orders, $ } = await mount('starter/olympus-checkout.html');
     await submit();

@@ -88,6 +88,13 @@ campaign's language, or the page's; see [Language](../attribute-reference/setup/
 the page's own wording. Styling the fields and their errors:
 [data-next-address CSS](../attribute-reference/widgets/data-next-address.md#css).
 
+Add `data-next-suggest` to an address to suggest addresses as the shopper types
+([Suggestions](../attribute-reference/widgets/data-next-address.md#suggestions)):
+
+```html
+<div data-next-address="shipping" data-next-suggest></div>
+```
+
 As soon as the checkout has started and the shopper has a name and an email, the checkout saves
 them as a lead with an Open Cart (`user.created`); `cart.abandoned` follows that cart up.
 `data-next-lead` changes when; see [Checkout](../attribute-reference/objects/checkout.md).

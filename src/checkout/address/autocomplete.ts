@@ -247,14 +247,15 @@ const attached = new WeakSet<HTMLInputElement>();
 export function bindAutocomplete(
   fields: Fields,
   checkout: CheckoutActions,
+  suggests: (type: 'shipping' | 'billing') => boolean,
   filled?: (type: 'shipping' | 'billing', components: AddressSuggestion) => void,
 ): void {
   for (const prefix of ['', 'billing_'] as const) {
+    const type = prefix ? 'billing' : 'shipping';
     const input = fields.get(`${prefix}line1`);
-    if (!(input instanceof HTMLInputElement) || attached.has(input)) continue;
+    if (!(input instanceof HTMLInputElement) || attached.has(input) || !suggests(type)) continue;
     attached.add(input);
     const country = () => fields.get(`${prefix}country`)?.value || 'US';
-    const type = prefix ? 'billing' : 'shipping';
     attach(input, country, checkout.suggestAddresses, (s) => {
       checkout.autofill(type, s);
       fill(fields, prefix, s);
