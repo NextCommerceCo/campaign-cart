@@ -88,11 +88,16 @@ campaign's language, or the page's; see [Language](../attribute-reference/setup/
 the page's own wording. Styling the fields and their errors:
 [data-next-address CSS](../attribute-reference/widgets/data-next-address.md#css).
 
-Add `data-next-suggest` to an address to suggest addresses as the shopper types
+Add `data-address-suggest` to the loader script to suggest addresses as the shopper types
 ([Suggestions](../attribute-reference/widgets/data-next-address.md#suggestions)):
 
 ```html
-<div data-next-address="shipping" data-next-suggest></div>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/gh/NextCommerceCo/campaign-cart@v{{SDK_VERSION}}/dist/loader.js"
+  data-campaign="pk_…"
+  data-address-suggest
+></script>
 ```
 
 As soon as the checkout has started and the shopper has a name and an email, the checkout saves

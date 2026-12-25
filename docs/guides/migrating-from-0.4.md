@@ -155,8 +155,8 @@ use them, and keep their 0.4.x attributes and events (`timer:expired`, `accordio
 - **US territories** (AS, GU, MP, PR, VI, UM): never offered in the state list.
 - **NextCommerce autocomplete** (`addressConfig.enableAutocomplete`): same dropdown and `pac-*`
   classes. On a 0.5.x page, set
-  [`data-next-suggest`](attribute-reference/widgets/data-next-address.md#suggestions) on the
-  address.
+  [`data-address-suggest`](attribute-reference/widgets/data-next-address.md#suggestions) on the
+  loader script.
 - **Coupons**: a code that takes nothing off is not kept, and `coupon:validation-failed` fires.
 - **Step guard**: `sessionStorage['next-checkout-store']` is written in the old shape on
   multi-step pages.

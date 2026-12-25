@@ -20,11 +20,12 @@ being parsed.
 
 ## Attributes
 
-| Attribute       | Means                                                                                                                                                                                                                                                                                                    |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-campaign` | The campaign's API key. Without it the SDK does not start, logs an error and sets `html[data-next-error="config"]`                                                                                                                                                                                       |
-| `data-funnel`   | Optional. The cart, checkout fields and visit are kept per campaign; this splits them further, for two funnels of one campaign that must not share a cart. Without it, the first folder of the page's path is used (`/vip/checkout.html` → `vip`)                                                        |
-| `data-currency` | Optional. `auto` asks the campaign for the currency of the visitor's country, looked up once per tab before the SDK starts (1.5 s at most; a tab whose lookup fails keeps the campaign's currency). A campaign that does not sell in it answers in its own currency. `?currency=` on the URL comes first |
+| Attribute              | Means                                                                                                                                                                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-campaign`        | The campaign's API key. Without it the SDK does not start, logs an error and sets `html[data-next-error="config"]`                                                                                                                                                                                       |
+| `data-funnel`          | Optional. The cart, checkout fields and visit are kept per campaign; this splits them further, for two funnels of one campaign that must not share a cart. Without it, the first folder of the page's path is used (`/vip/checkout.html` → `vip`)                                                        |
+| `data-currency`        | Optional. `auto` asks the campaign for the currency of the visitor's country, looked up once per tab before the SDK starts (1.5 s at most; a tab whose lookup fails keeps the campaign's currency). A campaign that does not sell in it answers in its own currency. `?currency=` on the URL comes first |
+| `data-address-suggest` | Optional. Suggests addresses as the shopper types an address on the checkout, and fills it with the one they pick ([Suggestions](../widgets/data-next-address.md#suggestions))                                                                                                                           |
 
 Every page of one funnel uses the same `data-campaign`. `?currency=EUR` on the
 URL asks the campaign for that currency (see [URL parameters](url-parameters.md)).
@@ -43,12 +44,13 @@ SDK, called with `window.next` once the page is ready (see the
 
 ## 0.4.x
 
-| 0.4.x                                                    | Now                                 |
-| -------------------------------------------------------- | ----------------------------------- |
-| `window.nextConfig.apiKey`, `<meta name="next-api-key">` | Still read. Use `data-campaign`     |
-| `window.nextConfig.funnel`, `<meta name="next-funnel">`  | Still read. Use `data-funnel`       |
-| `window` event `next:ready` when the code has loaded     | Still sent                          |
-| `window.dataLayer`                                       | Still created before the SDK starts |
+| 0.4.x                                                    | Now                                    |
+| -------------------------------------------------------- | -------------------------------------- |
+| `window.nextConfig.apiKey`, `<meta name="next-api-key">` | Still read. Use `data-campaign`        |
+| `window.nextConfig.funnel`, `<meta name="next-funnel">`  | Still read. Use `data-funnel`          |
+| `window.nextConfig.addressConfig.enableAutocomplete`     | Still read. Use `data-address-suggest` |
+| `window` event `next:ready` when the code has loaded     | Still sent                             |
+| `window.dataLayer`                                       | Still created before the SDK starts    |
 
 ## Events
 

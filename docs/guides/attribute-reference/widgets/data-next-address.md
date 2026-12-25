@@ -26,16 +26,21 @@ The billing address hides itself (`hidden`) while `billing_same_as_shipping` is 
 
 ## Suggestions
 
-`data-next-suggest` on an address looks addresses up as the shopper types its first line, and
-fills the address with the one they pick:
+`data-address-suggest` on the [loader script](../setup/loader-script.md) looks addresses up as
+the shopper types the first line of an address, and fills the address with the one they pick:
 
 ```html
-<div data-next-address="shipping" data-next-suggest></div>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/gh/NextCommerceCo/campaign-cart@v{{SDK_VERSION}}/dist/loader.js"
+  data-campaign="pk_…"
+  data-address-suggest
+></script>
 ```
 
-The lookup starts at the second word, for the country picked. Each address asks for itself: add
-the attribute to the billing address too for suggestions there. The list is drawn under the field
-and the SDK stylesheet gives it a light look; restyle it by these classes:
+The lookup starts at the second word, for the country picked, on the shipping and the billing
+address. The list is drawn under the field and the SDK stylesheet gives it a light look; restyle
+it by these classes:
 
 | Selector                         | Is                                            |
 | -------------------------------- | --------------------------------------------- |
