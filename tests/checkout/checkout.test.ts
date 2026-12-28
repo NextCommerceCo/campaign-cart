@@ -1757,6 +1757,16 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(FakeNextPayment.submitted[0]).toMatchObject({ month: '03', year: '2031' });
   });
 
+  it('reads an expiry pasted with a space before it', async () => {
+    const { submit } = await mount('', { html: page() });
+    fillShipping();
+    type(v2('card.expiry'), ' 3/2031');
+    expect(v2('card.expiry').value).toBe('03 / 2031');
+    await submit();
+    await flush();
+    expect(FakeNextPayment.submitted[0]).toMatchObject({ month: '03', year: '2031' });
+  });
+
   it('keeps the success meta tag working without data-next-go', async () => {
     const { submit, navigate } = await mount('', {
       html: page({ form: '', head: '<meta name="next-success-url" content="/meta-success/">' }),

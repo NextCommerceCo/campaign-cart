@@ -15,7 +15,7 @@ function monthNames(locale: string): string[] {
 }
 
 /** The digits of a typed expiry, the month with its leading zero: "5", "1/" and "12 / 30" → "05", "01", "1230". */
-const expiryDigits = (text: string) => (/^\d\s*\/|^[2-9]/.test(text) ? '0' : '') + text.replace(/\D/g, '');
+const expiryDigits = (text: string) => (/^\s*(\d\s*\/|[2-9])/.test(text) ? '0' : '') + text.replace(/\D/g, '');
 
 /** `card.expiry` as typed: "MM/YY", "MM / YY" or "MM/YYYY". */
 export function parseExpiry(text: string): { month: string; year: string } | undefined {
