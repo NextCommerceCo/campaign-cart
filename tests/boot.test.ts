@@ -577,6 +577,8 @@ describe('boot', () => {
     };
     await open('/lp/?ignore=true');
     await open('/lp/checkout/');
+    await new Promise((done) => setTimeout(done, 20));
+    expect(document.querySelector('script[src*="js/v1/campaign"]')).toBeNull();
     await open('/lp/checkout/?ignore=false');
     await vi.waitFor(() => expect(pages[2]).toContain('page_viewed'));
     expect(pages.slice(0, 2)).toEqual([[], []]);
