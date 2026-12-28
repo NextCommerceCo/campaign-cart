@@ -153,7 +153,7 @@ Analytics is a subscriber in its own chunk. It loads when the browser is idle af
   shopper's email, name, phone and address. The destination trace in the log keeps `visitor_type`
   only.
 - **NEXT page view:** the `nextCampaign` script loads on idle and sends its own page view.
-- **Destinations:** GTM (the `dl_*` pushes, on by default), GA4 (`gtag`), the Meta pixel
+- **Destinations:** GTM (the `dl_*` pushes, off until the page turns it on), GA4 (`gtag`), the Meta pixel
   (`fbq`) and RudderStack (`rudderanalytics`, the 0.4.x calls and properties) are built in, GA4
   and Meta each a ~2 KB chunk and RudderStack a ~3 KB one, loaded only when
   `nextConfig.analytics.destinations` (or the 0.4.x `providers.*` key) turns it on. The SDK never
