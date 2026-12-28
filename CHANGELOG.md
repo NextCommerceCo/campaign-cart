@@ -2,13 +2,6 @@
 
 ## [0.5.4] — Unreleased — Apple Pay on the Page and Payment Settings
 
-Read Before you upgrade if your tags read `window.dataLayer`. Nothing else changes for a page.
-
-### Before you upgrade
-
-- **GTM is off until the page turns it on.** The `dl_*` pushes reach `window.dataLayer` only with `nextConfig.analytics.destinations.gtm.enabled: true`; 0.5.3 sent them by default. The 0.4.x `analytics.providers.gtm.enabled: true` still turns it on, and `window.NextDataLayer` gets the pushes either way. See [Destinations](docs/guides/analytics-reference/destinations/overview.md#config). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
-- **NEXT's own analytics is always on.** `analytics.enabled: false` still stops the tracking events and every destination; `analytics.providers.nextCampaign.enabled` is no longer read. ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
-
 ### New
 
 - **Apple Pay pays on the checkout page.** Its express button opens the payment sheet on the page where the device and the store support it, and the order is paid there, so `order.paid` and `checkout.completed` come on the checkout page. Anywhere else the button sends the shopper to the store's payment page, as before. Nothing changes in the markup, 0.4.x express containers included; the button on the page has `data-next-express-native="apple_pay"`. A sheet that cannot be priced sends `sdk.error` with the new action `payment.sheet`. See [data-next-express](docs/guides/attribute-reference/widgets/data-next-express.md). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
