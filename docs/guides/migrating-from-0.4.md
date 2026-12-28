@@ -58,7 +58,7 @@ Every 0.4.43 attribute, method, event and config key is listed in
 - **`addressConfig.countries` / `dontShowStates`**: only the campaign's shipping countries that
   are also in the list are offered.
 - **`expressCheckout.methodOrder`**: only the campaign's express methods in the list show, in
-  its order. Without it the campaign's order is used; `paymentConfig.expressPaymentMethods` lists
+  its order. Default: the campaign's order; `paymentConfig.expressPaymentMethods` lists
   the buttons the page supports.
 - **`data-next-include-shipping`** is ignored. 0.4.x never sent it to the API either.
 - **A declined card** shows `payment.errors.<code>`, or `payment.errors.generic` for a code with no

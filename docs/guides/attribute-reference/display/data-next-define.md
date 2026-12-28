@@ -25,7 +25,7 @@ attribute; an empty `<template>` shows nothing.
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
 | The type           | `Cart`, `CartItem`, `Selector`, `Option`, `Order` or `OrderItem`, in any case: every object of it               |
 | The sum            | As in `data-next-query`. A short path (`total`) reads the object itself; `cart.total` reads the cart            |
-| `data-next-format` | How the field is written. Without it, as the sum's first path's field is: `75 - total_before_shipping` is money |
+| `data-next-format` | How the field is written. Default: the format of the sum's first path, so `75 - total_before_shipping` is money |
 
 ```html
 <template data-next-define="Option.per_day = total / 30"></template>

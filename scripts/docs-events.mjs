@@ -463,7 +463,7 @@ ${config("{ ga4: { enabled: true, blockedEvents: ['upsell_completed'] } }")}
 Event names and parameters are fixed. To send GA4 your own, leave the destination off and call
 \`gtag\` from a [listener](${DESTINATIONS}/overview#by-hand).`,
     loads: `\`ga4-*.js\` (about 2 KB), only when it is on. The SDK never loads the Google tag: the page has
-\`gtag\`. Without it the SDK logs one warning and sends nothing.`,
+\`gtag\`. On a page with no \`gtag\` the SDK logs one warning and sends nothing.`,
     notes: `\`page_viewed\` is not sent: \`gtag('config', …)\` sends GA4's own \`page_view\`. \`checkout_completed\`
 and each \`upsell_completed\` are a \`purchase\` of their own, with the tracking event's \`event_id\` as
 \`transaction_id\`, so GA4 counts each once. A property tagged through GTM uses the

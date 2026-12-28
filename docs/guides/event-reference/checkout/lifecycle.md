@@ -66,7 +66,7 @@ wallet's details:
 ## The next page
 
 - `next-success-url`, with the order's `ref_id`.
-- Without it, an order paid at once goes to the store's order status page, where the SDK does not
+- Default: an order paid at once goes to the store's order status page, where the SDK does not
   run: no `order.loaded` there, and the checkout page logs an error when its form is bound. After a
   gateway, the shopper goes to `/success` on the site.
 - After a failed payment, `param.payment_failed` is `'true'` on the checkout, for `data-next-show`.
