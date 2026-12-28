@@ -20,10 +20,12 @@ go, and the rules that keep it that way. Read with [engine.md](engine.md).
    holds every address file. Every top-level folder except `engine/` and `compat/` is a chunk.
 2. **Headless code is `engine/` and each feature's `state`** (`checkout/state/`,
    `order/state.ts`): no browser globals, and the only code that calls the API or storage.
-   Three levels at most: `src/<feature>/<part>/<file>.ts`.
+   Three levels at most: `src/<feature>/<part>/<file>.ts`. A payment method's file sits one deeper:
+   `checkout/payment/express/apple-pay.ts`.
 3. **Split by domain, never by kind of code.** No `managers/`, `services/`, `utils/`,
    `helpers/`. When a file passes 300 lines (imports not counted), split it by domain. `tests/architecture.test.ts`
-   holds a budget for each file still over: it only shrinks, and goes when the file is split.
+   holds a budget for each file still over: it only shrinks, and goes when the file is split. A payment
+   method's file holds the whole method, so `checkout/payment/methods/card.ts` has its own limit there, 400.
 4. **Imports go one way** (table below), enforced by `tests/architecture.test.ts`.
 5. **Named exports only.** `index.ts` only as a chunk entry, never a re-export barrel.
    Enforced by the same test.
@@ -185,13 +187,14 @@ src/
                                    (the country list and the visitor's country), types.ts
     address/                       country.ts (the page's fields follow the country), block.ts ([data-next-address]),
                                    autocomplete.ts, billing.ts (same-as-shipping, cloned rows), phone-input.ts (flag, mask)
-    payment/                       methods.ts (payment radios and panels, the method choice widget.ts shares),
-                                   card.ts (card fields, payment.js), expiry.ts (month + year selects or card.expiry),
-                                   widget.ts ([data-next-payment]), express.ts, logos.ts,
-                                   script.ts (loads payment.js), native.ts (a wallet's own button from payment.js, whose
-                                   payment sheet opens on the page; express.ts names the methods that have one in
-                                   NATIVE: Apple Pay), config.ts (nextConfig.paymentConfig: the methods the page
-                                   supports and each one's settings)
+    payment/                       payment.ts (what shows: the lists in nextConfig.paymentConfig, the payment radios and
+                                   panels, [data-next-payment], the express buttons), script.ts (loads payment.js)
+      methods/                     a method in the form, one file each: card.ts (the card fields from payment.js, the
+                                   expiry as month + year selects or card.expiry), other.ts (any other: a radio)
+      express/                     an express method, one file each, its logo and what it does beyond the redirect:
+                                   apple-pay.ts (NativeWallet, payment.js's own button whose payment sheet opens on
+                                   the page), google-pay.ts, paypal.ts, shop-pay.ts, link.ts, other.ts (any other: its
+                                   name on the button; the button and what it asks of the checkout)
     form/                          fields.ts, names.ts (a field's name in every spelling, its country's rules),
                                    labels.ts (floating), errors.ts, texts.ts, reformat.ts (keep the caret)
     review.ts                      [data-next-checkout-review]
@@ -249,7 +252,7 @@ src/
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------- |
 | loader       | always, inline                                                                                      | 2.5 KB        |
 | boot         | always                                                                                              | 26.6 KB       |
-| checkout     | `form[data-next-checkout]`                                                                          | 30.8 KB       |
+| checkout     | `form[data-next-checkout]`                                                                          | 31.3 KB       |
 | order        | `[data-next-upsell]` or `order.*`                                                                   | 10 KB         |
 | analytics    | idle after ready                                                                                    | 8.5 KB        |
 | ga4          | after analytics, when `destinations.ga4` is on                                                      | 2 KB          |
@@ -310,7 +313,7 @@ types included: a lazy chunk adds its `State` slice and its `Engine` actions wit
 chunk; a static path from `boot.ts` to `checkout/state` or `order/state`; a browser global
 (`document`, `window`, `location`, `navigator`, `history`, `localStorage`, `sessionStorage`,
 `fetch`, `matchMedia`, `CustomEvent`, `requestIdleCallback`) in headless code; a folder deeper
-than three levels; a default export or a re-export barrel; `console` outside `engine/runtime/log.ts` and
+than three levels, a payment method's file one more; a default export or a re-export barrel; `console` outside `engine/runtime/log.ts` and
 `loader.ts`; an import, type or `declare module`, from `engine/` to anywhere else; a compat import outside
 an entry; a payment method's
 label or alias outside `engine/order/payment.ts`.

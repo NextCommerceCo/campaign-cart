@@ -832,7 +832,7 @@ describe('checkout', () => {
     expect(posts('/orders/payment-sheet/')).toHaveLength(0);
 
     await engine.cart.addItem(1);
-    expect(await checkout.paymentSheet('apple_pay')).toBeUndefined();
+    expect(await checkout.paymentSheet('apple_pay')).toBeNull();
     expect(form()).toMatchObject({ code: 'rejected' });
     expect(failed).toEqual(['payment.sheet']);
     checkout.sheetFailed('apple_pay', 'lines');

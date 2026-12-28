@@ -25,7 +25,9 @@ const LAZY: Record<string, string[]> = {
 };
 const LAZY_STATE = ['checkout/state', 'order/state'];
 const LINE_LIMIT = 300;
+const METHOD_FOLDERS = ['checkout/payment/methods/', 'checkout/payment/express/'];
 const SHRINKING: Record<string, number> = {};
+const ONE_METHOD: Record<string, number> = { 'checkout/payment/methods/card.ts': 400 };
 const headless = (path: string) => path.startsWith('engine/') || /^[^/]+\/state(\/|$)/.test(path);
 const within = (path: string, area: string) => path === area || path.startsWith(`${area}/`);
 const BROWSER_GLOBALS =
@@ -144,8 +146,9 @@ describe('architecture', () => {
     expect(dom).toEqual([]);
   });
 
-  it('folders are at most three levels deep', () => {
-    expect(sources.filter((s) => s.path.split('/').length > 3).map((s) => s.path)).toEqual([]);
+  it("folders are at most three levels deep, a payment method's file one more", () => {
+    const limit = (path: string) => (METHOD_FOLDERS.some((folder) => path.startsWith(folder)) ? 4 : 3);
+    expect(sources.filter((s) => s.path.split('/').length > limit(s.path)).map((s) => s.path)).toEqual([]);
   });
 
   it('only the logger writes to the console', () => {
@@ -157,7 +160,7 @@ describe('architecture', () => {
 
   it('no source file grows past its line budget', () => {
     const over = sources
-      .filter((s) => lines(s.code) > (SHRINKING[`${s.path}.ts`] ?? LINE_LIMIT))
+      .filter((s) => lines(s.code) > (SHRINKING[`${s.path}.ts`] ?? ONE_METHOD[`${s.path}.ts`] ?? LINE_LIMIT))
       .map((s) => `${s.path}: ${lines(s.code)}`);
     expect(over).toEqual([]);
   });

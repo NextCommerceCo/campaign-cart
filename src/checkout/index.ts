@@ -14,10 +14,8 @@ import { bindAddress } from './address/country';
 import { bindAddressForms } from './address/block';
 import { bindAutocomplete } from './address/autocomplete';
 import { bindBilling, cloneBillingRows } from './address/billing';
-import { bindExpress } from './payment/express';
-import type { NativeOrder, Wallet } from './payment/native';
-import { walletChecks } from './payment/config';
-import { bindPaymentWidget } from './payment/widget';
+import type { ExpressOrder, Wallet } from './payment/express/other';
+import { bindExpress, bindPayment, bindPaymentWidget, walletChecks } from './payment/payment';
 import { bindFields, type Fields, phoneRequired, scanFields, syncFields } from './form/fields';
 import { rulesOf } from './form/names';
 import { bindLabels } from './form/labels';
@@ -25,8 +23,7 @@ import type { Checkout } from '../engine/events/checkout';
 import type { CheckoutHooks } from './hooks';
 import { legacyCheckout } from '../compat/checkout';
 import { errorBox, showBox, shown } from './form/errors';
-import { bindCard, type Card } from './payment/card';
-import { bindPayment } from './payment/methods';
+import { bindCard, type Card } from './payment/methods/card';
 import { bindPhones } from './address/phone-input';
 import { bindReview } from './review';
 import { errorTexts, expressText, formText, label, useTexts } from './form/texts';
@@ -217,7 +214,7 @@ interface Urls extends ReturnType<typeof pageUrls> {
   navigate: (url: string) => void;
 }
 
-interface Order extends NativeOrder {
+interface Order extends ExpressOrder {
   pay(expressMethod?: string, wallet?: Wallet): Promise<void>;
   /** The error box the last attempt reports to: `express`, or the payment method's. */
   box(): string;
@@ -238,11 +235,10 @@ function bindOrder(
     syncFields(fields, checkout, engine.getState().checkout);
     const picked = engine.getState().checkout?.paymentMethod;
     box = expressMethod ? 'express' : (picked ?? 'credit');
-    const checks = walletChecks(picked);
     const order = await checkout.placeOrder({
       expressMethod,
       authorized: wallet?.authorized,
-      walletChecks: checks === undefined ? hooks.walletChecks?.() : checks,
+      walletChecks: walletChecks(picked, hooks.walletChecks),
       successUrl: successUrl(),
       failureUrl: failureUrl(),
       pageUrl: location.href,
@@ -271,10 +267,9 @@ function bindOrder(
     if (stepUrl) advance();
     else void pay();
   });
-  const express = <A extends unknown[], R>(act: (...args: A) => R) => {
-    return (...args: A) => ((box = 'express'), act(...args));
-  };
-  return { pay, sheet: express(checkout.paymentSheet), failed: express(checkout.sheetFailed), box: () => box };
+  const sheet: Order['sheet'] = (method) => ((box = 'express'), checkout.paymentSheet(method));
+  const failed: Order['failed'] = (method, reason) => ((box = 'express'), checkout.sheetFailed(method, reason));
+  return { pay, sheet, failed, box: () => box };
 }
 
 export function bindCheckout(

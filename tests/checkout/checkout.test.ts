@@ -981,6 +981,19 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(navigate).toHaveBeenCalledWith(expect.stringContaining('ref_id=R1'));
     });
 
+    it('places one order when the sheet reports its approval twice', async () => {
+      withApplePay();
+      const { orders } = await mount('olympus/checkout.html');
+      const button = FakeNextApplePay.last!;
+      await button.onClick();
+      button.onAuthorized(AUTHORIZED);
+      button.onAuthorized(AUTHORIZED);
+      await flush();
+      await flush();
+      expect(orders()).toHaveLength(1);
+      expect(button.completed).toEqual([{ success: true }]);
+    });
+
     it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
       withApplePay();
       const { navigate, $ } = await mount('olympus/checkout.html', {
@@ -998,10 +1011,12 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect($('[data-next-component="credit-error"]').style.display).toBe('none');
     });
 
-    it('says so next to the express buttons when the sheet cannot be priced', async () => {
+    it('says so next to the express buttons when the sheet cannot be priced, and pays at the gateway from then on', async () => {
       withApplePay();
       const { $, orders } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
       expect(await FakeNextApplePay.last!.onClick()).toEqual({});
+      expect(native().style.display).toBe('none');
+      expect(redirect().style.display).toBe('');
       FakeNextApplePay.last!.onError({ success: false, errors: { lines: ['This field is required.'] } });
       await flush();
       expect($('[data-next-component="express-error"]').style.display).toBe('flex');
@@ -1009,9 +1024,12 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     });
 
     it('keeps the button that pays at the gateway where the device or payment.js has no Apple Pay sheet', async () => {
-      await mount('olympus/checkout.html');
+      const { engine } = await mount('olympus/checkout.html');
       expect(FakeNextApplePay.last).toBeUndefined();
       expect(redirect().style.display).toBe('');
+      expect(engine.log.entries().map((entry) => entry.message)).toContain(
+        'payment.js has no NextApplePay: apple_pay pays at the gateway',
+      );
 
       document.body.innerHTML = '';
       withApplePay();
