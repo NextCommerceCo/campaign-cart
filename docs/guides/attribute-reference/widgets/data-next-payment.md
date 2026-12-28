@@ -7,7 +7,8 @@ order: 602
 # data-next-payment
 
 The payment methods the campaign offers. A method turned on in the campaign appears; one turned
-off disappears.
+off disappears. `paymentConfig.paymentMethods` in `window.nextConfig` lists the methods the page supports and sets
+what a wallet checks: [Settings](../../building-pages/payments.md#settings).
 
 ```html
 <div data-next-payment></div>
@@ -31,6 +32,12 @@ is hidden with its label:
 ```
 
 `card.number` and `card.cvv` are empty containers: the payment provider draws its fields inside.
+Their text takes its colour, size and font from `--next-card-*` variables on the container; see
+[Payments](../../building-pages/payments.md#style-it).
+
+`card.expiry` is the page's own input. The SDK masks it as the shopper types: digits only, `5`
+becomes `05`, and `/` follows the month, so `1230` reads `12 / 30`. A four-digit year is taken
+too.
 
 ## Set by the SDK
 

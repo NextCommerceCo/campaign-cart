@@ -15,6 +15,8 @@ import { bindAddressForms } from './address/block';
 import { bindAutocomplete } from './address/autocomplete';
 import { bindBilling, cloneBillingRows } from './address/billing';
 import { bindExpress } from './payment/express';
+import type { NativeOrder, Wallet } from './payment/native';
+import { walletChecks } from './payment/config';
 import { bindPaymentWidget } from './payment/widget';
 import { bindFields, type Fields, phoneRequired, scanFields, syncFields } from './form/fields';
 import { rulesOf } from './form/names';
@@ -190,7 +192,7 @@ function bindParts(engine: Engine, checkout: CheckoutActions, form: HTMLFormElem
   cloneBillingRows(form);
   const paymentWidget = bindPaymentWidget(engine, form);
   const fields = scanFields(form);
-  const autocomplete = () => hooks.autocomplete?.() && bindAutocomplete(fields, checkout, hooks.addressFilled);
+  const autocomplete = () => bindAutocomplete(fields, checkout, hooks.addressFilled);
   const addressForms = bindAddressForms(engine, form, fields, autocomplete);
   const labels = bindLabels(form);
   autocomplete();
@@ -215,8 +217,8 @@ interface Urls extends ReturnType<typeof pageUrls> {
   navigate: (url: string) => void;
 }
 
-interface Order {
-  pay(expressMethod?: string): Promise<void>;
+interface Order extends NativeOrder {
+  pay(expressMethod?: string, wallet?: Wallet): Promise<void>;
   /** The error box the last attempt reports to: `express`, or the payment method's. */
   box(): string;
 }
@@ -232,18 +234,22 @@ function bindOrder(
   let box = 'credit';
   const current = () => new URL(location.href);
 
-  const pay = async (expressMethod?: string): Promise<void> => {
+  const pay = async (expressMethod?: string, wallet?: Wallet): Promise<void> => {
     syncFields(fields, checkout, engine.getState().checkout);
-    box = expressMethod ? 'express' : (engine.getState().checkout?.paymentMethod ?? 'credit');
+    const picked = engine.getState().checkout?.paymentMethod;
+    box = expressMethod ? 'express' : (picked ?? 'credit');
+    const checks = walletChecks(picked);
     const order = await checkout.placeOrder({
       expressMethod,
-      walletChecks: hooks.walletChecks?.(),
+      authorized: wallet?.authorized,
+      walletChecks: checks === undefined ? hooks.walletChecks?.() : checks,
       successUrl: successUrl(),
       failureUrl: failureUrl(),
       pageUrl: location.href,
       tokenize: card?.tokenize,
       phoneRequired: phoneRequired(fields),
     });
+    await wallet?.close(!!order);
     if (!order) {
       const errors = Object.keys(engine.getState().checkout?.errors ?? {});
       if (!expressMethod && box === 'card_token' && errors.some((name) => name !== 'form')) card?.check();
@@ -265,7 +271,10 @@ function bindOrder(
     if (stepUrl) advance();
     else void pay();
   });
-  return { pay, box: () => box };
+  const express = <A extends unknown[], R>(act: (...args: A) => R) => {
+    return (...args: A) => ((box = 'express'), act(...args));
+  };
+  return { pay, sheet: express(checkout.paymentSheet), failed: express(checkout.sheetFailed), box: () => box };
 }
 
 export function bindCheckout(
@@ -305,7 +314,7 @@ export function bindCheckout(
 
   const renders = [
     ...parts.renders,
-    bindExpress(engine, order.pay, hooks.expressOrder?.()),
+    bindExpress(engine, order, hooks.expressOrder?.()),
     bindReview(engine),
     parts.card?.render ?? (() => {}),
     renderErrors,

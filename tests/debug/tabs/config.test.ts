@@ -91,7 +91,6 @@ describe('page config', () => {
     expect(control<HTMLInputElement>('Google Tag Manager').checked).toBe(false);
     expect(from('RudderStack')).toBe('');
     expect(control<HTMLInputElement>('RudderStack').getAttribute('role')).toBe('switch');
-    expect(from('NEXT analytics')).toBe('');
     expect(from('Language')).toBe('');
     expect(control<HTMLSelectElement>('Language').value).toBe('fr');
     expect([...control<HTMLSelectElement>('Language').options].slice(0, 2).map((o) => o.text)).toEqual([
@@ -116,7 +115,6 @@ describe('page config', () => {
     },
     destinations: {
       ga4: { enabled: true },
-      gtm: { enabled: false },
       meta: { enabled: true, storeName: 'Olympus' },
     },
   },

@@ -24,6 +24,36 @@ inside `data-next-address="billing"`, `line1` is the billing street.
 
 The billing address hides itself (`hidden`) while `billing_same_as_shipping` is ticked.
 
+## Suggestions
+
+`addressConfig.enableAutocomplete` in `window.nextConfig`, set in the `<head>` before the
+[loader script](../setup/loader-script.md), looks addresses up as the shopper types the first line
+of an address, and fills the address with the one they pick:
+
+```html
+<script>
+  window.nextConfig = {
+    addressConfig: { enableAutocomplete: true },
+  };
+</script>
+```
+
+The lookup starts at the second word, for the country picked, on the shipping and the billing
+address. The list is drawn under the field and the SDK stylesheet gives it a light look; restyle
+it by these classes:
+
+| Selector                         | Is                                            |
+| -------------------------------- | --------------------------------------------- |
+| `.pac-container-nextcommerce`    | The list; its `::before` is the header        |
+| `.pac-item-nextcommerce`         | A suggestion                                  |
+| `.pac-item-nextcommerce--active` | The one the arrow keys point at               |
+| `.pac-item-query`                | Its text; the part the shopper typed is `<b>` |
+| `.pac-close-button`              | The close button                              |
+
+The header and the close button's label are text keys: see
+[Language](../setup/language.md). What happens and which events follow:
+[Checkout lifecycle](../../event-reference/checkout/lifecycle.md#suggestions).
+
 ## Per country
 
 The country's [rules](https://i18n-rules-docs.next-commerce.workers.dev/countries/index/) decide the

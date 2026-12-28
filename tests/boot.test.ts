@@ -577,9 +577,24 @@ describe('boot', () => {
     };
     await open('/lp/?ignore=true');
     await open('/lp/checkout/');
+    await new Promise((done) => setTimeout(done, 20));
+    expect(document.querySelector('script[src*="js/v1/campaign"]')).toBeNull();
     await open('/lp/checkout/?ignore=false');
     await vi.waitFor(() => expect(pages[2]).toContain('page_viewed'));
     expect(pages.slice(0, 2)).toEqual([[], []]);
+  });
+
+  it('loads NEXT analytics whatever nextConfig.analytics says, with no tracking events when analytics is off', async () => {
+    const win = window as unknown as { nextConfig?: unknown };
+    win.nextConfig = { analytics: { enabled: false, providers: { nextCampaign: { enabled: false } } } };
+    const views: string[] = [];
+    boot(config, Promise.resolve(campaign)).analytics.on('*', (e) => views.push(e.event_type));
+    await vi.waitFor(() =>
+      expect(document.querySelector('script[src="https://campaigns.apps.29next.com/js/v1/campaign/"]')).not.toBeNull(),
+    );
+    expect(views).toEqual([]);
+    delete win.nextConfig;
+    document.querySelector('script[src*="js/v1/campaign"]')?.remove();
   });
 
   it('keeps the SDK’s internal events off next.on: tracking events come through next.analytics.on', async () => {

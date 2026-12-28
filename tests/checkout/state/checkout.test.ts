@@ -5,7 +5,7 @@ import { redirectFor } from '../../../src/checkout/state/place-order';
 import { orderBody } from '../../../src/checkout/state/order-body';
 import type { Scope } from '../../../src/checkout/state/rules';
 import { createOrder } from '../../../src/order/state';
-import { fakeApi, type FakeApiOptions, json, OPEN_CART } from '../../fixtures/api';
+import { AUTHORIZED, fakeApi, type FakeApiOptions, json, OPEN_CART, SHEET } from '../../fixtures/api';
 import { campaign } from '../../fixtures/campaign';
 import { flush, makeEngine, type MakeEngine, wait } from '../../fixtures/engine';
 import { ORDER } from '../../fixtures/order';
@@ -791,6 +791,56 @@ describe('checkout', () => {
     next.on('*', (e) => /^(order\.|checkout\.)/.test(e.name) && later.push(e.name));
     await next.order.load(ORDER.ref_id);
     expect(later).toEqual(['order.loaded']);
+  });
+
+  it('prices a wallet payment sheet from the cart, and pays the order with what the shopper approved in it', async () => {
+    const shipping = [...campaign.shipping_methods, { ref_id: 2, code: 'express', price: '5.00' }];
+    const { engine, checkout, posts } = await setup({
+      campaign: Promise.resolve({ ...campaign, language: 'fr', shipping_methods: shipping }),
+    });
+    await engine.cart.addItem(1);
+    await engine.cart.applyCoupon('SAVE10');
+    const seen: string[] = [];
+    engine.on('*', (e) => /^(order|payment|checkout\.completed)/.test(e.name) && seen.push(e.name));
+
+    expect(await checkout.paymentSheet('apple_pay')).toEqual(SHEET);
+    const selection = { lines: engine.cart.lines(), vouchers: ['SAVE10'], currency: 'USD', shipping_method: 1 };
+    expect(posts('/orders/payment-sheet/')[0]!.body).toEqual(selection);
+
+    const order = await checkout.placeOrder({ ...URLS, expressMethod: 'apple_pay', authorized: AUTHORIZED });
+    expect(order).toMatchObject({ ref_id: 'R1' });
+    expect(posts('/orders/')[0]!.body).toMatchObject({
+      ...selection,
+      shipping_method: 2,
+      user: { email: 'jane@example.com', first_name: 'Jane', last_name: 'Doe', language: 'fr' },
+      shipping_address: AUTHORIZED.shipping_address,
+      billing_address: AUTHORIZED.billing_address,
+      payment_detail: { payment_method: 'apple_pay', ...AUTHORIZED.payment_details },
+    });
+    expect(seen).toEqual(['order.created', 'order.paid', 'checkout.completed']);
+  });
+
+  it('shows why a wallet payment sheet did not open, and keeps an order error over the button’s own', async () => {
+    const refuse = () => json({ message: [{ currency: ['Package 1 has no price in EUR.'] }] }, 400);
+    const { engine, checkout, posts } = await setup({ api: { sheet: refuse } });
+    const failed: string[] = [];
+    engine.on('sdk.error', (e) => failed.push(e.data.action));
+    const form = () => engine.getState().checkout!.errors.form;
+
+    expect(await checkout.paymentSheet('apple_pay')).toBeUndefined();
+    expect(form()).toEqual({ code: 'empty_cart' });
+    expect(posts('/orders/payment-sheet/')).toHaveLength(0);
+
+    await engine.cart.addItem(1);
+    expect(await checkout.paymentSheet('apple_pay')).toBeUndefined();
+    expect(form()).toMatchObject({ code: 'rejected' });
+    expect(failed).toEqual(['payment.sheet']);
+    checkout.sheetFailed('apple_pay', 'lines');
+    expect(form()).toMatchObject({ code: 'rejected' });
+
+    checkout.setPaymentMethod('card');
+    checkout.sheetFailed('apple_pay', 'Unable to load the payment request.');
+    expect(form()).toEqual({ code: 'failed' });
   });
 
   it('keeps the cart when the gateway takes over, so a failed payment can retry', async () => {

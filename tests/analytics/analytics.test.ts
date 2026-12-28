@@ -25,7 +25,12 @@ type Win = Window & {
   nextCampaign?: unknown;
 };
 const win = window as Win;
-const options = { apiKey: 'pk_test', version: '1.0.0', nextCampaign: false };
+const options = {
+  apiKey: 'pk_test',
+  version: '1.0.0',
+  nextCampaign: false,
+  legacy: { dataLayer: true, meta: false, rudderstack: false },
+};
 const names = () => (win.NextDataLayer ?? []).map((e) => e.event);
 const SHIPPING: Address & { type: 'shipping' } = {
   first_name: 'Jane',

@@ -41,7 +41,7 @@ The lifecycle is one order's, on each page after the checkout whose URL has `ref
   URL, or with order markup.
 - Order markup: `data-next-upsell`, `data-next-order-items`, or `data-next-display`,
   `data-next-show` or `data-next-hide` with an `order.` value.
-- The checkout redirects to `next-success-url` with `ref_id`; without it, to the store's order
+- The checkout redirects to `next-success-url` with `ref_id`; by default, to the store's order
   status page, where the SDK does not run: no `order.loaded`, and `order.paid` came on the checkout.
 - An upsell button's URL gets `ref_id` added, so each later page loads the order again and sends
   `order.loaded`; the SDK does not carry `ref_id` to other next URLs.

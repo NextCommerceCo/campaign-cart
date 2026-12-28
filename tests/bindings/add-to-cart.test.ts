@@ -34,7 +34,12 @@ describe('add to cart', () => {
 
     it('prices the add before the click, so the click sends dl_add_to_cart and then goes', async () => {
       const { api, engine, navigate, $ } = await page();
-      startAnalytics(engine, { apiKey: 'pk_test', version: 'test', nextCampaign: false });
+      startAnalytics(engine, {
+        apiKey: 'pk_test',
+        version: 'test',
+        nextCampaign: false,
+        legacy: { dataLayer: true, meta: false, rudderstack: false },
+      });
       expect(prices(api).map((c) => c.body.lines)).toEqual([[{ package_id: 1, quantity: 2 }]]);
       const sent: string[][] = [];
       navigate.mockImplementation(() => sent.push(win.dataLayer!.flatMap((e) => e.event ?? [])));

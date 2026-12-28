@@ -2,7 +2,7 @@ import type { Attribution } from '../../engine/visit/attribution';
 import { shippingMethodOf } from '../../engine/cart/public';
 import { nextUrl } from '../../engine/visit/params';
 import type { Line } from '../../engine/cart/types';
-import type { ApiAddress, OrderBody, OrderUser, State } from '../../engine/types';
+import type { ApiAddress, Authorized, OrderBody, OrderUser, SheetBody, State } from '../../engine/types';
 import type { Address } from '../../engine/events/checkout';
 import { addressFromApi } from '../../engine/order/address';
 import { addressToApi } from '../../engine/order/address-line';
@@ -35,12 +35,35 @@ function address(checkout: CheckoutState, prefix: '' | 'billing_', phone?: strin
 export const publicAddress = (checkout: CheckoutState, prefix: '' | 'billing_'): Address =>
   addressFromApi(address(checkout, prefix, phoneOf(checkout, `${prefix}phone_number`)))!;
 
+/** What the payment sheet and the order both charge for. */
+export const selectionOf = (state: State, lines: Line[], vouchers: string[]): SheetBody => ({
+  lines,
+  vouchers,
+  currency: state.campaign!.currency,
+  shipping_method: shippingMethodOf(state) ?? 1,
+});
+
+/** The order fields a wallet's sheet gave; `shipping_method` is the campaign's method for the store's `shipping_code`. */
+function approved(state: State, authorized: Authorized, method: string, picked: number): Partial<OrderBody> {
+  const campaign = state.campaign!;
+  const { user, shipping_address, billing_address, shipping_code, payment_details } = authorized;
+  const marketing = state.checkout?.fields.accepts_marketing ?? 'true';
+  return {
+    shipping_method: campaign.shipping_methods.find((m) => m.code === shipping_code)?.ref_id ?? picked,
+    payment_detail: { ...payment_details, payment_method: method },
+    user: userOf({ accepts_marketing: marketing, ...user }, campaign.language),
+    ...(shipping_address && { shipping_address }),
+    ...(billing_address && { billing_address }),
+  };
+}
+
 export function orderBody(
   state: State,
   order: {
     method: string;
     express?: boolean;
     token?: string;
+    authorized?: Authorized;
     lines: Line[];
     vouchers: string[];
     attribution: Attribution;
@@ -50,15 +73,13 @@ export function orderBody(
   const { method, token, urls } = order;
   const campaign = state.campaign!;
   const body: OrderBody = {
-    lines: order.lines,
-    vouchers: order.vouchers,
+    ...selectionOf(state, order.lines, order.vouchers),
     attribution: order.attribution,
-    currency: campaign.currency,
-    shipping_method: shippingMethodOf(state) ?? 1,
     payment_detail: { payment_method: method, ...(token && { card_token: token }) },
     success_url: nextUrl(urls.successUrl ?? '/success', new URL(urls.pageUrl), state.visit.params),
     payment_failed_url: urls.failureUrl,
   };
+  if (order.authorized) return { ...body, ...approved(state, order.authorized, method, body.shipping_method) };
   if (order.express) return body;
   const checkout = state.checkout!;
   const phone = phoneOf(checkout, 'phone_number');

@@ -158,13 +158,30 @@ export interface OrderBody {
   billing_same_as_shipping_address?: boolean;
   billing_address?: ApiAddress;
   shipping_method: number;
-  payment_detail: { payment_method: string; card_token?: string };
+  payment_detail: { payment_method: string; card_token?: string } & Record<string, unknown>;
   user?: OrderUser;
   vouchers: string[];
   attribution: Attribution;
   currency: string;
   success_url: string;
   payment_failed_url: string;
+}
+
+/** `POST /orders/payment-sheet/`: what a wallet's payment sheet is priced from, as the order will charge. */
+export type SheetBody = Pick<OrderBody, 'lines' | 'vouchers' | 'currency' | 'shipping_method'>;
+
+/** Its answer: the order request a wallet's button takes as it is. */
+export type SheetRequest = Record<string, unknown>;
+
+/** What the shopper approved in a wallet's payment sheet, as fields of the order. */
+export interface Authorized {
+  user?: { email?: string; first_name?: string; last_name?: string };
+  shipping_address?: ApiAddress;
+  billing_address?: ApiAddress;
+  /** The store's shipping method the shopper picked in the sheet. */
+  shipping_code?: string;
+  /** The gateway, the wallet's token and the cart the sheet was priced with: sent as they are. */
+  payment_details: Record<string, unknown>;
 }
 
 /** `POST /carts/`: the Open Cart. */

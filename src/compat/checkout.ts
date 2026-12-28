@@ -15,9 +15,6 @@ const legacyCountries = () => (config().addressConfig?.countries ?? []).map((c) 
 /** @deprecated `nextConfig.addressConfig.dontShowStates`. */
 const legacyHiddenStates = () => config().addressConfig?.dontShowStates ?? [];
 
-/** @deprecated `nextConfig.addressConfig.enableAutocomplete`, the NextCommerce address lookup. */
-const legacyAutocomplete = () => config().addressConfig?.enableAutocomplete === true;
-
 /** @deprecated `nextConfig.paymentConfig.expressCheckout.methodOrder`. The campaign's order is used. */
 const legacyExpressOrder = () => config().paymentConfig?.expressCheckout?.methodOrder?.map(paymentCode);
 
@@ -296,7 +293,6 @@ export const legacyCheckout = (
   lead: () => legacyLead(engine, form),
   countries: legacyCountries,
   hiddenStates: legacyHiddenStates,
-  autocomplete: legacyAutocomplete,
   addressFilled: (type, components) => legacyFire(engine, 'address:autocomplete-filled', { type, components }),
   expressOrder: legacyExpressOrder,
   walletChecks: legacyWalletChecks,

@@ -1,0 +1,95 @@
+---
+title: "Start Here/What's new in 0.5.4"
+group: 'Start Here'
+category: 'Start Here'
+order: 3
+---
+
+# What's new in 0.5.4
+
+Three new things for payments, and one new guide.
+
+| New                            | Do you need to change your page? |
+| ------------------------------ | -------------------------------- |
+| Apple Pay on the page          | No                               |
+| Choose the payment methods     | Only if you want to              |
+| Style the card fields          | Only if you want to              |
+| The card expiry formats itself | No                               |
+
+## Apple Pay on the page
+
+The shopper pays with Apple Pay without leaving your checkout page.
+
+- **Before:** the Apple Pay button sent the shopper to the store's payment page.
+- **Now:** the button opens Apple Pay on your page. The order is paid there.
+- You do not change anything. A 0.4.x page works too.
+- If the device or the store cannot do this, the button works as before.
+
+Because the order is paid on your page, `order.paid` and `checkout.completed` now fire on the checkout
+page. [data-next-express](attribute-reference/widgets/data-next-express.md)
+
+## Choose the payment methods
+
+You can now say which payment methods your page shows.
+
+```js
+window.nextConfig = {
+  paymentConfig: {
+    paymentMethods: { card_token: {}, paypal: {} },
+    expressPaymentMethods: { paypal: {}, apple_pay: {} },
+  },
+};
+```
+
+- `paymentMethods` is the list for the form.
+- `expressPaymentMethods` is the list for the express buttons.
+- Each name is a method's code. `{}` means "show it, with no extra settings".
+
+| Your page has | The shopper sees                                        |
+| ------------- | ------------------------------------------------------- |
+| No list       | Every method the campaign has. Same as before.          |
+| A list        | Only the methods in your list that the campaign has too |
+
+A method can have settings:
+
+| Setting    | What it does                                                        | Default    |
+| ---------- | ------------------------------------------------------------------- | ---------- |
+| `validate` | What the form checks when the shopper picks a wallet such as PayPal | `'all'`    |
+| `flow`     | `'redirect'` sends Apple Pay to the store's payment page, as before | `'native'` |
+| `button`   | How the Apple Pay button looks on your page                         | Black      |
+
+The 0.4.x `expressCheckout` options still work. [Settings](building-pages/payments.md#settings)
+
+## Style the card fields
+
+You can now set the text style of the card number and CVV fields. Set these CSS variables on the
+fields' containers:
+
+```css
+[data-next-field='card.number'],
+[data-next-field='card.cvv'] {
+  --next-card-color: #f4f1ea;
+  --next-card-font-size: 16px;
+  --next-card-padding: 0 12px;
+}
+```
+
+All the variables: `--next-card-color`, `--next-card-font-size`, `--next-card-font-weight`,
+`--next-card-font-family`, `--next-card-placeholder-color`, `--next-card-background` and
+`--next-card-padding`. [Style it](building-pages/payments.md#style-it)
+
+## The card expiry formats itself
+
+In a `card.expiry` input, the shopper types only numbers. The SDK adds the slash.
+
+| The shopper types | The field shows |
+| ----------------- | --------------- |
+| `1230`            | `12 / 30`       |
+| `5`               | `05 / `         |
+
+[data-next-payment](attribute-reference/widgets/data-next-payment.md)
+
+## New guide: Payments
+
+One page for everything about payments: add them, style them, check the form, show errors and test a
+payment. [Payments](building-pages/payments.md)

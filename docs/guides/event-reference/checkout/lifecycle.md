@@ -50,9 +50,9 @@ An express button (Apple Pay, Google Pay, PayPal, … in `data-next-express-chec
 wallet's details:
 
 - The form is not checked, only that the cart has lines.
-- PayPal, Apple Pay, Google Pay or Shop Pay picked as the payment method in the form gets the checks the
-  0.4.x `nextConfig.paymentConfig.expressCheckout.requireValidation` asks for, or the full checks
-  when it is unset. Klarna and the other methods get the full checks, like a card.
+- PayPal, Apple Pay, Google Pay or Shop Pay picked as the payment method in the form gets the checks its
+  `validate` in `nextConfig.paymentConfig.paymentMethods` asks for (0.4.x:
+  `expressCheckout.requireValidation`), or the full checks when it is unset. Klarna and the other methods get the full checks, like a card.
 
 ## The cart
 
@@ -66,7 +66,7 @@ wallet's details:
 ## The next page
 
 - `next-success-url`, with the order's `ref_id`.
-- Without it, an order paid at once goes to the store's order status page, where the SDK does not
+- Default: an order paid at once goes to the store's order status page, where the SDK does not
   run: no `order.loaded` there, and the checkout page logs an error when its form is bound. After a
   gateway, the shopper goes to `/success` on the site.
 - After a failed payment, `param.payment_failed` is `'true'` on the checkout, for `data-next-show`.
@@ -152,8 +152,9 @@ from `address.entered` on.
 
 ### Suggestions
 
-- Only with the 0.4.x `nextConfig.addressConfig.enableAutocomplete`; the lookup runs 300 ms after
-  the second word, or on focus, for the country picked (else `US`).
+- Only with
+  [`nextConfig.addressConfig.enableAutocomplete`](../../attribute-reference/widgets/data-next-address.md#suggestions);
+  the lookup runs 300 ms after the second word, or on focus, for the country picked (else `US`).
 - The list opens only while the address field has focus. Leaving the field stops the lookup; the
   list shows when the shopper returns to it.
 - Picking one fills the fields through the form, so `address.entered` or `address.updated` follows
@@ -183,4 +184,5 @@ Each sends `sdk.error` with this `action`. The SDK lifecycle lists every action 
 | `address.load_rules` | The country list or a country's rules cannot load       | Falls back to the campaign's countries and simpler checks                   |
 | `address.suggest`    | Address suggestions cannot load                         | Shows no suggestions                                                        |
 | `order.create`       | The order is not created: refused, or the request fails | `checkout.failed`; back to `idle`, and the cart unfreezes                   |
+| `payment.sheet`      | A wallet's payment sheet cannot be priced               | The sheet does not open; the error shows by the express buttons             |
 | `order.load`         | The next page cannot load the order                     | No `order.loaded` there, nor `order.paid` after a gateway; the cart is kept |

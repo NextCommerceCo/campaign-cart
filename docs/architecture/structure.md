@@ -178,7 +178,8 @@ src/
     index.ts                       bindCheckout: submit, steps, error box, processing overlay
     hooks.ts                       CheckoutHooks: what compat/checkout.ts adds; bindCheckout calls them
     state/                         headless: checkout.ts (actions), contact.ts (the lead: when the Open Cart is saved),
-                                   place-order.ts (placeOrder, redirectFor), order-body.ts (order body), fields.ts (what
+                                   place-order.ts (placeOrder, redirectFor), order-body.ts (order body),
+                                   payment-sheet.ts (what a wallet's payment sheet is priced from), fields.ts (what
                                    the shopper types, leaves and picks; address.entered / address.updated),
                                    rules.ts (i18n-rules API, checks), phone.ts (formatting, phone fields), countries.ts
                                    (the country list and the visitor's country), types.ts
@@ -186,7 +187,11 @@ src/
                                    autocomplete.ts, billing.ts (same-as-shipping, cloned rows), phone-input.ts (flag, mask)
     payment/                       methods.ts (payment radios and panels, the method choice widget.ts shares),
                                    card.ts (card fields, payment.js), expiry.ts (month + year selects or card.expiry),
-                                   widget.ts ([data-next-payment]), express.ts, logos.ts
+                                   widget.ts ([data-next-payment]), express.ts, logos.ts,
+                                   script.ts (loads payment.js), native.ts (a wallet's own button from payment.js, whose
+                                   payment sheet opens on the page; express.ts names the methods that have one in
+                                   NATIVE: Apple Pay), config.ts (nextConfig.paymentConfig: the methods the page
+                                   supports and each one's settings)
     form/                          fields.ts, names.ts (a field's name in every spelling, its country's rules),
                                    labels.ts (floating), errors.ts, texts.ts, reformat.ts (keep the caret)
     review.ts                      [data-next-checkout-review]
@@ -244,7 +249,7 @@ src/
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------- |
 | loader       | always, inline                                                                                      | 2.5 KB        |
 | boot         | always                                                                                              | 26.6 KB       |
-| checkout     | `form[data-next-checkout]`                                                                          | 30 KB         |
+| checkout     | `form[data-next-checkout]`                                                                          | 30.8 KB       |
 | order        | `[data-next-upsell]` or `order.*`                                                                   | 10 KB         |
 | analytics    | idle after ready                                                                                    | 8.5 KB        |
 | ga4          | after analytics, when `destinations.ga4` is on                                                      | 2 KB          |

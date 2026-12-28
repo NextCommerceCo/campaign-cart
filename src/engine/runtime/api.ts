@@ -1,6 +1,16 @@
 import type { Logger } from './log';
 import type { Line, CartSummary } from '../cart/types';
-import type { AddressSuggestion, ApiOrder, CheckoutError, OpenCart, OrderBody, ProspectBody, Send } from '../types';
+import type {
+  AddressSuggestion,
+  ApiOrder,
+  CheckoutError,
+  OpenCart,
+  OrderBody,
+  ProspectBody,
+  Send,
+  SheetBody,
+  SheetRequest,
+} from '../types';
 import type { Failure } from '../events/sdk';
 
 declare const __VERSION__: string;
@@ -43,6 +53,13 @@ export class Api {
 
   createOrder(body: OrderBody): Promise<ApiOrder> {
     return this.request<ApiOrder>(`${this.base}/api/v1/orders/`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  paymentSheet(body: SheetBody): Promise<SheetRequest> {
+    return this.request<SheetRequest>(`${this.base}/api/v1/orders/payment-sheet/`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
   }
 
   getOrder(refId: string, signal?: AbortSignal): Promise<ApiOrder> {

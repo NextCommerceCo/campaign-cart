@@ -2,7 +2,7 @@
 title: "Start Here/What's new in 0.5.1"
 group: 'Start Here'
 category: 'Start Here'
-order: 2
+order: 6
 ---
 
 # What's new in 0.5.1

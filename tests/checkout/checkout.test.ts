@@ -5,7 +5,7 @@ import type { Checkout } from '../../src/engine/events/checkout';
 import { Query } from '../../src/engine/display/query';
 import { migrate } from '../../scripts/migrate.mjs';
 import type { Campaign } from '../../src/engine/types';
-import { fakeApi, json } from '../fixtures/api';
+import { AUTHORIZED, fakeApi, json, SHEET } from '../fixtures/api';
 import { campaign } from '../fixtures/campaign';
 import { flush, makeEngine } from '../fixtures/engine';
 import { releasePageAfterEach } from '../fixtures/release';
@@ -35,13 +35,15 @@ class FakeNextPayment {
   static submitted: Array<Record<string, string>> = [];
   static metadata: Record<string, string> | undefined;
   static last: FakeNextPayment;
+  static options: { styling?: Record<string, Record<string, string>> } | undefined;
   onReady = () => {};
   onFieldStateChange = (_: unknown) => {};
   onValidation = (_: unknown) => {};
   onError = (_: unknown) => {};
   onTokenized = (_: unknown) => {};
-  constructor() {
+  constructor(options?: typeof FakeNextPayment.options) {
     FakeNextPayment.last = this;
+    FakeNextPayment.options = options;
     queueMicrotask(() => this.onReady());
   }
   submit(card: Record<string, string>, options?: { metadata?: Record<string, string> }) {
@@ -58,6 +60,27 @@ class FakeNextPayment {
   destroy() {}
 }
 
+class FakeNextApplePay {
+  static last: FakeNextApplePay | undefined;
+  static canPay = true;
+  completed: Array<{ success: boolean }> = [];
+  onReady = () => {};
+  onClick = async (): Promise<unknown> => ({});
+  onAuthorized = (_: unknown) => {};
+  onSuccess = () => {};
+  onError = (_?: unknown) => {};
+  constructor(readonly config: { el: string }) {
+    FakeNextApplePay.last = this;
+    document.getElementById(config.el)!.replaceChildren(document.createElement('span'));
+    if (FakeNextApplePay.canPay) queueMicrotask(() => this.onReady());
+  }
+  complete(result: { success: boolean }) {
+    this.completed.push(result);
+    if (result.success) queueMicrotask(() => this.onSuccess());
+    else queueMicrotask(() => this.onError(result));
+  }
+}
+
 const SHIPPING = {
   email: 'jane@example.com',
   fname: 'Jane',
@@ -72,6 +95,7 @@ async function mount(
   file: string,
   options: {
     order?: (body: any) => Response;
+    sheet?: (body: any) => Response;
     rulesDown?: boolean;
     countries?: Campaign['available_shipping_countries'];
     markup?: (body: HTMLElement) => void;
@@ -93,7 +117,7 @@ async function mount(
   const rules = fakeRules({ geo: 'US', down: options.rulesDown, locales: options.locales });
   vi.stubGlobal('fetch', rules.send);
   (window as unknown as { NextPayment: unknown }).NextPayment = FakeNextPayment;
-  const api = fakeApi({ order: options.order });
+  const api = fakeApi({ order: options.order, sheet: options.sheet });
   const campaign = {
     ...CAMPAIGN,
     ...(options.countries && { available_shipping_countries: options.countries }),
@@ -147,6 +171,9 @@ beforeEach(() => {
   FakeNextPayment.fail = undefined;
   FakeNextPayment.refuse = undefined;
   FakeNextPayment.submitted = [];
+  FakeNextApplePay.last = undefined;
+  FakeNextApplePay.canPay = true;
+  delete (window as unknown as { NextApplePay?: unknown }).NextApplePay;
   sessionStorage.clear();
 });
 
@@ -261,6 +288,45 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     await engine.cart.addItem(2);
     expect(started).toHaveBeenCalledOnce();
     expect(engine.getState().checkout!.id).toBeTruthy();
+  });
+
+  it('draws the card fields with the text style the page sets on their containers', async () => {
+    const hosts = '[data-next-checkout-field="cc-number"], [data-next-checkout-field="cvv"]';
+    await mount('olympus/checkout.html', {
+      markup: (body) =>
+        body.querySelectorAll<HTMLElement>(hosts).forEach((el) => {
+          el.style.setProperty('--next-card-color', '#f4f1ea');
+          el.style.setProperty('--next-card-font-size', '16px');
+          el.style.setProperty('--next-card-font-family', 'Georgia, serif');
+          el.style.setProperty('--next-card-font-weight', '500');
+          el.style.setProperty('--next-card-placeholder-color', '#8a857c');
+          el.style.setProperty('--next-card-background', '#d6d2c9');
+          el.style.setProperty('--next-card-padding', '0 12px');
+        }),
+    });
+    const text = {
+      color: '#f4f1ea',
+      fontSize: '16px',
+      fontFamily: 'Georgia, serif',
+      fontWeight: '500',
+      backgroundColor: '#d6d2c9',
+      padding: '0 12px',
+    };
+    expect(FakeNextPayment.options!.styling).toMatchObject({
+      number: text,
+      cvv: text,
+      placeholder: { color: '#8a857c' },
+    });
+  });
+
+  it('keeps its own card text style on a page that sets none', async () => {
+    await mount('olympus/checkout.html');
+    const { styling } = FakeNextPayment.options!;
+    expect(styling!.number).toMatchObject({ color: '#212529', fontSize: '.925rem', fontWeight: '400' });
+    expect(styling!.number).not.toHaveProperty('backgroundColor');
+    expect(styling!.number).not.toHaveProperty('padding');
+    expect(styling!.cvv).toEqual(styling!.number);
+    expect(styling!.placeholder).toBeUndefined();
   });
 
   it('places a card order with the page’s fields and goes to the success page', async () => {
@@ -622,6 +688,51 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     expect(off.orders()).toHaveLength(1);
   });
 
+  it('shows only the methods nextConfig.paymentConfig lists, and checks what a wallet’s validate asks', async () => {
+    const config = (paymentConfig: object) =>
+      ((window as unknown as { nextConfig: unknown }).nextConfig = { paymentConfig });
+    const hidden = (page: Awaited<ReturnType<typeof mount>>, method: string) =>
+      page.$(`[data-next-payment-method="${method}"]`).classList.contains('next-hidden');
+    const pickPaypal = (page: Awaited<ReturnType<typeof mount>>) => {
+      const radio = page.$('input[name="payment_method"][value="paypal"]');
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    config({
+      paymentMethods: { card_token: {}, paypal: { validate: ['email'] } },
+      expressPaymentMethods: { paypal: {} },
+    });
+    const listed = await mount('olympus/checkout.html');
+    const buttons = [...document.querySelectorAll('button[data-next-express-checkout]')];
+    expect(buttons.map((b) => b.getAttribute('data-next-express-checkout'))).toEqual(['paypal']);
+    expect([hidden(listed, 'credit'), hidden(listed, 'paypal'), hidden(listed, 'klarna')]).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    pickPaypal(listed);
+    await listed.submit();
+    expect(listed.orders()).toHaveLength(0);
+    expect(listed.field('email').classList).toContain('next-error-field');
+    expect(listed.field('address1').classList).not.toContain('next-error-field');
+    listed.type('email', 'jane@example.com');
+    await listed.submit();
+    expect(listed.orders()).toHaveLength(1);
+
+    document.body.innerHTML = '';
+    config({
+      paymentMethods: { paypal: { validate: 'none' } },
+      expressPaymentMethods: {},
+      expressCheckout: { requireValidation: true },
+    });
+    const none = await mount('olympus/checkout.html');
+    expect(none.$('[data-next-express-checkout="container"]').style.display).toBe('none');
+    expect([hidden(none, 'credit'), hidden(none, 'paypal')]).toEqual([true, false]);
+    await none.submit();
+    expect(none.orders()[0]!.body.payment_detail).toEqual({ payment_method: 'paypal' });
+  });
+
   it('draws an express button for each method the campaign offers, by name when the SDK has no logo for it', async () => {
     const page = await mount('olympus/checkout.html', {
       campaign: {
@@ -839,6 +950,101 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     vi.advanceTimersByTime(500);
     expect(cityLabel!.classList).not.toContain('has-value');
     vi.useRealTimers();
+  });
+
+  describe('Apple Pay on the page', () => {
+    const native = () => document.querySelector<HTMLElement>('[data-next-express-native="apple_pay"]')!;
+    const redirect = () => document.querySelector<HTMLButtonElement>('button[data-next-express-checkout="apple_pay"]')!;
+    const withApplePay = () => ((window as unknown as { NextApplePay: unknown }).NextApplePay = FakeNextApplePay);
+
+    it('opens the payment sheet with the cart’s prices and pays the order without leaving for the gateway', async () => {
+      withApplePay();
+      const { orders, navigate, api } = await mount('olympus/checkout.html');
+      const button = FakeNextApplePay.last!;
+      expect(native().style.display).toBe('');
+      expect(native().firstElementChild).not.toBeNull();
+      expect(redirect().style.display).toBe('none');
+
+      expect(await button.onClick()).toEqual(SHEET);
+      const sheet = api.calls.find((c) => c.url.endsWith('/orders/payment-sheet/'))!.body;
+      button.onAuthorized(AUTHORIZED);
+      await flush();
+      await flush();
+      expect(orders()[0]!.body).toMatchObject({
+        ...sheet,
+        user: { email: 'jane@example.com' },
+        shipping_address: AUTHORIZED.shipping_address,
+        payment_detail: { payment_method: 'apple_pay', ...AUTHORIZED.payment_details },
+      });
+      expect(button.completed).toEqual([{ success: true }]);
+      await flush();
+      expect(navigate).toHaveBeenCalledWith(expect.stringContaining('ref_id=R1'));
+    });
+
+    it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
+      withApplePay();
+      const { navigate, $ } = await mount('olympus/checkout.html', {
+        order: () => json({ payment_details: 'Card declined', payment_response_code: '05' }, 400),
+      });
+      const button = FakeNextApplePay.last!;
+      await button.onClick();
+      button.onAuthorized(AUTHORIZED);
+      await flush();
+      await flush();
+      await flush();
+      expect(button.completed).toEqual([{ success: false }]);
+      expect(navigate).not.toHaveBeenCalled();
+      expect($('[data-next-component="express-error"]').style.display).toBe('flex');
+      expect($('[data-next-component="credit-error"]').style.display).toBe('none');
+    });
+
+    it('says so next to the express buttons when the sheet cannot be priced', async () => {
+      withApplePay();
+      const { $, orders } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
+      expect(await FakeNextApplePay.last!.onClick()).toEqual({});
+      FakeNextApplePay.last!.onError({ success: false, errors: { lines: ['This field is required.'] } });
+      await flush();
+      expect($('[data-next-component="express-error"]').style.display).toBe('flex');
+      expect(orders()).toHaveLength(0);
+    });
+
+    it('keeps the button that pays at the gateway where the device or payment.js has no Apple Pay sheet', async () => {
+      await mount('olympus/checkout.html');
+      expect(FakeNextApplePay.last).toBeUndefined();
+      expect(redirect().style.display).toBe('');
+
+      document.body.innerHTML = '';
+      withApplePay();
+      FakeNextApplePay.canPay = false;
+      const { orders, navigate } = await mount('olympus/checkout.html', {
+        order: () => json({ ref_id: 'R5', payment_complete_url: 'https://pay.test/R5' }),
+      });
+      expect(native().style.display).toBe('none');
+      redirect().click();
+      await flush();
+      await flush();
+      expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
+      expect(navigate).toHaveBeenCalledWith('https://pay.test/R5');
+    });
+
+    it('pays at the gateway when the page sets flow: redirect, and gives a native button the page’s options', async () => {
+      const config = (apple_pay: object) =>
+        ((window as unknown as { nextConfig: unknown }).nextConfig = {
+          paymentConfig: { expressPaymentMethods: { apple_pay } },
+        });
+      withApplePay();
+      config({ flow: 'redirect' });
+      await mount('olympus/checkout.html');
+      expect(FakeNextApplePay.last).toBeUndefined();
+      expect(document.querySelector('[data-next-express-native]')).toBeNull();
+      expect(redirect().style.display).toBe('');
+
+      document.body.innerHTML = '';
+      config({ button: { buttonColor: 'white' } });
+      await mount('olympus/checkout.html');
+      expect(FakeNextApplePay.last!.config).toMatchObject({ options: { buttonType: 'plain', buttonColor: 'white' } });
+      expect(native().style.display).toBe('');
+    });
   });
 
   it('shows an express failure next to the express buttons', async () => {
@@ -1137,6 +1343,40 @@ describe('SDK-built address blocks (starter templates, data-next-address)', () =
     const countries = [...$<HTMLSelectElement>('[data-next-checkout-field="country"]').options].map((o) => o.value);
     expect(countries).toEqual(['US', 'GB']);
     expect(rows('billing')[1]).toEqual(['billing-fname', 'billing-lname']);
+  });
+
+  const typeAddress = async (input: HTMLInputElement) => {
+    input.focus();
+    input.value = '1 Main';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 350));
+  };
+  const lookups = (api: { calls: Array<{ url: string }> }) =>
+    api.calls.filter((c) => c.url.includes('/addresses/autocomplete/')).length;
+
+  it('suggests addresses for both addresses of a page that sets addressConfig.enableAutocomplete', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = { addressConfig: { enableAutocomplete: true } };
+    const { field, api, engine } = await mount('starter/olympus-checkout.html');
+    await typeAddress(field('address1'));
+    expect(lookups(api)).toBe(1);
+    document.querySelector<HTMLElement>('.pac-container-nextcommerce .pac-item-nextcommerce')!.click();
+    await new Promise((r) => setTimeout(r, 350));
+    expect([field('address1').value, field('city').value, field('postal').value]).toEqual([
+      '1 Main St',
+      'Austin',
+      '73301',
+    ]);
+    expect(engine.getState().checkout!.fields).toMatchObject({ line1: '1 Main St', city: 'Austin' });
+    await typeAddress(field('billing-address1'));
+    expect(lookups(api)).toBe(2);
+    delete (window as unknown as { nextConfig?: unknown }).nextConfig;
+  });
+
+  it('looks no address up on a page that asks for no suggestions', async () => {
+    const { field, api } = await mount('starter/olympus-checkout.html');
+    await typeAddress(field('address1'));
+    expect(lookups(api)).toBe(0);
+    expect(document.querySelector('.pac-container-nextcommerce')).toBeNull();
   });
 
   it('shows the card’s problems with the address’s on the first submit, like 0.4.x', async () => {
@@ -1442,6 +1682,15 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     radio.dispatchEvent(new Event('change', { bubbles: true }));
   };
 
+  it('draws a radio only for the methods nextConfig.paymentConfig.paymentMethods lists', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = {
+      paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },
+    };
+    await mount('', { html: page() });
+    const drawn = [...document.querySelectorAll('[data-next-payment] [data-next-value]')];
+    expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'klarna']);
+  });
+
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {
     const { submit, orders, navigate, engine } = await mount('', {
       html: page({ head: '<meta name="next-success-url" content="/meta-success/">' }),
@@ -1464,6 +1713,35 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(navigate).toHaveBeenCalledWith(`${location.origin}/upsell/?ref_id=R1`);
   });
 
+  it('masks the card expiry as it is typed: digits only, a leading zero and the slash', async () => {
+    await mount('', { html: page() });
+    const expiry = v2('card.expiry');
+    const typed = (text: string, inputType = 'insertText') => {
+      expiry.value = text;
+      expiry.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+      return expiry.value;
+    };
+    expect(['1', '12', '12 / 3', '12 / 30', '12 / 30x', '1230'].map((text) => typed(text))).toEqual([
+      '1',
+      '12 / ',
+      '12 / 3',
+      '12 / 30',
+      '12 / 30',
+      '12 / 30',
+    ]);
+    expect(['5', '1/', '12/2030', '12 / 20301'].map((text) => typed(text))).toEqual([
+      '05 / ',
+      '01 / ',
+      '12 / 2030',
+      '12 / 2030',
+    ]);
+    expect(['12 /', '12'].map((text) => typed(text, 'deleteContentBackward'))).toEqual(['12 /', '12']);
+    expiry.value = '2 / 30';
+    expiry.setSelectionRange(0, 0);
+    expiry.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+    expect(expiry.value).toBe('2 / 30');
+  });
+
   it('reads the expiry as MM/YY or MM/YYYY and refuses anything else before the card is sent', async () => {
     const { submit, $ } = await mount('', { html: page() });
     fillShipping();
@@ -1477,6 +1755,16 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
       'This card has expired. Check the expiry date',
     );
     type(v2('card.expiry'), '3/2031');
+    await submit();
+    await flush();
+    expect(FakeNextPayment.submitted[0]).toMatchObject({ month: '03', year: '2031' });
+  });
+
+  it('reads an expiry pasted with a space before it', async () => {
+    const { submit } = await mount('', { html: page() });
+    fillShipping();
+    type(v2('card.expiry'), ' 3/2031');
+    expect(v2('card.expiry').value).toBe('03 / 2031');
     await submit();
     await flush();
     expect(FakeNextPayment.submitted[0]).toMatchObject({ month: '03', year: '2031' });

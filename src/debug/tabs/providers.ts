@@ -3,7 +3,6 @@ import type { EventName } from '../../engine/events/bus';
 
 export interface ProviderConfig {
   enabled: boolean;
-  nextCampaign: boolean;
   dataLayer: boolean;
   unsupported: string[];
   /** 0.4.x `analytics.providers.facebook`; `analytics.destinations.meta` wins over it. */
@@ -206,7 +205,7 @@ export function checks(name: string, data: unknown): string[] {
 
 export const analyticsOff = (config: ProviderConfig): string | undefined =>
   !config.enabled
-    ? 'Analytics is off: nextConfig.analytics.enabled is false.'
+    ? 'Tracking events are off: nextConfig.analytics.enabled is false. NEXT analytics still runs.'
     : config.ignored
       ? 'Analytics is off for this tab: ?ignore=true. Open a page with ?ignore=false to turn it back on.'
       : undefined;
@@ -239,25 +238,17 @@ export function destinations(config: ProviderConfig, started: boolean): Destinat
   const metaOn = set.meta?.enabled ?? config.meta === true;
   const rudderOn = set.rudderstack?.enabled ?? config.rudderstack === true;
   return [
-    {
-      ...place(
-        'NextDataLayer',
-        true,
-        !config.nextCampaign || !started || typeof win.nextCampaign?.event === 'function',
-        `NEXT analytics is on, but its script ${script}.`,
-      ),
-      ...(!off &&
-        !config.nextCampaign && {
-          title: 'NEXT analytics is off: analytics.providers.nextCampaign.enabled is false in nextConfig.',
-        }),
-    },
+    place(
+      'NextDataLayer',
+      true,
+      !started || typeof win.nextCampaign?.event === 'function',
+      `NEXT analytics is on, but its script ${script}.`,
+    ),
     place(
       'dataLayer',
       gtmOn,
       gtm,
-      gtmOn
-        ? 'GTM dataLayer is on, but this page has no GTM container.'
-        : `GTM tags get none of these events: analytics.${set.gtm?.enabled === false ? 'destinations' : 'providers'}.gtm.enabled is false in nextConfig.`,
+      gtmOn ? 'GTM dataLayer is on, but this page has no GTM container.' : turnOn('GTM', 'gtm'),
     ),
     place(
       'ga4',

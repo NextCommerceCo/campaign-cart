@@ -3,7 +3,7 @@ import type { CartActions } from '../../engine/cart/cart';
 import type { Context } from '../../engine/engine';
 import { publicOrder, reportPaid } from '../../engine/order/order';
 import { nextUrl } from '../../engine/visit/params';
-import type { ApiOrder, CheckoutError } from '../../engine/types';
+import type { ApiOrder, Authorized, CheckoutError } from '../../engine/types';
 import { isWallet, paymentCode } from '../../engine/order/payment';
 import { orderBody, type OrderUrls } from './order-body';
 import { PHONES } from './phone';
@@ -34,6 +34,8 @@ export function redirectFor(
 export interface PlaceOrder extends OrderUrls {
   /** An express button's method: the wallet gives the shopper's details, so the form is neither checked nor sent. */
   expressMethod?: string;
+  /** What the shopper approved in the express method's payment sheet, when it opened on the page. */
+  authorized?: Authorized;
   /** What PayPal, Apple Pay or Google Pay picked in the form checks; `null` checks nothing. Unset, the whole form. */
   walletChecks?: Scope | null;
   tokenize?: () => Promise<string>;
@@ -126,6 +128,7 @@ export function createPlaceOrder(ctx: Context, cart: CartActions, steps: Steps) 
           method,
           express,
           token,
+          authorized: input.authorized,
           lines: cart.lines(),
           vouchers,
           attribution: ctx.attribution(),

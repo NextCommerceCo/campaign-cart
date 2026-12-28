@@ -1033,14 +1033,18 @@ describe('nextConfig.analytics (0.4.x)', () => {
     win.nextConfig = {
       storeName: 'shop',
       analytics: {
-        providers: { facebook: { enabled: true }, rudderstack: { enabled: true }, custom: { enabled: true } },
+        providers: {
+          gtm: { enabled: true },
+          facebook: { enabled: true },
+          rudderstack: { enabled: true },
+          custom: { enabled: true },
+        },
       },
     };
     const { engine } = makeEngine();
     engine.log.level = 'silent';
     expect(legacyAnalytics(engine.log)).toEqual({
       enabled: true,
-      nextCampaign: true,
       dataLayer: true,
       meta: true,
       rudderstack: true,
