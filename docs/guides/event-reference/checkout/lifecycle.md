@@ -184,4 +184,5 @@ Each sends `sdk.error` with this `action`. The SDK lifecycle lists every action 
 | `address.load_rules` | The country list or a country's rules cannot load       | Falls back to the campaign's countries and simpler checks                   |
 | `address.suggest`    | Address suggestions cannot load                         | Shows no suggestions                                                        |
 | `order.create`       | The order is not created: refused, or the request fails | `checkout.failed`; back to `idle`, and the cart unfreezes                   |
+| `payment.sheet`      | A wallet's payment sheet cannot be priced               | The sheet does not open; the error shows by the express buttons             |
 | `order.load`         | The next page cannot load the order                     | No `order.loaded` there, nor `order.paid` after a gateway; the cart is kept |
