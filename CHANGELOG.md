@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.4] — Unreleased — Apple Pay on the Page and Payment Settings
+
+Read Before you upgrade if your tags read `window.dataLayer`. Nothing else changes for a page.
+
+### Before you upgrade
+
+- **GTM is off until the page turns it on.** The `dl_*` pushes reach `window.dataLayer` only with `nextConfig.analytics.destinations.gtm.enabled: true`; 0.5.3 sent them by default. The 0.4.x `analytics.providers.gtm.enabled: true` still turns it on, and `window.NextDataLayer` gets the pushes either way. See [Destinations](docs/guides/analytics-reference/destinations/overview.md#config). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
+- **NEXT's own analytics is always on.** `analytics.enabled: false` still stops the tracking events and every destination; `analytics.providers.nextCampaign.enabled` is no longer read. ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
+
+### New
+
+- **Apple Pay pays on the checkout page.** Its express button opens the payment sheet on the page where the device and the store support it, and the order is paid there, so `order.paid` and `checkout.completed` come on the checkout page. Anywhere else the button sends the shopper to the store's payment page, as before. Nothing changes in the markup, 0.4.x express containers included; the button on the page has `data-next-express-native="apple_pay"`. See [data-next-express](docs/guides/attribute-reference/widgets/data-next-express.md). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
+- **A page lists the payment methods it supports**, in `nextConfig.paymentConfig`: `paymentMethods` for the form, `expressPaymentMethods` for the express buttons, each key a method's code with its settings. A method the campaign offers shows only when the page lists it; a page that lists none shows them all. `validate` (`'all'`, `'none'` or a list of fields) is what a wallet picked in the form checks, `flow: 'redirect'` keeps Apple Pay at the store's payment page, and `button` sets the options of its button on the page. The 0.4.x `expressCheckout` options still work; `validate` is read first. See [Payments](docs/guides/building-pages/payments.md#settings). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
+
+### Checkout
+
+- **The card number and CVV take the page's text style**, from `--next-card-color`, `--next-card-font-size`, `--next-card-font-weight`, `--next-card-font-family`, `--next-card-placeholder-color` and `--next-card-background` on their containers. See [Payments](docs/guides/building-pages/payments.md#style-it).
+- **The card expiry is masked as it is typed** in a `card.expiry` input: digits only, `5` becomes `05`, and `1230` reads `12 / 30`.
+
 ## [0.5.3] — 2026-12-15 — AppLovin Ids on the Order
 
 Your page works without changes.
