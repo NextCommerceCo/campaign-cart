@@ -7,7 +7,8 @@ order: 602
 # data-next-payment
 
 The payment methods the campaign offers. A method turned on in the campaign appears; one turned
-off disappears.
+off disappears. `paymentConfig.paymentMethods` in `window.nextConfig` lists the methods the page supports and sets
+what a wallet checks: [Settings](../../building-pages/payments.md#settings).
 
 ```html
 <div data-next-payment></div>

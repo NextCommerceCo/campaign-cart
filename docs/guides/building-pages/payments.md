@@ -29,7 +29,8 @@ How a checkout page takes payment: how to add it, style it, check the form and s
 | `data-next-query="checkout.errors.payment"`                              | Why a payment did not go through                         |
 | `data-next-go` on the form                                               | Nothing: it names the page the shopper goes to once paid |
 
-The campaign decides which methods show, not the page. One it adds later shows without an SDK update.
+The campaign decides which methods show, and in what order. One it adds later shows without an SDK
+update, unless the page lists the methods it supports: [Settings](#settings).
 
 ![An express button: PayPal, above the form](payments/express.svg)
 
@@ -41,10 +42,10 @@ and the store support it; the others send the shopper to the provider.
 | Method            | Code         | Express button  | Form checked before paying in the form |
 | ----------------- | ------------ | --------------- | -------------------------------------- |
 | Card              | `card_token` |                 | Every field                            |
-| PayPal            | `paypal`     | ✓               | What `requireValidation` asks          |
-| Apple Pay         | `apple_pay`  | ✓ (not Android) | What `requireValidation` asks          |
-| Google Pay        | `google_pay` | ✓               | What `requireValidation` asks          |
-| Shop Pay          | `shop_pay`   | ✓               | What `requireValidation` asks          |
+| PayPal            | `paypal`     | ✓               | What `validate` asks                   |
+| Apple Pay         | `apple_pay`  | ✓ (not Android) | What `validate` asks                   |
+| Google Pay        | `google_pay` | ✓               | What `validate` asks                   |
+| Shop Pay          | `shop_pay`   | ✓               | What `validate` asks                   |
 | Link              | `link`       | ✓               | Every field                            |
 | Klarna            | `klarna`     |                 | Every field                            |
 | Afterpay          | `afterpay`   |                 | Every field                            |
@@ -57,6 +58,48 @@ and the store support it; the others send the shopper to the provider.
 
 Which also take upsells:
 [Payment methods](https://developers.nextcommerce.com/docs/admin-api/guides/payment-methods).
+
+## Settings
+
+Optional: `paymentConfig` lists the methods the page supports, and how each one pays. Set it in the
+`<head>`, before the [loader script](../attribute-reference/setup/loader-script.md):
+
+```html
+<script>
+  window.nextConfig = {
+    paymentConfig: {
+      paymentMethods: {
+        card_token: {},
+        paypal: { validate: ['email', 'first_name', 'last_name'] },
+        klarna: {},
+      },
+      expressPaymentMethods: {
+        paypal: {},
+        apple_pay: { flow: 'redirect' },
+      },
+    },
+  };
+</script>
+```
+
+`paymentMethods` is the methods in the form, `expressPaymentMethods` the express buttons. Each key is the
+[code](#methods) of a method the page supports, with its settings, or `{}` for none.
+
+| The page sets | Shows                                      |
+| ------------- | ------------------------------------------ |
+| Neither list  | Every method the campaign offers           |
+| A list        | The methods in it that the campaign offers |
+| An empty list | No method                                  |
+
+The order is the campaign's.
+
+| Setting    | In                      | For                                     | Values                                                                | Default                                         |
+| ---------- | ----------------------- | --------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| `validate` | `paymentMethods`        | PayPal, Apple Pay, Google Pay, Shop Pay | `'all'`, `'none'`, or the fields to check                             | `'all'`                                         |
+| `flow`     | `expressPaymentMethods` | Apple Pay                               | `'native'`: its payment sheet on the page. `'redirect'`: at the store | `'native'`                                      |
+| `button`   | `expressPaymentMethods` | Apple Pay, when `native`                | The options of the Apple Pay button                                   | `{ buttonType: 'plain', buttonColor: 'black' }` |
+
+`native` falls back to `redirect` where the device or the store has no payment sheet.
 
 ## Style it
 
@@ -114,15 +157,14 @@ shopper's device has. A size in `px` is the same inside the frame as on the page
 
 Nothing to set up: the SDK checks the form when the shopper pays, marks each field and shows its message.
 
-| The shopper pays with                        | Checked first                                        |
-| -------------------------------------------- | ---------------------------------------------------- |
-| A card, or a method with `Every field` above | The whole form, then the card fields                 |
-| A wallet picked in the form                  | What `requireValidation` asks; unset, the whole form |
-| An express button                            | Nothing: the wallet gives the shopper's details      |
+| The shopper pays with                        | Checked first                                   |
+| -------------------------------------------- | ----------------------------------------------- |
+| A card, or a method with `Every field` above | The whole form, then the card fields            |
+| A wallet picked in the form                  | What its `validate` asks; unset, the whole form |
+| An express button                            | Nothing: the wallet gives the shopper's details |
 
-`requireValidation` is set in `nextConfig.paymentConfig.expressCheckout`
-([Migrating from 0.4.x](../migrating-from-0.4.md)). To change a message, set its key in
-`nextConfig.translations` ([Language](../attribute-reference/setup/language.md)).
+`validate` is set per method in `paymentConfig.paymentMethods` ([Settings](#settings)). To change a
+message, set its key in `nextConfig.translations` ([Language](../attribute-reference/setup/language.md)).
 
 ## Errors
 
@@ -183,11 +225,12 @@ reach the page or the SDK, as PCI DSS asks. Those fields also forget what was ty
 
 ## Nothing shows?
 
-| The page shows            | Check                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| No method, or one missing | The campaign's payment methods: the page cannot add one                                   |
-| No card fields            | The campaign has a payment environment key, and the page has `card.number` and `card.cvv` |
-| No express buttons        | The campaign's express methods; Apple Pay never shows on Android                          |
+| The page shows            | Check                                                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| No method, or one missing | The campaign's payment methods, and `paymentMethods` when the page sets it                                          |
+| No card fields            | The campaign has a payment environment key, and the page has `card.number` and `card.cvv`                           |
+| No express buttons        | The campaign's express methods, and `expressPaymentMethods` when the page sets it; Apple Pay never shows on Android |
+| Apple Pay leaves the page | Its `flow`, and whether the device and the store have its payment sheet                                             |
 
 `?debug=1` on the page URL logs what the SDK does and adds the debug panel
 ([Debugging](../javascript-api.md#debugging-with-debug1)).

@@ -45,7 +45,9 @@ Every 0.4.43 attribute, method, event and config key is listed in
   - PayPal, Apple Pay, Google Pay or Shop Pay chosen _in the form_ checks what
     `nextConfig.paymentConfig.expressCheckout.requireValidation` asks: the `requiredFields`
     listed, the whole form when none are listed, nothing when it is `false`. Unset, the whole
-    form. It sends the shopper's details.
+    form. It sends the shopper's details. Now set per method, as `validate` in
+    `paymentConfig.paymentMethods`, which is read first
+    ([Settings](building-pages/payments.md#settings)).
   - Klarna and the other redirect methods chosen in the form get the form's full checks.
 - **Coupon on an empty cart** is checked once the cart is first priced. `next.applyCoupon` still
   answers `true` at once.
@@ -56,7 +58,8 @@ Every 0.4.43 attribute, method, event and config key is listed in
 - **`addressConfig.countries` / `dontShowStates`**: only the campaign's shipping countries that
   are also in the list are offered.
 - **`expressCheckout.methodOrder`**: only the campaign's express methods in the list show, in
-  its order.
+  its order. Without it the campaign's order is used; `paymentConfig.expressPaymentMethods` lists
+  the buttons the page supports.
 - **`data-next-include-shipping`** is ignored. 0.4.x never sent it to the API either.
 - **A declined card** shows `payment.errors.<code>`, or `payment.errors.generic` for a code with no
   sentence of its own ([Language](attribute-reference/setup/language.md)). 0.4.43 showed the

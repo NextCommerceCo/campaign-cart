@@ -1,6 +1,7 @@
 import type { Engine } from '../../engine/engine';
 import { paymentCode, paymentLabel, type OfferedMethod } from '../../engine/order/payment';
 import { EXPRESS_BUTTONS } from './logos';
+import { paymentConfig, supports, type MethodSettings } from './config';
 import { mountNative, type NativeOrder } from './native';
 
 /** The payment.js class of each method whose payment sheet opens on the page. */
@@ -31,13 +32,20 @@ function button(method: string, offered: OfferedMethod[]): HTMLButtonElement {
 
 export function expressMethods(engine: Engine, order?: string[]): string[] {
   const offered = (engine.getState().campaign?.available_express_payment_methods ?? []).map((m) => paymentCode(m.code));
-  const methods = order ? order.filter((m) => offered.includes(m)) : offered;
+  const { express } = paymentConfig();
+  const methods = (order ? order.filter((m) => offered.includes(m)) : offered).filter((m) => supports(express, m));
   const android = /android/i.test(navigator.userAgent);
   return methods.filter((m) => !(m === 'apple_pay' && android));
 }
 
 /** The method's own button beside `fallback`, which it replaces once it can pay, at the size the page gave `fallback`. */
-function nativeButton(method: string, envKey: string, fallback: HTMLButtonElement, order: NativeOrder): HTMLElement {
+function nativeButton(
+  method: string,
+  envKey: string,
+  fallback: HTMLButtonElement,
+  order: NativeOrder,
+  settings: MethodSettings = {},
+): HTMLElement {
   const host = document.createElement('div');
   host.className = `next-native-pay cc-${method.replace(/_/g, '-')}-native`;
   host.setAttribute('data-next-express-native', method);
@@ -47,7 +55,7 @@ function nativeButton(method: string, envKey: string, fallback: HTMLButtonElemen
     Object.assign(host.style, { display: '', width: '100%', flex, height: `${fallback.offsetHeight || 48}px` });
     fallback.style.display = 'none';
   };
-  mountNative(method, NATIVE[method]!, envKey, host, order, ready);
+  mountNative(method, NATIVE[method]!, envKey, host, order, ready, settings.button);
   return host;
 }
 
@@ -64,6 +72,7 @@ export function bindExpress(engine: Engine, pay: ExpressOrder, order: string[] |
   const campaign = engine.getState().campaign;
   const offered = campaign?.available_express_payment_methods ?? [];
   const envKey = campaign?.payment_env_key;
+  const { express } = paymentConfig();
   const buttons: HTMLButtonElement[] = [];
   const natives: HTMLElement[] = [];
 
@@ -83,8 +92,8 @@ export function bindExpress(engine: Engine, pay: ExpressOrder, order: string[] |
       });
       host.append(el);
       buttons.push(el);
-      if (envKey && NATIVE[method]) {
-        natives.push(nativeButton(method, envKey, el, pay));
+      if (envKey && NATIVE[method] && express?.[method]?.flow !== 'redirect') {
+        natives.push(nativeButton(method, envKey, el, pay, express?.[method]));
         el.after(natives.at(-1)!);
       }
     }

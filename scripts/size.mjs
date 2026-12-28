@@ -9,7 +9,7 @@ const BUDGETS = [
   { match: /^meta-.*\.js$/, name: 'meta', kb: 2 },
   { match: /^rudderstack-.*\.js$/, name: 'rudderstack', kb: 3 },
   { match: /^exit-intent-.*\.js$/, name: 'exit-intent', kb: 3 },
-  { match: /^checkout-.*\.js$/, name: 'checkout', kb: 30.6 },
+  { match: /^checkout-.*\.js$/, name: 'checkout', kb: 30.8 },
   { match: /^order-.*\.js$/, name: 'order', kb: 10 },
   { match: /^slots-.*\.js$/, name: 'slots', kb: 6 },
   { match: /^attributes-.*\.js$/, name: 'attributes', kb: 12 },

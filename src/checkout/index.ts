@@ -16,6 +16,7 @@ import { bindAutocomplete } from './address/autocomplete';
 import { bindBilling, cloneBillingRows } from './address/billing';
 import { bindExpress } from './payment/express';
 import type { NativeOrder, Wallet } from './payment/native';
+import { walletChecks } from './payment/config';
 import { bindPaymentWidget } from './payment/widget';
 import { bindFields, type Fields, phoneRequired, scanFields, syncFields } from './form/fields';
 import { rulesOf } from './form/names';
@@ -235,11 +236,13 @@ function bindOrder(
 
   const pay = async (expressMethod?: string, wallet?: Wallet): Promise<void> => {
     syncFields(fields, checkout, engine.getState().checkout);
-    box = expressMethod ? 'express' : (engine.getState().checkout?.paymentMethod ?? 'credit');
+    const picked = engine.getState().checkout?.paymentMethod;
+    box = expressMethod ? 'express' : (picked ?? 'credit');
+    const checks = walletChecks(picked);
     const order = await checkout.placeOrder({
       expressMethod,
       authorized: wallet?.authorized,
-      walletChecks: hooks.walletChecks?.(),
+      walletChecks: checks === undefined ? hooks.walletChecks?.() : checks,
       successUrl: successUrl(),
       failureUrl: failureUrl(),
       pageUrl: location.href,

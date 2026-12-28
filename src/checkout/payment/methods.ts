@@ -2,10 +2,13 @@ import type { CheckoutActions } from '../state/checkout';
 import type { Engine } from '../../engine/engine';
 import { paymentCode } from '../../engine/order/payment';
 import { FIELDS, rawName } from '../form/fields';
+import { paymentConfig, supports } from './config';
 
-/** The campaign's payment methods and the checkout's pick, for the payment radios and panels. */
+/** The campaign's payment methods, the page's and the checkout's pick, for the payment radios and panels. */
 export interface PaymentChoice {
-  /** Whether the campaign offers the method `value` names; every method when it lists none. */
+  /** Whether the page supports the method `value` names; every method when it lists none. */
+  supports(value: string): boolean;
+  /** Whether the campaign offers it and the page supports it; the campaign offers every method when it lists none. */
   offers(value: string): boolean;
   /** Whether `value` names the picked method. */
   picked(value: string): boolean;
@@ -13,8 +16,10 @@ export interface PaymentChoice {
 
 export function paymentChoice(engine: Engine): PaymentChoice {
   const offered = engine.getState().campaign?.available_payment_methods?.map((m) => paymentCode(m.code)) ?? [];
+  const { form } = paymentConfig();
   return {
-    offers: (value) => !offered.length || offered.includes(paymentCode(value)),
+    supports: (value) => supports(form, value),
+    offers: (value) => supports(form, value) && (!offered.length || offered.includes(paymentCode(value))),
     picked: (value) => paymentCode(value) === engine.getState().checkout?.paymentMethod,
   };
 }
@@ -38,7 +43,8 @@ export function bindPayment(engine: Engine, checkout: CheckoutActions, form: HTM
   const methodOf = (panel: HTMLElement) => panel.getAttribute('data-next-payment-method') ?? '';
 
   for (const panel of panels) {
-    if (paymentCode(methodOf(panel)) === 'card_token' || choice.offers(methodOf(panel))) continue;
+    const card = paymentCode(methodOf(panel)) === 'card_token';
+    if (card ? choice.supports(methodOf(panel)) : choice.offers(methodOf(panel))) continue;
     panel.classList.add('next-hidden');
     panel.style.display = 'none';
   }

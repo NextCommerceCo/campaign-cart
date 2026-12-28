@@ -685,6 +685,51 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     expect(off.orders()).toHaveLength(1);
   });
 
+  it('shows only the methods nextConfig.paymentConfig lists, and checks what a wallet’s validate asks', async () => {
+    const config = (paymentConfig: object) =>
+      ((window as unknown as { nextConfig: unknown }).nextConfig = { paymentConfig });
+    const hidden = (page: Awaited<ReturnType<typeof mount>>, method: string) =>
+      page.$(`[data-next-payment-method="${method}"]`).classList.contains('next-hidden');
+    const pickPaypal = (page: Awaited<ReturnType<typeof mount>>) => {
+      const radio = page.$('input[name="payment_method"][value="paypal"]');
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    config({
+      paymentMethods: { card_token: {}, paypal: { validate: ['email'] } },
+      expressPaymentMethods: { paypal: {} },
+    });
+    const listed = await mount('olympus/checkout.html');
+    const buttons = [...document.querySelectorAll('button[data-next-express-checkout]')];
+    expect(buttons.map((b) => b.getAttribute('data-next-express-checkout'))).toEqual(['paypal']);
+    expect([hidden(listed, 'credit'), hidden(listed, 'paypal'), hidden(listed, 'klarna')]).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    pickPaypal(listed);
+    await listed.submit();
+    expect(listed.orders()).toHaveLength(0);
+    expect(listed.field('email').classList).toContain('next-error-field');
+    expect(listed.field('address1').classList).not.toContain('next-error-field');
+    listed.type('email', 'jane@example.com');
+    await listed.submit();
+    expect(listed.orders()).toHaveLength(1);
+
+    document.body.innerHTML = '';
+    config({
+      paymentMethods: { paypal: { validate: 'none' } },
+      expressPaymentMethods: {},
+      expressCheckout: { requireValidation: true },
+    });
+    const none = await mount('olympus/checkout.html');
+    expect(none.$('[data-next-express-checkout="container"]').style.display).toBe('none');
+    expect([hidden(none, 'credit'), hidden(none, 'paypal')]).toEqual([true, false]);
+    await none.submit();
+    expect(none.orders()[0]!.body.payment_detail).toEqual({ payment_method: 'paypal' });
+  });
+
   it('draws an express button for each method the campaign offers, by name when the SDK has no logo for it', async () => {
     const page = await mount('olympus/checkout.html', {
       campaign: {
@@ -977,6 +1022,25 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       await flush();
       expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
       expect(navigate).toHaveBeenCalledWith('https://pay.test/R5');
+    });
+
+    it('pays at the gateway when the page sets flow: redirect, and gives a native button the page’s options', async () => {
+      const config = (apple_pay: object) =>
+        ((window as unknown as { nextConfig: unknown }).nextConfig = {
+          paymentConfig: { expressPaymentMethods: { apple_pay } },
+        });
+      withApplePay();
+      config({ flow: 'redirect' });
+      await mount('olympus/checkout.html');
+      expect(FakeNextApplePay.last).toBeUndefined();
+      expect(document.querySelector('[data-next-express-native]')).toBeNull();
+      expect(redirect().style.display).toBe('');
+
+      document.body.innerHTML = '';
+      config({ button: { buttonColor: 'white' } });
+      await mount('olympus/checkout.html');
+      expect(FakeNextApplePay.last!.config).toMatchObject({ options: { buttonType: 'plain', buttonColor: 'white' } });
+      expect(native().style.display).toBe('');
     });
   });
 
@@ -1614,6 +1678,15 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     radio.checked = true;
     radio.dispatchEvent(new Event('change', { bubbles: true }));
   };
+
+  it('draws a radio only for the methods nextConfig.paymentConfig.paymentMethods lists', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = {
+      paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },
+    };
+    await mount('', { html: page() });
+    const drawn = [...document.querySelectorAll('[data-next-payment] [data-next-value]')];
+    expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'klarna']);
+  });
 
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {
     const { submit, orders, navigate, engine } = await mount('', {

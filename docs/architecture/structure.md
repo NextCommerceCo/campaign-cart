@@ -190,7 +190,8 @@ src/
                                    widget.ts ([data-next-payment]), express.ts, logos.ts,
                                    script.ts (loads payment.js), native.ts (a wallet's own button from payment.js, whose
                                    payment sheet opens on the page; express.ts names the methods that have one in
-                                   NATIVE: Apple Pay)
+                                   NATIVE: Apple Pay), config.ts (nextConfig.paymentConfig: the methods the page
+                                   supports and each one's settings)
     form/                          fields.ts, names.ts (a field's name in every spelling, its country's rules),
                                    labels.ts (floating), errors.ts, texts.ts, reformat.ts (keep the caret)
     review.ts                      [data-next-checkout-review]
@@ -248,7 +249,7 @@ src/
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------- |
 | loader       | always, inline                                                                                      | 2.5 KB        |
 | boot         | always                                                                                              | 26.6 KB       |
-| checkout     | `form[data-next-checkout]`                                                                          | 30.6 KB       |
+| checkout     | `form[data-next-checkout]`                                                                          | 30.8 KB       |
 | order        | `[data-next-upsell]` or `order.*`                                                                   | 10 KB         |
 | analytics    | idle after ready                                                                                    | 8.5 KB        |
 | ga4          | after analytics, when `destinations.ga4` is on                                                      | 2 KB          |

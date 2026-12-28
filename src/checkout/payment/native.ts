@@ -11,7 +11,7 @@ interface WalletButton {
   complete(result: { success: boolean }): void;
 }
 
-type WalletClass = new (config: { el: string; options?: Record<string, string> }) => WalletButton;
+type WalletClass = new (config: { el: string; options?: Record<string, unknown> }) => WalletButton;
 
 const CLOSE_WAIT = 3000;
 
@@ -37,13 +37,14 @@ export function mountNative(
   host: HTMLElement,
   order: NativeOrder,
   ready: () => void,
+  options?: Record<string, unknown>,
 ): void {
   host.id ||= `next-native-pay-${++mounted}`;
   void loadPaymentJs(envKey, false)
     .then(() => {
       const Button = (window as unknown as Record<string, WalletClass | undefined>)[name];
       if (!Button) return;
-      const button = new Button({ el: host.id, options: { buttonType: 'plain', buttonColor: 'black' } });
+      const button = new Button({ el: host.id, options: { buttonType: 'plain', buttonColor: 'black', ...options } });
       let closed = () => {};
       const close = (paid: boolean) => {
         button.complete({ success: paid });

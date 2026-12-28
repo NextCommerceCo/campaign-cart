@@ -64,7 +64,8 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement): () => 
   const choice = paymentChoice(engine);
   for (const widget of widgets) {
     if (!widget.querySelector(`[${FIELD_ATTR}]`)) {
-      widget.replaceChildren(...methods.map((m) => method(paymentCode(m.code), m.label || m.code)));
+      const drawn = methods.filter((m) => choice.supports(m.code));
+      widget.replaceChildren(...drawn.map((m) => method(paymentCode(m.code), m.label || m.code)));
       continue;
     }
     for (const radio of radiosIn(widget)) {
