@@ -130,7 +130,7 @@ The card number and CVV are drawn by the payment provider inside your container.
 (border, height, padding) as any other element. The text inside, the space around it and the field's
 background are set with CSS variables on the container, read when the fields are drawn:
 
-| Variable                        | Sets                      | Without it                                               |
+| Variable                        | Sets                      | Default                                                  |
 | ------------------------------- | ------------------------- | -------------------------------------------------------- |
 | `--next-card-color`             | The text colour           | `#212529`                                                |
 | `--next-card-font-size`         | The text size             | `.925rem`                                                |
