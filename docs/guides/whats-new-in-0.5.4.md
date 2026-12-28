@@ -55,7 +55,8 @@ take the page's colours. Read Before you upgrade if your tags read `window.dataL
 
 - **The card number and CVV take the page's text style.** Set `--next-card-color`,
   `--next-card-font-size`, `--next-card-font-weight`, `--next-card-font-family`,
-  `--next-card-placeholder-color` and `--next-card-background` on their containers.
+  `--next-card-placeholder-color`, `--next-card-background` and `--next-card-padding` on their
+  containers.
   [Style it](building-pages/payments.md#style-it)
 
 - **The card expiry is masked as it is typed.** In a `card.expiry` input, `1230` reads `12 / 30`.

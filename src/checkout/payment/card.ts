@@ -26,6 +26,7 @@ const PAGE_STYLE = {
   fontWeight: 'font-weight',
   fontFamily: 'font-family',
   backgroundColor: 'background',
+  padding: 'padding',
 };
 
 function pageStyle(host: HTMLElement, name: string): string {

@@ -301,6 +301,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
           el.style.setProperty('--next-card-font-weight', '500');
           el.style.setProperty('--next-card-placeholder-color', '#8a857c');
           el.style.setProperty('--next-card-background', '#d6d2c9');
+          el.style.setProperty('--next-card-padding', '0 12px');
         }),
     });
     const text = {
@@ -309,6 +310,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       fontFamily: 'Georgia, serif',
       fontWeight: '500',
       backgroundColor: '#d6d2c9',
+      padding: '0 12px',
     };
     expect(FakeNextPayment.options!.styling).toMatchObject({
       number: text,
@@ -322,6 +324,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     const { styling } = FakeNextPayment.options!;
     expect(styling!.number).toMatchObject({ color: '#212529', fontSize: '.925rem', fontWeight: '400' });
     expect(styling!.number).not.toHaveProperty('backgroundColor');
+    expect(styling!.number).not.toHaveProperty('padding');
     expect(styling!.cvv).toEqual(styling!.number);
     expect(styling!.placeholder).toBeUndefined();
   });

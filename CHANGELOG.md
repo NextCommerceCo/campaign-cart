@@ -16,7 +16,7 @@ Read Before you upgrade if your tags read `window.dataLayer`. Nothing else chang
 
 ### Checkout
 
-- **The card number and CVV take the page's text style**, from `--next-card-color`, `--next-card-font-size`, `--next-card-font-weight`, `--next-card-font-family`, `--next-card-placeholder-color` and `--next-card-background` on their containers. See [Payments](docs/guides/building-pages/payments.md#style-it).
+- **The card number and CVV take the page's text style**, from `--next-card-color`, `--next-card-font-size`, `--next-card-font-weight`, `--next-card-font-family`, `--next-card-placeholder-color`, `--next-card-background` and `--next-card-padding` on their containers. See [Payments](docs/guides/building-pages/payments.md#style-it).
 - **The card expiry is masked as it is typed** in a `card.expiry` input: digits only, `5` becomes `05`, and `1230` reads `12 / 30`.
 
 ## [0.5.3] — 2026-12-15 — AppLovin Ids on the Order
