@@ -26,7 +26,8 @@ short paths, and actions inside it act on that item.
 <p data-next-hide="cart.lines">Your cart is empty</p>
 ```
 
-Any list of the model works: `cart.lines`, `cart.coupons`, `cart.discounts`, `order.lines`, an
+Any list of the model works: `cart.lines`, `cart.coupons`, `cart.discounts`, `order.lines`,
+`campaign.shipping_methods`, an
 option's `lines`, `discounts` or `slots`, a variant's values (`variants.color`).
 
 A row of a list of plain values, such as the codes in `cart.coupons`, reads its item as `value`:

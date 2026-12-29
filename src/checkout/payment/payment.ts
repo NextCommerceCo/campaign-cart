@@ -1,7 +1,7 @@
 import type { CheckoutActions } from '../state/checkout';
 import type { Scope } from '../state/rules';
 import type { Engine } from '../../engine/engine';
-import { paymentCode } from '../../engine/order/payment';
+import { PAYMENT_METHODS, paymentCode, paymentLabel, type OfferedMethod } from '../../engine/order/payment';
 import { FIELD_ATTR, FIELDS, rawName } from '../form/fields';
 import { applePay, NativeWallet } from './express/apple-pay';
 import { googlePay } from './express/google-pay';
@@ -10,7 +10,7 @@ import { expressButton, otherExpress, type ExpressMethod, type ExpressOrder } fr
 import { paypal } from './express/paypal';
 import { shopPay } from './express/shop-pay';
 import { cardFields } from './methods/card';
-import { formMethod, paymentImage } from './methods/other';
+import { formMethod, paymentImage, redirectNote } from './methods/other';
 
 const EXPRESS: Record<string, ExpressMethod> = {
   apple_pay: applePay,
@@ -45,6 +45,24 @@ function paymentConfig(): { form: Supported; express: Supported } {
 
 const supports = (list: Supported, method: string): boolean => !list || paymentCode(method) in list;
 
+const offers = (offered: OfferedMethod[], method: string): boolean =>
+  offered.some((m) => paymentCode(m.code) === paymentCode(method));
+
+const FORM_METHODS = Object.keys(PAYMENT_METHODS).filter((code) => code !== 'saved_card' && code !== 'external');
+
+/** Debug mode draws every payment method on this tab; `shownOnly` keeps the added ones from an order. */
+export const showsAll = (engine: Engine, checkout: CheckoutActions): boolean => engine.debug && checkout.allPayments;
+
+/** A method the debug panel drew and the campaign does not offer: logged, and never paid with. */
+export function shownOnly(engine: Engine, checkout: CheckoutActions, method = '', express = false): boolean {
+  const campaign = engine.getState().campaign;
+  const offered = express ? campaign?.available_express_payment_methods : campaign?.available_payment_methods;
+  if (!method || !showsAll(engine, checkout) || offers(offered ?? [], method)) return false;
+
+  engine.log.warn(`${method} is drawn by the debug panel and not offered by the campaign: no order sent`);
+  return true;
+}
+
 /** What a wallet picked in the form checks: its `validate`, else what `legacy` says; `null` checks nothing. */
 export function walletChecks(method: string | undefined, legacy?: () => Scope | null | undefined) {
   const validate = paymentConfig().form?.[method ?? '']?.validate;
@@ -59,13 +77,13 @@ interface PaymentChoice {
   picked(value: string): boolean;
 }
 
-function paymentChoice(engine: Engine): PaymentChoice {
+function paymentChoice(engine: Engine, all: boolean): PaymentChoice {
   const offered = engine.getState().campaign?.available_payment_methods?.map((m) => paymentCode(m.code)) ?? [];
   const { form } = paymentConfig();
 
   return {
-    supports: (value) => supports(form, value),
-    offers: (value) => supports(form, value) && (!offered.length || offered.includes(paymentCode(value))),
+    supports: (value) => all || supports(form, value),
+    offers: (value) => all || (supports(form, value) && (!offered.length || offered.includes(paymentCode(value)))),
     picked: (value) => paymentCode(value) === engine.getState().checkout?.paymentMethod,
   };
 }
@@ -84,7 +102,7 @@ const paymentRadios = (form: HTMLFormElement) =>
 export function bindPayment(engine: Engine, checkout: CheckoutActions, form: HTMLFormElement): () => void {
   const radios = paymentRadios(form);
   const panels = [...form.querySelectorAll<HTMLElement>('[data-next-payment-method]')];
-  const choice = paymentChoice(engine);
+  const choice = paymentChoice(engine, showsAll(engine, checkout));
   const methodOf = (panel: HTMLElement) => panel.getAttribute('data-next-payment-method') ?? '';
 
   for (const panel of panels) {
@@ -137,17 +155,19 @@ const labelOf = (radio: HTMLInputElement) =>
  * `[data-next-payment]`: left empty, one radio per method the campaign offers, with the card fields under the card;
  * holding `[data-next-field]`, the page's own radios, minus those the campaign does not offer.
  */
-export function bindPaymentWidget(engine: Engine, form: HTMLFormElement): () => void {
+export function bindPaymentWidget(engine: Engine, form: HTMLFormElement, all = false): () => void {
   const widgets = [...form.querySelectorAll<HTMLElement>('[data-next-payment]')];
   if (!widgets.length) return () => {};
 
-  const methods = engine.getState().campaign?.available_payment_methods ?? [];
-  const choice = paymentChoice(engine);
+  const offered = engine.getState().campaign?.available_payment_methods ?? [];
+  const methods = all ? FORM_METHODS.map((code) => ({ code, label: paymentLabel(code, offered) })) : offered;
+  const choice = paymentChoice(engine, all);
 
   const draw = (code: string, text: string) => {
-    const logo = code === 'paypal' ? paymentImage('payment-logos', code, 22) : undefined;
-    const fields = code === 'card_token' ? cardFields() : undefined;
-    return formMethod(code, text, logo, fields);
+    if (code === 'card_token') return formMethod(code, text, undefined, cardFields());
+
+    const icon = () => paymentImage('payment-icons', code, 24);
+    return formMethod(code, text, icon(), redirectNote(text, icon()));
   };
 
   for (const widget of widgets) {
@@ -181,19 +201,30 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement): () => 
       for (const fields of widget.querySelectorAll<HTMLElement>('.next-payment-fields')) {
         collapse(fields, card);
       }
+
+      for (const note of widget.querySelectorAll<HTMLElement>('.next-payment-note')) {
+        collapse(note, note.parentElement!.hasAttribute('data-next-selected'));
+      }
     }
   };
 }
 
 /** In `methodOrder` when the page gives one. */
-function expressMethods(engine: Engine, express: Supported, methodOrder?: string[]): string[] {
+function expressMethods(engine: Engine, express: Supported, methodOrder?: string[], all = false): string[] {
+  if (all) return Object.keys(EXPRESS);
+
   const offered = (engine.getState().campaign?.available_express_payment_methods ?? []).map((m) => paymentCode(m.code));
   const ordered = methodOrder ? methodOrder.filter((m) => offered.includes(m)) : offered;
 
   return ordered.filter((m) => supports(express, m) && EXPRESS[m]?.available?.() !== false);
 }
 
-export function bindExpress(engine: Engine, order: ExpressOrder, methodOrder: string[] | undefined): () => void {
+export function bindExpress(
+  engine: Engine,
+  order: ExpressOrder,
+  methodOrder: string[] | undefined,
+  all = false,
+): () => void {
   const containers = [
     ...document.querySelectorAll<HTMLElement>('[data-next-express-checkout="container"], [data-next-express]'),
   ];
@@ -203,7 +234,7 @@ export function bindExpress(engine: Engine, order: ExpressOrder, methodOrder: st
   const campaign = engine.getState().campaign;
   const offered = campaign?.available_express_payment_methods ?? [];
   const envKey = campaign?.payment_env_key;
-  const methods = expressMethods(engine, express, methodOrder);
+  const methods = expressMethods(engine, express, methodOrder, all);
 
   const buttons: HTMLButtonElement[] = [];
   const natives: NativeWallet[] = [];
@@ -224,7 +255,7 @@ export function bindExpress(engine: Engine, order: ExpressOrder, methodOrder: st
     buttons.push(el);
 
     const settings = express?.[method];
-    if (!envKey || !look.native || settings?.flow === 'redirect') return;
+    if (!envKey || !look.native || settings?.flow === 'redirect' || !offers(offered, method)) return;
 
     natives.push(
       new NativeWallet({

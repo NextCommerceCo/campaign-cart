@@ -40,6 +40,8 @@ export interface Panel {
   tab: string;
   right: boolean;
   dev?: boolean;
+  /** The checkout draws every payment method and express button; the checkout chunk reads it. */
+  allPayments?: boolean;
   country?: string;
   /** Light or dark over the system's; none follows the system. */
   theme?: Theme;

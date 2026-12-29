@@ -5,6 +5,7 @@ import type { Checkout } from '../../src/engine/events/checkout';
 import { Query } from '../../src/engine/display/query';
 import { migrate } from '../../scripts/migrate.mjs';
 import type { Campaign } from '../../src/engine/types';
+import { StorageAdapter } from '../../src/engine/runtime/storage';
 import { AUTHORIZED, fakeApi, json, SHEET } from '../fixtures/api';
 import { campaign } from '../fixtures/campaign';
 import { flush, makeEngine } from '../fixtures/engine';
@@ -106,6 +107,7 @@ async function mount(
     locale?: string;
     translations?: Record<string, Record<string, string>>;
     locales?: Record<string, unknown>;
+    debug?: boolean;
   } = {},
 ) {
   const source = options.html ?? readFileSync(`tests/fixtures/pages/${file}`, 'utf8');
@@ -128,6 +130,7 @@ async function mount(
     campaign: Promise.resolve(campaign),
     session: sessionStorage,
     locale: options.locale,
+    debug: options.debug,
   });
   await engine.start();
   if (!options.empty) await engine.cart.addItem(2);
@@ -786,6 +789,35 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     await flush();
     await flush();
     expect(page.orders()[0]!.body.payment_detail).toMatchObject({ payment_method: 'acme_pay' });
+  });
+
+  it('draws every express button when the debug panel asks, and sends an order only for the ones the campaign offers', async () => {
+    const ask = () =>
+      new StorageAdapter({ prefix: 'next', version: 1, backends: [sessionStorage] }).set('debug', {
+        panel: { allPayments: true },
+      });
+    const drawn = () =>
+      [...document.querySelectorAll<HTMLButtonElement>('button[data-next-express-checkout]')].map((b) =>
+        b.getAttribute('data-next-express-checkout'),
+      );
+
+    ask();
+    await mount('olympus/checkout.html');
+    expect(drawn()).toEqual(['paypal', 'apple_pay']);
+
+    ask();
+    const page = await mount('olympus/checkout.html', { debug: true });
+    expect(drawn()).toEqual(['apple_pay', 'google_pay', 'link', 'paypal', 'shop_pay']);
+
+    document.querySelector<HTMLButtonElement>('button[data-next-express-checkout="shop_pay"]')!.click();
+    await flush();
+    await flush();
+    expect(page.orders()).toHaveLength(0);
+
+    document.querySelector<HTMLButtonElement>('button[data-next-express-checkout="paypal"]')!.click();
+    await flush();
+    await flush();
+    expect(page.orders()[0]!.body.payment_detail).toMatchObject({ payment_method: 'paypal' });
   });
 
   it('applies the same checks to Shop Pay picked in the form, as 0.4.x did', async () => {
@@ -1776,6 +1808,30 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     await mount('', { html: page() });
     const drawn = [...document.querySelectorAll('[data-next-payment] [data-next-value]')];
     expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'klarna']);
+  });
+
+  it('draws each other method with its icon and a note that opens while it is picked', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = {
+      paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },
+    };
+    await mount('', { html: page() });
+    const method = (code: string) =>
+      document.querySelector<HTMLElement>(`[data-next-payment] [data-next-value="${code}"]`)!;
+    const note = method('klarna').querySelector<HTMLElement>('.next-payment-note')!;
+    expect(method('klarna').querySelector('img')?.getAttribute('src')).toBe(
+      'https://i18n-rules.nextcommerce.com/v1/payment-icons/klarna.svg',
+    );
+    expect(method('card_token').querySelector('.next-payment-note')).toBeNull();
+    expect(note.textContent).toContain('Continue to Klarna to pay');
+    expect(note.style.height).toBe('0px');
+    const radio = method('klarna').querySelector<HTMLInputElement>('input')!;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(note.style.height).toBe('');
+    expect(note.querySelector('img')?.getAttribute('src')).toContain('/v1/payment-icons/klarna.svg');
+    for (const img of method('klarna').querySelectorAll('img')) img.dispatchEvent(new Event('error'));
+    expect(method('klarna').querySelector('.next-payment-icon')).toBeNull();
   });
 
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {

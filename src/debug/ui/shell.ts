@@ -200,6 +200,8 @@ const menuOf = (s: Shell, issues: { count: number; tone: string }): Parameters<t
     theme: debug.state().panel.theme,
     setTheme: (picked) => (debug.setPanel({ theme: picked }), s.theme(), paint(s)),
     toggleDev: () => (debug.setPanel({ dev: (ui.dev = !ui.dev) }), s.later()),
+    allPayments: debug.state().panel.allPayments === true,
+    toggleAllPayments: () => (debug.setPanel({ allPayments: !debug.state().panel.allPayments }), location.reload()),
     reset: () => (ui.resetting ? info.reset() : ((ui.resetting = true), s.later())),
   };
 };

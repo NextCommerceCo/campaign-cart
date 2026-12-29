@@ -15,7 +15,7 @@ import { bindAddressForms } from './address/block';
 import { bindAutocomplete } from './address/autocomplete';
 import { bindBilling, cloneBillingRows } from './address/billing';
 import type { ExpressOrder, Wallet } from './payment/express/other';
-import { bindExpress, bindPayment, bindPaymentWidget, walletChecks } from './payment/payment';
+import { bindExpress, bindPayment, bindPaymentWidget, shownOnly, showsAll, walletChecks } from './payment/payment';
 import { bindFields, type Fields, focusFirstError, phoneRequired, scanFields, syncFields } from './form/fields';
 import { rulesOf } from './form/names';
 import { bindLabels } from './form/labels';
@@ -177,7 +177,7 @@ interface Parts {
  */
 function bindParts(engine: Engine, checkout: CheckoutActions, form: HTMLFormElement, hooks: CheckoutHooks): Parts {
   cloneBillingRows(form);
-  const paymentWidget = bindPaymentWidget(engine, form);
+  const paymentWidget = bindPaymentWidget(engine, form, showsAll(engine, checkout));
   const fields = scanFields(form);
   const autocomplete = () => bindAutocomplete(fields, checkout, hooks.addressFilled);
   const addressForms = bindAddressForms(engine, form, fields, autocomplete);
@@ -225,6 +225,8 @@ function bindOrder(
     syncFields(fields, checkout, engine.getState().checkout);
     const picked = engine.getState().checkout?.paymentMethod;
     box = expressMethod ? 'express' : (picked ?? 'credit');
+    if (shownOnly(engine, checkout, expressMethod ?? picked, !!expressMethod)) return;
+
     const order = await checkout.placeOrder({
       expressMethod,
       authorized: wallet?.authorized,
@@ -308,7 +310,7 @@ export function bindCheckout(
 
   const renders = [
     ...parts.renders,
-    bindExpress(engine, order, hooks.expressOrder?.()),
+    bindExpress(engine, order, hooks.expressOrder?.(), showsAll(engine, checkout)),
     bindReview(engine),
     parts.card?.render ?? (() => {}),
     renderErrors,

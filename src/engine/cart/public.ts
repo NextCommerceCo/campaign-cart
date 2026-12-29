@@ -162,6 +162,14 @@ export function publicCheckout(state: State, summary?: CartSummary): Checkout {
 
 export const shippingMethodOf = (state: State) => state.cart.shippingId ?? state.campaign?.shipping_methods[0]?.ref_id;
 
+export const shippingMethods = (state: State) =>
+  (state.campaign?.shipping_methods ?? []).map((m) => ({
+    shipping_id: m.ref_id,
+    code: m.code,
+    price: dollars(m.price),
+    selected: m.ref_id === shippingMethodOf(state),
+  }));
+
 /** What `cart.added` and `cart.removed` carry for a change from `before` to `after`, at the prices the cart had. */
 export function changesOf(
   packageOf: Context['getPackage'],
