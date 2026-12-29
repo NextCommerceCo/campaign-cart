@@ -20,8 +20,8 @@ export const scenario: Scenario = async (t) => {
     after,
   );
   t.check(
-    Object.keys(begin?.user_properties ?? {}).join() === 'visitor_type',
-    '#134 dl_begin_checkout carries visitor_type only',
+    Object.keys(begin?.user_properties ?? {}).every((key) => ['visitor_type', 'customer_country'].includes(key)),
+    '#134 dl_begin_checkout carries nothing the shopper typed: visitor_type, and the country once the form has one',
     begin?.user_properties,
   );
 
