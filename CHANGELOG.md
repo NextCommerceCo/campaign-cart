@@ -10,6 +10,7 @@
 ### Checkout
 
 - **The card number and CVV take the page's text style**, from `--next-card-color`, `--next-card-font-size`, `--next-card-font-weight`, `--next-card-font-family`, `--next-card-placeholder-color`, `--next-card-background` and `--next-card-padding` on their containers. See [Payments](docs/guides/building-pages/payments.md#style-it).
+- **The express buttons' logos load from the i18n-rules service**, as `<img>` from `/v1/payment-express/`, and the PayPal logo in the payment form from `/v1/payment-logos/`. A logo that does not load is replaced by the method's name. The Link button is white, as its logo is dark.
 - **The card expiry is masked as it is typed** in a `card.expiry` input: digits only, `5` becomes `05`, and `1230` reads `12 / 30`.
 
 ## [0.5.3] — 2026-12-15 — AppLovin Ids on the Order

@@ -750,7 +750,15 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       'link',
       'acme_pay',
     ]);
-    expect(buttons.slice(0, 3).every((b) => b.querySelector('svg'))).toBe(true);
+    expect(buttons.slice(0, 3).map((b) => b.querySelector('img')?.getAttribute('src'))).toEqual(
+      ['paypal', 'apple_pay', 'link'].map(
+        (code) => `https://i18n-rules.nextcommerce.com/v1/payment-express/${code}.svg`,
+      ),
+    );
+    expect(buttons[0]!.querySelector('img')?.alt).toBe('PayPal');
+    buttons[0]!.querySelector('img')!.dispatchEvent(new Event('error'));
+    expect(buttons[0]!.querySelector('img')).toBeNull();
+    expect(buttons[0]!.querySelector('.payment-btn__label')?.textContent).toBe('PayPal');
     expect(buttons[2]!.classList).toContain('cc-link');
     expect(buttons[3]!.querySelector('.payment-btn__label')?.textContent).toBe('Acme Pay');
     buttons[3]!.click();

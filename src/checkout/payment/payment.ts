@@ -10,7 +10,7 @@ import { expressButton, otherExpress, type ExpressMethod, type ExpressOrder } fr
 import { paypal } from './express/paypal';
 import { shopPay } from './express/shop-pay';
 import { cardFields } from './methods/card';
-import { formMethod } from './methods/other';
+import { formMethod, paymentImage } from './methods/other';
 
 /** The express methods with a file of their own; any other shows its name and pays at the gateway. */
 const EXPRESS: Record<string, ExpressMethod> = {
@@ -142,7 +142,7 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement): () => 
     formMethod(
       code,
       text,
-      code === 'paypal' ? paypal.logo?.svg : undefined,
+      code === 'paypal' ? paymentImage('payment-logos', code, 22) : undefined,
       code === 'card_token' ? cardFields() : undefined,
     );
   for (const widget of widgets) {

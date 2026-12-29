@@ -191,7 +191,7 @@ src/
                                    panels, [data-next-payment], the express buttons), script.ts (loads payment.js)
       methods/                     a method in the form, one file each: card.ts (the card fields from payment.js, the
                                    expiry as month + year selects or card.expiry), other.ts (any other: a radio)
-      express/                     an express method, one file each, its logo and what it does beyond the redirect:
+      express/                     an express method, one file each, its logo (served by i18n-rules) and what it does beyond the redirect:
                                    apple-pay.ts (NativeWallet, payment.js's own button whose payment sheet opens on
                                    the page), google-pay.ts, paypal.ts, shop-pay.ts, link.ts, other.ts (any other: its
                                    name on the button; the button and what it asks of the checkout)
