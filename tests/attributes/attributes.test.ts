@@ -203,6 +203,37 @@ describe('attributes v2: reading values', () => {
     expect(titles()).toEqual(['Earbuds ×1']);
   });
 
+  it('lists the campaign’s shipping methods, each row picking its own and the one in use marked', async () => {
+    document.body.innerHTML = `
+      <div data-next-each="campaign.shipping_methods"><template>
+        <button class="ship" data-next-action="setShipping">
+          <span data-next-query="code"></span> <span data-next-query="price"></span>
+          <i data-next-show="selected">picked</i>
+        </button>
+      </template></div>`;
+    const { engine } = makeEngine({
+      campaign: Promise.resolve({
+        ...campaign,
+        shipping_methods: [
+          { ref_id: 7, code: 'standard', price: '0.00' },
+          { ref_id: 9, code: 'express', price: '12.50' },
+        ],
+      }),
+    });
+    await engine.start();
+    bindAttributes(document, engine, new Query(engine));
+    await settle(engine);
+    const rows = () => [...document.querySelectorAll<HTMLButtonElement>('.ship')];
+    const picked = () => rows().map((row) => !row.querySelector<HTMLElement>('i')!.hidden);
+    expect(rows().map((row) => row.querySelector('span')!.textContent)).toEqual(['standard', 'express']);
+    expect(rows()[1]!.querySelectorAll('span')[1]!.textContent).toBe('$12.50');
+    expect(picked()).toEqual([true, false]);
+    rows()[1]!.click();
+    await settle(engine);
+    expect(engine.getState().cart.shippingId).toBe(9);
+    expect(picked()).toEqual([false, true]);
+  });
+
   it('lists the campaign’s currencies, each row switching to its own and the one in use disabled', async () => {
     const assign = vi.spyOn(location, 'assign').mockImplementation(() => {});
     document.body.innerHTML = `

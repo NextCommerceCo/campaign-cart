@@ -15,6 +15,7 @@ Three new things for payments, payment improvements, and one new guide.
 | Choose the payment methods     | Only if you want to              |
 | Style the card fields          | Only if you want to              |
 | The card expiry formats itself | No                               |
+| List the shipping methods      | Only if you want to              |
 | Payment improvements           | No                               |
 
 ## Apple Pay on the page
@@ -60,6 +61,25 @@ A method can have settings:
 | `button`   | How the Apple Pay button looks on your page                         | Black      |
 
 The 0.4.x `expressCheckout` options still work. [Settings](building-pages/payments.md#settings)
+
+## List the shipping methods
+
+Your page no longer needs to write each shipping method by hand. It can list the ones the campaign
+has:
+
+```html
+<div data-next-each="campaign.shipping_methods">
+  <template>
+    <button data-next-action="setShipping">
+      <span data-next-query="code"></span>
+      <span data-next-query="price"></span>
+    </button>
+  </template>
+</div>
+```
+
+Buttons with `data-next-shipping-id` work as before. More:
+[Shipping methods](attribute-reference/objects/campaign.md#shipping-methods).
 
 ## Style the card fields
 

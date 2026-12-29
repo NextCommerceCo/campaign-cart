@@ -1,4 +1,4 @@
-import { cartItem } from '../cart/public';
+import { cartItem, shippingMethods } from '../cart/public';
 import type { Engine } from '../engine';
 
 export type ModelType = 'Cart' | 'CartItem' | 'Selector' | 'Option' | 'Checkout' | 'Order' | 'OrderItem';
@@ -90,6 +90,7 @@ export class Query {
           state.campaign && {
             ...engine.eventCampaign(),
             available_currencies: state.campaign.available_currencies ?? [],
+            shipping_methods: shippingMethods(state),
           }
         );
       case 'param':
