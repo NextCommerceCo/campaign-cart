@@ -19,8 +19,15 @@ export function paymentImage(folder: ImageFolder, code: string, height: number, 
   return image;
 }
 
-/** What a method paid at its own page says under its name while it is picked. */
-export function redirectNote(name: string): HTMLElement {
+function logoOf(image: HTMLElement): HTMLElement {
+  const span = element('span', 'next-payment-logo');
+  image.onerror = () => span.remove();
+  span.append(image);
+  return span;
+}
+
+/** What a method paid at its own page shows under its name while it is picked: its logo and two lines. */
+export function redirectNote(name: string, logo: HTMLElement): HTMLElement {
   const line = (className: string, key: string, english: string) => {
     const p = element('p', className);
     p.textContent = textOf(key, english).replace('{method}', name);
@@ -29,6 +36,7 @@ export function redirectNote(name: string): HTMLElement {
 
   const note = element('div', 'next-payment-note');
   note.append(
+    logoOf(logo),
     line('next-payment-note-title', 'payment.redirect.title', 'Continue to {method} to pay'),
     line(
       'next-payment-note-text',
@@ -55,12 +63,7 @@ export function formMethod(code: string, text: string, logo?: HTMLElement, body?
   const label = element('label', 'next-payment-option');
   label.append(radio, name);
 
-  if (logo) {
-    const span = element('span', 'next-payment-logo');
-    logo.onerror = () => span.remove();
-    span.append(logo);
-    label.append(span);
-  }
+  if (logo) label.append(logoOf(logo));
 
   el.append(label);
   if (body) el.append(body);

@@ -1829,7 +1829,8 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     radio.dispatchEvent(new Event('change', { bubbles: true }));
     await flush();
     expect(note.style.height).toBe('');
-    method('klarna').querySelector('img')!.dispatchEvent(new Event('error'));
+    expect(note.querySelector('img')?.getAttribute('src')).toContain('/v1/payment-logos/klarna.svg');
+    for (const img of method('klarna').querySelectorAll('img')) img.dispatchEvent(new Event('error'));
     expect(method('klarna').querySelector('.next-payment-logo')).toBeNull();
   });
 

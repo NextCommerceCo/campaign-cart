@@ -45,15 +45,15 @@ too.
 
 ## What the SDK draws
 
-| Class                      | What it is                                         |
-| -------------------------- | -------------------------------------------------- |
-| `.next-payment-method`     | One method: its row, and its fields or note        |
-| `.next-payment-option`     | The row: the radio, the name and the logo          |
-| `.next-payment-logo`       | The logo. Removed when the SDK has none for it     |
-| `.next-payment-fields`     | The card fields                                    |
-| `.next-payment-note`       | The note of a method the shopper pays at elsewhere |
-| `.next-payment-note-title` | Its first line                                     |
-| `.next-payment-note-text`  | Its second line                                    |
+| Class                      | What it is                                                                 |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `.next-payment-method`     | One method: its row, and its fields or note                                |
+| `.next-payment-option`     | The row: the radio, the name and the logo                                  |
+| `.next-payment-logo`       | The logo, in the row and in the note. Removed when the SDK has none for it |
+| `.next-payment-fields`     | The card fields                                                            |
+| `.next-payment-note`       | The note of a method the shopper pays at elsewhere                         |
+| `.next-payment-note-title` | Its first line                                                             |
+| `.next-payment-note-text`  | Its second line                                                            |
 
 The note's text comes from two keys in `translations`. `{method}` is the method's name:
 
