@@ -48,6 +48,9 @@ const supports = (list: Supported, method: string): boolean => !list || paymentC
 const offers = (offered: OfferedMethod[], method: string): boolean =>
   offered.some((m) => paymentCode(m.code) === paymentCode(method));
 
+const isCard = (m: OfferedMethod) => paymentCode(m.code) === 'card_token';
+const cardFirst = (a: OfferedMethod, b: OfferedMethod) => Number(isCard(b)) - Number(isCard(a));
+
 const FORM_METHODS = Object.keys(PAYMENT_METHODS).filter((code) => code !== 'saved_card' && code !== 'external');
 
 /** Debug mode draws every payment method on this tab; `shownOnly` keeps the added ones from an order. */
@@ -172,7 +175,7 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement, all = f
 
   for (const widget of widgets) {
     if (!widget.querySelector(`[${FIELD_ATTR}]`)) {
-      const drawn = methods.filter((m) => choice.supports(m.code));
+      const drawn = methods.filter((m) => choice.supports(m.code)).sort(cardFirst);
       widget.replaceChildren(...drawn.map((m) => draw(paymentCode(m.code), m.label || m.code)));
       continue;
     }

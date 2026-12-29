@@ -28,7 +28,7 @@ Leave the `<div>` empty:
 <p data-next-query="checkout.errors.payment"></p>
 ```
 
-The SDK draws one row per method, in the order of the campaign:
+The SDK draws one row per method: the card first, then the others in the order of the campaign.
 
 - **Card**: a radio and a name. The card fields open under it when it is picked.
 - **Every other method**: a radio, a name and an icon. A short note opens under it when it is
