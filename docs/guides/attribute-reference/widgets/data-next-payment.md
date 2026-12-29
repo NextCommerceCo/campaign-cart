@@ -6,18 +6,86 @@ order: 602
 
 # data-next-payment
 
-The payment methods the campaign offers. A method turned on in the campaign appears; one turned
-off disappears. `paymentConfig.paymentMethods` in `window.nextConfig` lists the methods the page supports and sets
-what a wallet checks: [Settings](../../building-pages/payments.md#settings).
+Shows the payment methods of your campaign. Turn a method on in the campaign and it appears. Turn
+it off and it is gone.
+
+There are two ways to use it:
+
+| You write                  | The SDK does                                |
+| -------------------------- | ------------------------------------------- |
+| An empty `<div>`           | Draws every method for you                  |
+| Your own radios and fields | Hides the radios the campaign does not have |
+
+To show only some methods on a page, list them in `paymentConfig.paymentMethods`:
+[Settings](../../building-pages/payments.md#settings).
+
+## Let the SDK draw it
+
+Leave the `<div>` empty:
 
 ```html
 <div data-next-payment></div>
 <p data-next-query="checkout.errors.payment"></p>
 ```
 
-Empty, the SDK draws one radio per method, in the campaign's order, with the card fields under the
-card. Every other method has its icon, and a short note that opens while it is picked. For your own layout, put the fields inside; a radio for a method the campaign does not offer
-is hidden with its label:
+The SDK draws one row per method, in the order of the campaign:
+
+- **Card**: a radio and a name. The card fields open under it when it is picked.
+- **Every other method**: a radio, a name and an icon. A short note opens under it when it is
+  picked.
+
+This is the HTML it draws, so you can style it:
+
+```html
+<div data-next-payment>
+  <div class="next-payment-method" data-next-value="card_token" data-next-selected>
+    <label class="next-payment-option">
+      <input type="radio" class="next-payment-radio" />
+      <span class="next-payment-label">Credit Card</span>
+    </label>
+    <div class="next-payment-fields">
+      <!-- card number, CVV, expiry -->
+    </div>
+  </div>
+
+  <div class="next-payment-method" data-next-value="paypal">
+    <label class="next-payment-option">
+      <input type="radio" class="next-payment-radio" />
+      <span class="next-payment-label">PayPal</span>
+      <span class="next-payment-icon"><img /></span>
+    </label>
+    <div class="next-payment-note">
+      <span class="next-payment-icon"><img /></span>
+      <p class="next-payment-note-title">Continue to PayPal to pay</p>
+      <p class="next-payment-note-text">You approve the payment at PayPal, then come back here.</p>
+    </div>
+  </div>
+</div>
+```
+
+| Class                  | What it is                                         |
+| ---------------------- | -------------------------------------------------- |
+| `.next-payment-method` | One method                                         |
+| `.next-payment-option` | Its row: the radio, the name and the icon          |
+| `.next-payment-icon`   | The icon. A method without an icon has no such tag |
+| `.next-payment-fields` | The card fields                                    |
+| `.next-payment-note`   | The note under a method that is not the card       |
+
+The picked method has `data-next-selected`.
+
+### Change the note's text
+
+Set these two keys in `translations`. The SDK puts the method's name where you write `{method}`:
+
+| Key                      | Default                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| `payment.redirect.title` | Continue to {method} to pay                               |
+| `payment.redirect.note`  | You approve the payment at {method}, then come back here. |
+
+## Write your own layout
+
+Put your radios and fields inside the `<div>`. The SDK then draws nothing. It only hides a radio,
+with its label, when the campaign does not have that method:
 
 ```html
 <div data-next-payment>
@@ -31,33 +99,17 @@ is hidden with its label:
 </div>
 ```
 
-`card.number` and `card.cvv` are empty containers: the payment provider draws its fields inside.
-Their text takes its colour, size and font from `--next-card-*` variables on the container; see
-[Payments](../../building-pages/payments.md#style-it).
+The label of the picked radio has `data-next-selected`.
 
-`card.expiry` is the page's own input. The SDK masks it as the shopper types: digits only, `5`
-becomes `05`, and `/` follows the month, so `1230` reads `12 / 30`. A four-digit year is taken
-too.
+## The card fields
 
-## Set by the SDK
+| Field         | What you write     | Who draws the input  |
+| ------------- | ------------------ | -------------------- |
+| `card.number` | An empty `<div>`   | The payment provider |
+| `card.cvv`    | An empty `<div>`   | The payment provider |
+| `card.expiry` | Your own `<input>` | You                  |
 
-`data-next-value="<method>"` on each drawn method, and `data-next-selected` on the picked one.
-
-## What the SDK draws
-
-| Class                      | What it is                                                                 |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `.next-payment-method`     | One method: its row, and its fields or note                                |
-| `.next-payment-option`     | The row: the radio, the name and the icon                                  |
-| `.next-payment-icon`       | The icon, in the row and in the note. Removed when the SDK has none for it |
-| `.next-payment-fields`     | The card fields                                                            |
-| `.next-payment-note`       | The note of a method the shopper pays at elsewhere                         |
-| `.next-payment-note-title` | Its first line                                                             |
-| `.next-payment-note-text`  | Its second line                                                            |
-
-The note's text comes from two keys in `translations`. `{method}` is the method's name:
-
-| Key                      | Default                                                   |
-| ------------------------ | --------------------------------------------------------- |
-| `payment.redirect.title` | Continue to {method} to pay                               |
-| `payment.redirect.note`  | You approve the payment at {method}, then come back here. |
+- **Number and CVV**: set the text colour, size and font with the `--next-card-*` variables on the
+  `<div>`. See [Payments](../../building-pages/payments.md#style-it).
+- **Expiry**: the SDK formats it as the shopper types. It keeps digits only, `5` becomes `05`, and
+  `1230` becomes `12 / 30`. A four-digit year works too.
