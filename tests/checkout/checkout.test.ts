@@ -1810,6 +1810,21 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'klarna']);
   });
 
+  it('draws the card first, then the other methods in the campaign’s order', async () => {
+    await mount('', {
+      html: page(),
+      campaign: {
+        available_payment_methods: [
+          { code: 'apple_pay', label: 'Apple Pay' },
+          { code: 'bankcard', label: 'Bankcard' },
+          { code: 'paypal', label: 'PayPal' },
+        ],
+      },
+    });
+    const drawn = [...document.querySelectorAll('[data-next-payment] [data-next-value]')];
+    expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'apple_pay', 'paypal']);
+  });
+
   it('draws each other method with its icon and a note that opens while it is picked', async () => {
     (window as unknown as { nextConfig: unknown }).nextConfig = {
       paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },
