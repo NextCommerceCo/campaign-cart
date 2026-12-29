@@ -443,6 +443,27 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     expect(orders()).toHaveLength(0);
   });
 
+  it('keeps the card fields of a page left open for hours, and pays on the press after payment.js refused one', async () => {
+    const { fill, card, submit, $, orders } = await mount('olympus/checkout.html');
+    const fields = FakeNextPayment.last;
+    fill(SHIPPING);
+    card();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3 * 60 * 60 * 1000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    FakeNextPayment.fail = 'Signature expired';
+    await submit();
+    await flush();
+    expect($('[data-next-component="credit-error-text"]').textContent).toBe('Signature expired');
+    FakeNextPayment.fail = undefined;
+    await submit();
+    await flush();
+    await flush();
+    now.mockRestore();
+    expect(FakeNextPayment.last).toBe(fields);
+    expect(FakeNextPayment.submitted).toHaveLength(2);
+    expect(orders()).toHaveLength(1);
+  });
+
   it('asks for the security code again, at its field, once the hosted field emptied it', async () => {
     const { fill, card, submit, $, orders } = await mount('olympus/checkout.html');
     const again = 'Enter your security code again';

@@ -22,29 +22,23 @@ afterEach(() => {
 });
 
 describe('payment.js', () => {
-  it('is added to the page once for the card fields and a wallet button, and again only when asked for a fresh copy', async () => {
-    const card = loadPaymentJs('key', false);
-    const wallet = loadPaymentJs('key', false);
+  it('is added to the page once for the card fields and a wallet button', async () => {
+    const card = loadPaymentJs('key');
+    const wallet = loadPaymentJs('key');
     expect(wallet).toBe(card);
     expect(tags).toHaveLength(1);
     loaded(tags[0]!);
     await card;
 
-    await loadPaymentJs('key', false);
+    await loadPaymentJs('key');
     expect(tags).toHaveLength(1);
-
-    const fresh = loadPaymentJs('key', true);
-    expect(tags).toHaveLength(2);
-    expect(tags[1]!.src).toContain('&reload=');
-    loaded(tags[1]!);
-    await fresh;
   });
 
   it('is asked for again after a load that left nothing on the page', async () => {
-    const first = loadPaymentJs('key', false);
+    const first = loadPaymentJs('key');
     loaded(tags[0]!, false);
     await expect(first).rejects.toThrow('payment.js loaded without NextPayment');
-    const again = loadPaymentJs('key', false);
+    const again = loadPaymentJs('key');
     expect(tags).toHaveLength(2);
     loaded(tags[1]!);
     await again;

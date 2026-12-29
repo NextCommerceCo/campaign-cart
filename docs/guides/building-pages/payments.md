@@ -219,10 +219,9 @@ The button cannot be pressed twice: it is disabled, and the cart is frozen, unti
 The card number and security code are typed into fields the payment provider hosts, so they never
 reach the page or the SDK, as PCI DSS asks. Those fields also forget what was typed:
 
-| What                | Forgotten                                    | The shopper sees                                                      |
-| ------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
-| Security code (CVV) | 3 minutes after its last digit               | Its field asks for it again (`payment.card.cvv.errors.cleared`)       |
-| The whole card      | 1 hour after the page loaded the card fields | "Your card details timed out" (`payment.card.errors.session_expired`) |
+| What                | Forgotten                      | The shopper sees                                                |
+| ------------------- | ------------------------------ | --------------------------------------------------------------- |
+| Security code (CVV) | 3 minutes after its last digit | Its field asks for it again (`payment.card.cvv.errors.cleared`) |
 
 ## Nothing shows?
 

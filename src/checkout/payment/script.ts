@@ -28,14 +28,11 @@ const SCRIPT = 'https://payments.29next.com/js/v1/payment.js';
 let script: Promise<void> | undefined;
 
 /** payment.js of the campaign's store: the card fields and the wallet buttons. */
-export function loadPaymentJs(envKey: string, fresh: boolean): Promise<void> {
-  if (fresh) {
-    delete window.NextPayment;
-    script = undefined;
-  } else if (window.NextPayment) return Promise.resolve();
+export function loadPaymentJs(envKey: string): Promise<void> {
+  if (window.NextPayment) return Promise.resolve();
   script ??= new Promise<void>((resolve, reject) => {
     const el = document.createElement('script');
-    el.src = `${SCRIPT}?env_key=${encodeURIComponent(envKey)}${fresh ? `&reload=${Date.now()}` : ''}`;
+    el.src = `${SCRIPT}?env_key=${encodeURIComponent(envKey)}`;
     el.async = true;
     el.onload = () => (window.NextPayment ? resolve() : reject(new Error('payment.js loaded without NextPayment')));
     el.onerror = () => reject(new Error('payment.js failed to load'));

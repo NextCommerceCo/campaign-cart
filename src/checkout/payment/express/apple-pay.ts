@@ -83,7 +83,7 @@ export class NativeWallet {
   private async mount(): Promise<void> {
     const { method, name, envKey, order, log } = this.options;
     try {
-      await loadPaymentJs(envKey, false);
+      await loadPaymentJs(envKey);
       const Button = (window as unknown as Record<string, WalletClass | undefined>)[name];
       if (!Button) {
         log.info(`payment.js has no ${name}`);

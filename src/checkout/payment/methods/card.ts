@@ -9,7 +9,6 @@ import { element } from './other';
 
 declare const __VERSION__: string;
 
-const CREDENTIALS_TTL = 60 * 60 * 1000;
 const TOKENIZE_TIMEOUT = 30_000;
 const FIELD_STYLE = {
   color: '#212529',
@@ -198,7 +197,6 @@ export class Card {
   private cvvCleared = false;
   private expiry: Expiry;
   private instance?: NextPaymentInstance;
-  private loadedAt = 0;
   private pending?: Pending;
 
   constructor(
@@ -219,10 +217,7 @@ export class Card {
       this.changed();
     });
     form.classList.add('next-loading-spreedly');
-    void this.load(false).catch(() => form.classList.remove('next-loading-spreedly'));
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && this.loadedAt && this.stale()) this.reload();
-    });
+    void this.load().catch(() => form.classList.remove('next-loading-spreedly'));
   }
 
   readonly render = (): void => {
@@ -259,8 +254,8 @@ export class Card {
     if (this.cvvCleared) errors.set('cvv', cardText('cvv_cleared'));
     this.render();
     if (errors.size) return Promise.reject(new Error([...errors.values()].join('. ')));
-    if (!this.instance || this.stale()) {
-      this.reload();
+    if (!this.instance) {
+      void this.load().catch(() => {});
       return Promise.reject(new Error(formText({ code: 'card_expired' })));
     }
     const { fields } = this.engine.getState().checkout!;
@@ -350,18 +345,8 @@ export class Card {
     this.render();
   }
 
-  /** payment.js's credentials last an hour: a card left open longer is loaded again. */
-  private stale(): boolean {
-    return Date.now() - this.loadedAt > CREDENTIALS_TTL;
-  }
-
-  private reload(): void {
-    void this.load(true).catch(() => {});
-  }
-
-  private async load(fresh: boolean): Promise<void> {
-    await loadPaymentJs(this.envKey, fresh);
-    this.loadedAt = Date.now();
+  private async load(): Promise<void> {
+    await loadPaymentJs(this.envKey);
     const NextPayment = window.NextPayment;
     if (!NextPayment) return;
     this.instance?.destroy();
