@@ -24,6 +24,11 @@ export const scenario: Scenario = async (t) => {
   await t.api('/api/v1/orders/', 400, { lines: [SAID] });
   t.expect(/status of 400/);
   await t.open('/olympus/checkout/');
+  await t.page.addStyleTag({ content: 'img { max-width: 100%; height: auto; }' });
+  const logo = await t.page
+    .locator('[data-next-express-checkout="paypal"] img')
+    .evaluate((img: HTMLImageElement) => img.decode().then(() => img.clientWidth));
+  t.check(logo > 0, 'an express logo keeps its size on a page whose CSS sets img to height: auto', logo);
   await t.fillCheckout();
   await t.pay();
   await t.page.waitForSelector('[data-next-component="credit-error"]', { state: 'visible' });
