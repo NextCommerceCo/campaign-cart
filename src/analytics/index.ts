@@ -15,8 +15,6 @@ import { legacyBlocked } from '../compat/analytics/blocked';
 export interface AnalyticsOptions {
   apiKey: string;
   version: string;
-  /** NEXT's own analytics script, which the SDK always loads: `false` leaves it out, for tests. */
-  nextCampaign?: boolean;
   /** `analytics.enabled: false`: no tracking events and no destination. */
   off?: boolean;
   /** What the 0.4.x `nextConfig.analytics` and `storeName` asked for. */
@@ -31,7 +29,7 @@ const NEXT_CAMPAIGN_SCRIPT = 'https://campaigns.apps.29next.com/js/v1/campaign/'
 
 export function startAnalytics(engine: Engine, options: AnalyticsOptions): void {
   const win = window as Win;
-  if (options.nextCampaign !== false && !document.querySelector(`script[src="${NEXT_CAMPAIGN_SCRIPT}"]`)) {
+  if (!document.querySelector(`script[src="${NEXT_CAMPAIGN_SCRIPT}"]`)) {
     const script = Object.assign(document.createElement('script'), { src: NEXT_CAMPAIGN_SCRIPT, async: true });
     script.onload = () => {
       win.nextCampaign?.config({ apiKey: options.apiKey });

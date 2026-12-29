@@ -21,7 +21,7 @@ export interface Wallet {
 export interface ExpressOrder {
   pay(method: string, wallet?: Wallet): Promise<void>;
   /** The order request a payment sheet opens with: `null` when it cannot be priced, none when there is nothing to pay. */
-  sheet(method: string): Promise<SheetRequest | null | undefined>;
+  sheet(): Promise<SheetRequest | null | undefined>;
   failed(method: string, reason?: string): void;
 }
 

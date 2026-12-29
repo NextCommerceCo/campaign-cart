@@ -28,7 +28,6 @@ const win = window as Win;
 const options = {
   apiKey: 'pk_test',
   version: '1.0.0',
-  nextCampaign: false,
   legacy: { dataLayer: true, meta: false, rudderstack: false },
 };
 const names = () => (win.NextDataLayer ?? []).map((e) => e.event);
@@ -890,7 +889,7 @@ describe('analytics', () => {
     const engine = await ready();
     const config = vi.fn();
     const event = vi.fn();
-    startAnalytics(engine, { ...options, nextCampaign: true });
+    startAnalytics(engine, options);
     const script = document.querySelector<HTMLScriptElement>(
       'script[src="https://campaigns.apps.29next.com/js/v1/campaign/"]',
     )!;
@@ -898,7 +897,7 @@ describe('analytics', () => {
     script.onload!(new Event('load'));
     expect(config).toHaveBeenCalledWith({ apiKey: 'pk_test' });
     expect(event).toHaveBeenCalledWith('page_view', expect.objectContaining({ url: location.href }));
-    startAnalytics(engine, { ...options, nextCampaign: true });
+    startAnalytics(engine, options);
     expect(document.querySelectorAll('script[src*="js/v1/campaign"]')).toHaveLength(1);
   });
 });

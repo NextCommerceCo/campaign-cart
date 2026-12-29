@@ -37,7 +37,6 @@ describe('add to cart', () => {
       startAnalytics(engine, {
         apiKey: 'pk_test',
         version: 'test',
-        nextCampaign: false,
         legacy: { dataLayer: true, meta: false, rudderstack: false },
       });
       expect(prices(api).map((c) => c.body.lines)).toEqual([[{ package_id: 1, quantity: 2 }]]);

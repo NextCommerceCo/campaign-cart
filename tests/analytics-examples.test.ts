@@ -17,7 +17,6 @@ const FILE = 'docs/analytics-examples.json';
 const OPTIONS = {
   apiKey: 'pk_test',
   version: '1.0.0',
-  nextCampaign: false,
   legacy: { dataLayer: true, meta: false, rudderstack: false },
 };
 

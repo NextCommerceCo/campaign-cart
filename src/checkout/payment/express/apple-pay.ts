@@ -76,7 +76,7 @@ export class NativeWallet {
     try {
       await loadPaymentJs(envKey, false);
       const Button = (window as unknown as Record<string, WalletClass | undefined>)[name];
-      if (!Button) return log.info(`payment.js has no ${name}: ${method} pays at the gateway`);
+      if (!Button) return log.info(`payment.js has no ${name}`);
       const button = new Button({
         el: this.host.id,
         options: { buttonType: 'plain', buttonColor: 'black', ...this.options.button },
@@ -88,7 +88,7 @@ export class NativeWallet {
       button.onError = (payload) => order.failed(method, payload?.message ?? Object.keys(payload?.errors ?? {}).join());
       this.button = button;
     } catch (err) {
-      log.warn(`${method} button did not load: it pays at the gateway`, String(err));
+      log.warn(`${name} did not load`, String(err));
     }
   }
 
@@ -104,7 +104,7 @@ export class NativeWallet {
 
   /** What the sheet opens with. A sheet that cannot be priced never pays: the redirect button comes back. */
   private async sheet(): Promise<SheetRequest> {
-    const request = await this.options.order.sheet(this.options.method);
+    const request = await this.options.order.sheet();
     if (request === null) this.show(false);
     return request ?? {};
   }

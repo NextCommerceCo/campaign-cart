@@ -803,7 +803,7 @@ describe('checkout', () => {
     const seen: string[] = [];
     engine.on('*', (e) => /^(order|payment|checkout\.completed)/.test(e.name) && seen.push(e.name));
 
-    expect(await checkout.paymentSheet('apple_pay')).toEqual(SHEET);
+    expect(await checkout.paymentSheet()).toEqual(SHEET);
     const selection = { lines: engine.cart.lines(), vouchers: ['SAVE10'], currency: 'USD', shipping_method: 1 };
     expect(posts('/orders/payment-sheet/')[0]!.body).toEqual(selection);
 
@@ -827,12 +827,12 @@ describe('checkout', () => {
     engine.on('sdk.error', (e) => failed.push(e.data.action));
     const form = () => engine.getState().checkout!.errors.form;
 
-    expect(await checkout.paymentSheet('apple_pay')).toBeUndefined();
+    expect(await checkout.paymentSheet()).toBeUndefined();
     expect(form()).toEqual({ code: 'empty_cart' });
     expect(posts('/orders/payment-sheet/')).toHaveLength(0);
 
     await engine.cart.addItem(1);
-    expect(await checkout.paymentSheet('apple_pay')).toBeNull();
+    expect(await checkout.paymentSheet()).toBeNull();
     expect(form()).toMatchObject({ code: 'rejected' });
     expect(failed).toEqual(['payment.sheet']);
     checkout.sheetFailed('apple_pay', 'lines');

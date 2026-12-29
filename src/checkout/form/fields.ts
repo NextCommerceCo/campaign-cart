@@ -1,7 +1,7 @@
 import type { CheckoutActions } from '../state/checkout';
 import type { Engine } from '../../engine/engine';
 import type { CheckoutState } from '../state/types';
-import { showField } from './errors';
+import { showField, shown } from './errors';
 import { fromV2, rulesOf, toApi, toV2 } from './names';
 import { fieldText } from './texts';
 
@@ -137,4 +137,15 @@ export function bindFields(
       else showField(el, name, left.has(name) && value?.trim() ? 'valid' : 'neutral');
     }
   };
+}
+
+/** Brings the first field with an error into view and focuses it; the card's own, when no page field has one. */
+export function focusFirstError(engine: Engine, fields: Fields, card?: { focus(): boolean }): void {
+  const errors = engine.getState().checkout?.errors ?? {};
+  const first = [...fields].find(([name, el]) => errors[name] && shown(el))?.[1];
+  setTimeout(() => {
+    if (!first) return void card?.focus();
+    first.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    first.focus({ preventScroll: true });
+  }, 100);
 }

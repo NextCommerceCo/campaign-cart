@@ -1027,9 +1027,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       const { engine } = await mount('olympus/checkout.html');
       expect(FakeNextApplePay.last).toBeUndefined();
       expect(redirect().style.display).toBe('');
-      expect(engine.log.entries().map((entry) => entry.message)).toContain(
-        'payment.js has no NextApplePay: apple_pay pays at the gateway',
-      );
+      expect(engine.log.entries().map((entry) => entry.message)).toContain('payment.js has no NextApplePay');
 
       document.body.innerHTML = '';
       withApplePay();
@@ -1043,6 +1041,20 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       await flush();
       expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
       expect(navigate).toHaveBeenCalledWith('https://pay.test/R5');
+    });
+
+    it('keeps the button that pays at the gateway, and logs why, when payment.js cannot draw its button', async () => {
+      (window as unknown as { NextApplePay: unknown }).NextApplePay = class {
+        constructor() {
+          throw new Error('unknown buttonType');
+        }
+      };
+      const { engine } = await mount('olympus/checkout.html');
+      expect(redirect().style.display).toBe('');
+      expect(native().style.display).toBe('none');
+      expect(engine.log.entries().filter((entry) => entry.level === 'warn')).toMatchObject([
+        { message: 'NextApplePay did not load', data: 'Error: unknown buttonType' },
+      ]);
     });
 
     it('pays at the gateway when the page sets flow: redirect, and gives a native button the page’s options', async () => {

@@ -522,7 +522,7 @@ describe('dl_user_data', () => {
     api.hold();
     void engine.selectors.register('main', CARDS, 'swap', card);
     await engine.start();
-    startAnalytics(engine, { ...options, nextCampaign: false });
+    startAnalytics(engine, { ...options });
     api.release();
     await engine.cart.settled();
     await flush();

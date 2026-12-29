@@ -202,7 +202,7 @@ describe('the workflows match the analytics code', () => {
     document.body.innerHTML = '<div data-next-package-id="1"></div>';
     const orders = [ORDER, withUpsell(ORDER, 99, 1)];
     const { engine } = makeEngine({ fetch: fakeApi({ getOrder: () => json(orders.shift()) }).fetch });
-    startAnalytics(engine, { apiKey: 'pk_test', version: '1', nextCampaign: false });
+    startAnalytics(engine, { apiKey: 'pk_test', version: '1' });
     await engine.start();
     await engine.cart.addItem(1);
     engine.checkout = engine.attach((ctx) => createCheckout(ctx, engine.cart, fakeRules().api));

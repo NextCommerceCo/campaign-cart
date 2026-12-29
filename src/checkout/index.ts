@@ -16,7 +16,7 @@ import { bindAutocomplete } from './address/autocomplete';
 import { bindBilling, cloneBillingRows } from './address/billing';
 import type { ExpressOrder, Wallet } from './payment/express/other';
 import { bindExpress, bindPayment, bindPaymentWidget, walletChecks } from './payment/payment';
-import { bindFields, type Fields, phoneRequired, scanFields, syncFields } from './form/fields';
+import { bindFields, type Fields, focusFirstError, phoneRequired, scanFields, syncFields } from './form/fields';
 import { rulesOf } from './form/names';
 import { bindLabels } from './form/labels';
 import type { Checkout } from '../engine/events/checkout';
@@ -120,16 +120,6 @@ function stepOf(engine: Engine, form: HTMLFormElement, page: string, stepUrl: st
   return (
     Number(form.getAttribute('data-next-step-number')) || steps?.[page] || (advanced > 1 ? advanced : stepUrl ? 1 : 0)
   );
-}
-
-function focusFirstError(engine: Engine, fields: Fields, card?: Card): void {
-  const errors = engine.getState().checkout?.errors ?? {};
-  const first = [...fields].find(([name, el]) => errors[name] && shown(el))?.[1];
-  setTimeout(() => {
-    if (!first) return void card?.focus();
-    first.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-    first.focus({ preventScroll: true });
-  }, 100);
 }
 
 function errorText(state: CheckoutState, fields: Fields, box: string): string {
@@ -267,9 +257,18 @@ function bindOrder(
     if (stepUrl) advance();
     else void pay();
   });
-  const sheet: Order['sheet'] = (method) => ((box = 'express'), checkout.paymentSheet(method));
-  const failed: Order['failed'] = (method, reason) => ((box = 'express'), checkout.sheetFailed(method, reason));
-  return { pay, sheet, failed, box: () => box };
+  return {
+    pay,
+    box: () => box,
+    sheet() {
+      box = 'express';
+      return checkout.paymentSheet();
+    },
+    failed(method, reason) {
+      box = 'express';
+      checkout.sheetFailed(method, reason);
+    },
+  };
 }
 
 export function bindCheckout(
