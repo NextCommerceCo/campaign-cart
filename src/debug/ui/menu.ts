@@ -32,6 +32,8 @@ export interface MenuInput {
   theme: Theme | undefined;
   setTheme: (theme: Theme | undefined) => void;
   toggleDev: () => void;
+  allPayments: boolean;
+  toggleAllPayments: () => void;
   reset: () => void;
 }
 
@@ -104,6 +106,22 @@ const devSwitch = (on: boolean, onclick: () => void) => {
     },
     icon('flask'),
     h('span', {}, 'Developer mode'),
+    h('span', 'mval', h('span', 'mswitch')),
+  );
+};
+
+const allPaymentsSwitch = (on: boolean, onclick: () => void) => {
+  return h(
+    'button',
+    {
+      type: 'button',
+      onclick,
+      title: 'Draws every payment method and express button on this tab and reloads. The added ones send no order.',
+      role: 'menuitemcheckbox',
+      ariaChecked: String(on),
+    },
+    icon('banknote'),
+    h('span', {}, 'All payment methods'),
     h('span', 'mval', h('span', 'mswitch')),
   );
 };
@@ -181,6 +199,7 @@ export function menuView(engine: Engine, m: MenuInput): Child[] {
             entry('list', 'Logs', String(counts.logs), () => m.show('logs')),
             entry('gauge', 'Performance', '', () => m.show('benchmark')),
             entry('pick', 'Pick an element', '', m.pick),
+            allPaymentsSwitch(m.allPayments, m.toggleAllPayments),
           ]
         : []),
       separator(),

@@ -7,6 +7,10 @@
 - **Apple Pay pays on the checkout page.** Its express button opens the payment sheet on the page where the device and the store support it, and the order is paid there, so `order.paid` and `checkout.completed` come on the checkout page. Anywhere else the button sends the shopper to the store's payment page, as before. Nothing changes in the markup, 0.4.x express containers included; the button on the page has `data-next-express-native="apple_pay"`. A sheet that cannot be priced sends `sdk.error` with the new action `payment.sheet`. See [data-next-express](docs/guides/attribute-reference/widgets/data-next-express.md). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
 - **A page lists the payment methods it supports**, in `nextConfig.paymentConfig`: `paymentMethods` for the form, `expressPaymentMethods` for the express buttons, each key a method's code with its settings. A method the campaign offers shows only when the page lists it; a page that lists none shows them all. `validate` (`'all'`, `'none'` or a list of fields) is what a wallet picked in the form checks, `flow: 'redirect'` keeps Apple Pay at the store's payment page, and `button` sets the options of its button on the page. The 0.4.x `expressCheckout` options still work; `validate` is read first. See [Payments](docs/guides/building-pages/payments.md#settings). ([#186](https://github.com/NextCommerceCo/campaign-cart/issues/186))
 
+### Debug panel
+
+- **All payment methods**, a switch in the menu under Developer mode, draws every payment method and express button the SDK knows on this tab, to check how each looks. A method the campaign does not offer sends no order.
+
 ### Checkout
 
 - **A page lists the campaign's shipping methods**, with `data-next-each="campaign.shipping_methods"`. Each row has `shipping_id`, `code`, `price` and `selected`, and a `setShipping` button in a row picks that row's method.

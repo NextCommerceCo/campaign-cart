@@ -14,6 +14,8 @@ import type { AddressSuggestion, ApiOrder, CheckoutError } from '../../engine/ty
 import type { CheckoutState, FieldError } from './types';
 
 export interface CheckoutActions extends PaymentSheet {
+  /** The debug panel asked for every payment method on this tab. */
+  allPayments: boolean;
   placeOrder(input: PlaceOrder): Promise<ApiOrder | undefined>;
   begin(): void;
   reported(name: string): boolean;
@@ -162,6 +164,7 @@ export function createCheckout(
     ctx.emit('checkout.invalid', { ...cart.currentCheckout(), ...(method && { payment_method: method }), errors });
 
   return {
+    allPayments: ctx.saved<{ panel?: { allPayments?: boolean } }>('debug')?.panel?.allPayments === true,
     placeOrder: createPlaceOrder(ctx, cart, {
       checkPhone: phone,
       showErrors: asErrors,

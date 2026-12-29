@@ -5,6 +5,7 @@ import type { Checkout } from '../../src/engine/events/checkout';
 import { Query } from '../../src/engine/display/query';
 import { migrate } from '../../scripts/migrate.mjs';
 import type { Campaign } from '../../src/engine/types';
+import { StorageAdapter } from '../../src/engine/runtime/storage';
 import { AUTHORIZED, fakeApi, json, SHEET } from '../fixtures/api';
 import { campaign } from '../fixtures/campaign';
 import { flush, makeEngine } from '../fixtures/engine';
@@ -106,6 +107,7 @@ async function mount(
     locale?: string;
     translations?: Record<string, Record<string, string>>;
     locales?: Record<string, unknown>;
+    debug?: boolean;
   } = {},
 ) {
   const source = options.html ?? readFileSync(`tests/fixtures/pages/${file}`, 'utf8');
@@ -128,6 +130,7 @@ async function mount(
     campaign: Promise.resolve(campaign),
     session: sessionStorage,
     locale: options.locale,
+    debug: options.debug,
   });
   await engine.start();
   if (!options.empty) await engine.cart.addItem(2);
@@ -786,6 +789,35 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     await flush();
     await flush();
     expect(page.orders()[0]!.body.payment_detail).toMatchObject({ payment_method: 'acme_pay' });
+  });
+
+  it('draws every express button when the debug panel asks, and sends an order only for the ones the campaign offers', async () => {
+    const ask = () =>
+      new StorageAdapter({ prefix: 'next', version: 1, backends: [sessionStorage] }).set('debug', {
+        panel: { allPayments: true },
+      });
+    const drawn = () =>
+      [...document.querySelectorAll<HTMLButtonElement>('button[data-next-express-checkout]')].map((b) =>
+        b.getAttribute('data-next-express-checkout'),
+      );
+
+    ask();
+    await mount('olympus/checkout.html');
+    expect(drawn()).toEqual(['paypal', 'apple_pay']);
+
+    ask();
+    const page = await mount('olympus/checkout.html', { debug: true });
+    expect(drawn()).toEqual(['apple_pay', 'google_pay', 'link', 'paypal', 'shop_pay']);
+
+    document.querySelector<HTMLButtonElement>('button[data-next-express-checkout="shop_pay"]')!.click();
+    await flush();
+    await flush();
+    expect(page.orders()).toHaveLength(0);
+
+    document.querySelector<HTMLButtonElement>('button[data-next-express-checkout="paypal"]')!.click();
+    await flush();
+    await flush();
+    expect(page.orders()[0]!.body.payment_detail).toMatchObject({ payment_method: 'paypal' });
   });
 
   it('applies the same checks to Shop Pay picked in the form, as 0.4.x did', async () => {
