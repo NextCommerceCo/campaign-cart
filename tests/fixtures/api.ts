@@ -13,7 +13,7 @@ export interface FakeApiOptions {
   delays?: number[];
   ignoreAbort?: boolean;
   order?: (body: any) => Response;
-  sheet?: (body: any) => Response;
+  sheet?: (body: any) => Response | Promise<Response>;
   getOrder?: (ref: string) => Response;
   upsell?: (ref: string, body: any) => Response;
   offers?: Record<number, number>;

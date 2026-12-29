@@ -10,6 +10,9 @@
 ### Checkout
 
 - **The card number and CVV take the page's text style**, from `--next-card-color`, `--next-card-font-size`, `--next-card-font-weight`, `--next-card-font-family`, `--next-card-placeholder-color`, `--next-card-background` and `--next-card-padding` on their containers. See [Payments](docs/guides/building-pages/payments.md#style-it).
+- **The express buttons' logos load from the i18n-rules service**, as `<img>` from `/v1/payment-express/`, and the PayPal logo in the payment form from `/v1/payment-logos/`. A logo that does not load is replaced by the method's name. The Link button is white, as its logo is dark.
+- **The Apple Pay button shows that it is loading.** Its express button carries a spinner (`.next-loading`) until payment.js has drawn its own button, and pays at the gateway only where that button cannot be drawn. Pressed, payment.js's button shows a spinner and takes no second press until its payment sheet opens. An express button that is placing its order takes no second press either.
+- **The card fields are kept on a page left open.** The SDK no longer loads payment.js again after an hour, which emptied the card fields: payment.js takes new credentials itself after each attempt to pay. A first attempt payment.js refuses shows its message, and the next press pays with the card as typed.
 - **The card expiry is masked as it is typed** in a `card.expiry` input: digits only, `5` becomes `05`, and `1230` reads `12 / 30`.
 
 ## [0.5.3] — 2026-12-15 — AppLovin Ids on the Order

@@ -7,69 +7,79 @@ order: 1
 
 # Migrating from 0.4.x
 
-**A 0.4.x page keeps working.** Old attributes, `nextConfig` keys, `window.next` methods and event
-names are still read.
+**A 0.4.x page keeps working.** The SDK still reads the old attributes, `nextConfig` keys,
+`window.next` methods and event names.
 
-The new names this page points to are the first 0.5 attributes, which keep working too. New pages
-use the attribute set in the [Attribute Reference](attributes.md); [Legacy
-attributes](attribute-reference/legacy/legacy-attributes.md) maps each 0.5 name to it.
+Check your page in this order:
 
-What to check, in order:
+| Section                                 | What to do                             |
+| --------------------------------------- | -------------------------------------- |
+| [Removed](#removed)                     | Fix these if your page uses them       |
+| [Works differently](#works-differently) | Nothing, but know what changed         |
+| [Deprecated](#deprecated)               | Nothing. Use the new name on new pages |
+| [Unchanged](#unchanged)                 | Nothing                                |
 
-1. [Removed](#removed): fix these if your page uses them.
-2. [Works differently](#works-differently): no change needed, but behavior moved.
-3. [Deprecated](#deprecated): still works; use the new name on new pages.
-4. [Unchanged](#unchanged): nothing to do.
-
-Every 0.4.43 attribute, method, event and config key is listed in
-[parity-0.4.md](../architecture/parity-0.4.md).
+The new names on this page are the ones in the [Attribute Reference](attributes.md). Names from
+the first 0.5 releases work too: see
+[Legacy attributes](attribute-reference/legacy/legacy-attributes.md). Every 0.4.43 attribute,
+method, event and config key is listed in [parity-0.4.md](../architecture/parity-0.4.md).
 
 ## Removed
 
-| 0.4.x                                                                                                                 | What to do                                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-prospect-config`, `data-min-phone-digits`, `data-email-field`, `data-phone-field` (logs a warning)              | Set [`data-next-lead`](attribute-reference/objects/checkout.md); mark inputs with `data-next-checkout-field`. The address service checks the phone |
-| `data-next-action="accept-upsell"`, `data-next-upsell-option`, `data-next-upsell-select`, `data-next-upsell-quantity` | Put a bundle selector with `data-next-upsell-context` inside the offer                                                                             |
-| Duplicate-upsell modal ("Already Added!")                                                                             | Nothing: an offer already accepted on that page moves on without charging again                                                                    |
-| `nextConfig.googleMaps` (Google address autocomplete)                                                                 | Nothing: no campaign had an API key set                                                                                                            |
-| Events `cart:package-swapped`, `order:redirect-missing`, `address:messages-loaded` (`next.on` warns)                  | Remove the listener                                                                                                                                |
-| Event `upsell:accepted`                                                                                               | Listen for `upsell:added`                                                                                                                          |
-| `dl_package_swapped`                                                                                                  | A bundle change now sends `dl_remove_from_cart` + `dl_add_to_cart`                                                                                 |
-| `token` and `pmData` on `payment:tokenized`                                                                           | The event still fires without them; a warning says so once a page                                                                                  |
+These no longer work. Fix them if your page uses them.
+
+| 0.4.x                                                                                                                 | What to do                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-prospect-config`, `data-min-phone-digits`, `data-email-field`, `data-phone-field` (logs a warning)              | Set [`data-next-lead`](attribute-reference/objects/checkout.md) on the form, and mark inputs with [`data-next-field`](attribute-reference/inputs/data-next-field.md). The address service checks the phone |
+| `data-next-action="accept-upsell"`, `data-next-upsell-option`, `data-next-upsell-select`, `data-next-upsell-quantity` | Put a [selector](attribute-reference/objects/selector.md) on the upsell page, with a `data-next-action="acceptUpsell"` button                                                                              |
+| Duplicate-upsell modal ("Already Added!")                                                                             | Nothing. An offer already accepted on that page moves on and does not charge again                                                                                                                         |
+| `nextConfig.googleMaps` (Google address autocomplete)                                                                 | Nothing. No campaign had an API key set                                                                                                                                                                    |
+| Events `cart:package-swapped`, `order:redirect-missing`, `address:messages-loaded` (`next.on` warns)                  | Remove the listener                                                                                                                                                                                        |
+| Event `upsell:accepted`                                                                                               | Listen for `upsell:added`                                                                                                                                                                                  |
+| `dl_package_swapped`                                                                                                  | Nothing. A bundle change now sends `dl_remove_from_cart` and `dl_add_to_cart`                                                                                                                              |
+| `token` and `pmData` on `payment:tokenized`                                                                           | Nothing. The event still fires without them, and a warning says so once                                                                                                                                    |
 
 ## Works differently
+
+You do not need to change anything here. These work in a new way.
 
 ### Checkout
 
 - **Express buttons** place the order without checking the form, as in 0.4.x.
-  - PayPal, Apple Pay, Google Pay or Shop Pay chosen _in the form_ checks what
-    `nextConfig.paymentConfig.expressCheckout.requireValidation` asks: the `requiredFields`
-    listed, the whole form when none are listed, nothing when it is `false`. Unset, the whole
-    form. It sends the shopper's details. Now set per method, as `validate` in
-    `paymentConfig.paymentMethods`, which is read first
-    ([Settings](building-pages/payments.md#settings)).
-  - Klarna and the other redirect methods chosen in the form get the form's full checks.
-- **Coupon on an empty cart** is checked once the cart is first priced. `next.applyCoupon` still
-  answers `true` at once.
-- **Phone placeholder**: the page's own is kept (0.4.43 replaced it with `Phone*`).
-- **Card expiry selects**: an empty `exp-month` select is filled with months named in the page's
-  language (0.4.43 wrote them in English); a list the page wrote is kept.
-- **`data-next-address`**: `-lang` and `-api` are not read.
-- **`addressConfig.countries` / `dontShowStates`**: only the campaign's shipping countries that
-  are also in the list are offered.
-- **`expressCheckout.methodOrder`**: only the campaign's express methods in the list show, in
-  its order. Default: the campaign's order; `paymentConfig.expressPaymentMethods` lists
-  the buttons the page supports.
+- **A wallet picked in the form** (PayPal, Apple Pay, Google Pay, Shop Pay) checks what
+  `nextConfig.paymentConfig.expressCheckout.requireValidation` asks:
+
+  | `requireValidation`         | The form checks             |
+  | --------------------------- | --------------------------- |
+  | Not set                     | The whole form              |
+  | `requiredFields` has a list | Only the fields in the list |
+  | `false`                     | Nothing                     |
+
+  The new way is `validate` on each method in `paymentConfig.paymentMethods`. It is read first
+  ([Settings](building-pages/payments.md#settings)).
+
+- **Klarna and the other redirect methods** picked in the form check the whole form.
+- **A coupon on an empty cart** is checked when the cart first gets a price. `next.applyCoupon`
+  still answers `true` at once.
+- **Phone placeholder:** your page's own placeholder is kept. 0.4.43 replaced it with `Phone*`.
+- **Card expiry selects:** an empty `exp-month` select is filled with month names in the page's
+  language. 0.4.43 wrote them in English. A list your page wrote is kept.
+- **`data-next-address`:** `-lang` and `-api` are not read.
+- **`addressConfig.countries` / `dontShowStates`:** only the countries that are in your list and
+  also in the campaign's shipping countries are offered.
+- **`expressCheckout.methodOrder`:** only the campaign's express methods in your list show, in
+  your order. Without it, the campaign's order is used. `paymentConfig.expressPaymentMethods`
+  lists the buttons your page supports.
 - **`data-next-include-shipping`** is ignored. 0.4.x never sent it to the API either.
-- **A declined card** shows `payment.errors.<code>`, or `payment.errors.generic` for a code with no
-  sentence of its own ([Language](attribute-reference/setup/language.md)). 0.4.43 showed the
-  gateway's English wording (`payment_details`) for such a code; it is no longer shown.
+- **A declined card** shows `payment.errors.<code>`, or `payment.errors.generic` when the code
+  has no sentence of its own ([Language](attribute-reference/setup/language.md)). 0.4.43 showed
+  the gateway's English text (`payment_details`). That text is no longer shown.
 
 ### Events
 
-- `checkout:started` still comes on every checkout page; the new `checkout.started` comes once per
-  checkout.
-- `next.exitIntent()` also takes `id` and `name`, which reach `promotion_viewed` and
+- `checkout:started` still comes on every checkout page. The new `checkout.started` comes once
+  for each checkout.
+- `next.exitIntent()` also takes `id` and `name`. They reach `promotion_viewed` and
   `promotion_selected`.
 
 ### dataLayer
@@ -111,45 +121,80 @@ Every 0.4.43 attribute, method, event and config key is listed in
 
 ### Widgets
 
-- `data-next-tooltip`: same look, placed above (or below when there is no room) without
-  floating-ui. `-placement` is ignored.
+- `data-next-tooltip` looks the same. It is placed above, or below when there is no room.
+  `-placement` is ignored.
 
 ## Deprecated
 
-Still works. Use the right column on new pages.
+These still work. Use the new name on new pages.
 
-| 0.4.x                                                                                                                                                                      | Use instead                                                                                                                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-next-checkout-field="fname"`, `address1`, `postal`, …                                                                                                                | `first_name`, `last_name`, `line1`, `line2`, `city`, `state`, `postcode`, `phone_number`                                                                                                                                                                                |
-| `os-checkout-field`, `os-checkout-element`, `os-checkout-step`                                                                                                             | `data-next-checkout-field`, `data-next-component`, `data-next-checkout-step`                                                                                                                                                                                            |
-| `data-trigger-on`, `data-auto-create="false"` on the form                                                                                                                  | [`data-next-lead`](attribute-reference/objects/checkout.md): `email`, `phone`, `email+phone`, `off`                                                                                                                                                                     |
-| `next:prospect-cart-created` on the form                                                                                                                                   | `next.on('user.created')`                                                                                                                                                                                                                                               |
-| `next.getShippingMethods / setShippingMethod / getSelectedShippingMethod`                                                                                                  | Read `next.snapshot().cart.shipping_method`; set with `next.actions.setShipping(id)`                                                                                                                                                                                    |
-| `data-next-upsell-quantity-toggle` on the offer                                                                                                                            | `data-next-quantity` on the offer, or a bundle selector inside it                                                                                                                                                                                                       |
-| `next.addUpsell`, `canAddUpsells`, `getCompletedUpsells`, `isUpsellAlreadyAdded`, `getAvailableVariantAttributes`, `getPackageByVariantSelection` (on post-purchase pages) | `data-next-upsell-action="add"` on an offer, or `next.actions.acceptUpsell({ items: '12x2' })`                                                                                                                                                                          |
-| `next.setMetadata`, `addMetadata`, `getMetadata`, `clearMetadata`                                                                                                          | `next.actions.setMetadata({ key: value })`; read `next.context().attribution`                                                                                                                                                                                           |
-| `data-next-bundle-selector-id` on the offer                                                                                                                                | Put the `[data-next-bundle-selector]` inside `[data-next-upsell]`                                                                                                                                                                                                       |
-| `next.on('cart:updated')` and the other 0.4.x event names                                                                                                                  | The [Event Reference](events.md) names. The old ones still fire with their 0.4.43 payloads                                                                                                                                                                              |
-| `dl_*` in `window.dataLayer` / `NextDataLayer`, `NextDataLayerTransformFn`                                                                                                 | `next.analytics.on(name, fn)` with the [tracking names](/analytics): `dl_add_to_cart` → `product_added_to_cart`, `dl_purchase` → `checkout_completed`, `dl_user_data` → `page_viewed`, …                                                                                |
-| `nextConfig.currencyBehavior: 'auto'`                                                                                                                                      | `data-currency="auto"` on the script tag ([Loader script](attribute-reference/setup/loader-script.md))                                                                                                                                                                  |
-| `nextConfig.analytics.providers.gtm.enabled`, `providers.facebook.enabled`, `nextConfig.storeName`                                                                         | `nextConfig.analytics.destinations.gtm.enabled`, `destinations.meta.enabled` and `destinations.meta.storeName` ([Destinations](analytics-reference/destinations/overview.md#config)). The Meta pixel is built in again, and the 0.4.x keys still turn GTM and Meta on   |
-| `nextConfig.analytics.providers.rudderstack.enabled`                                                                                                                       | `nextConfig.analytics.destinations.rudderstack.enabled` ([RudderStack](analytics-reference/destinations/rudderstack.md)): the same calls, event names and properties as 0.4.x. The 0.4.x key still turns it on                                                          |
-| `nextConfig.analytics.providers.<gtm\|facebook\|rudderstack>.blockedEvents`                                                                                                | Still works: each `dl_*` name, matched verbatim, stays off that one destination (`window.dataLayer`, Meta, RudderStack). `window.NextDataLayer` still gets it. `destinations.<name>.blockedEvents` does the same for every destination, GA4 too, by tracking event name |
-| `nextConfig.analytics.providers.nextCampaign.enabled`                                                                                                                      | Nothing: NEXT's own analytics is always on                                                                                                                                                                                                                              |
-| `nextConfig.analytics.providers.custom`                                                                                                                                    | A listener: `next.analytics.on('*', (event) => fetch(url, { method: 'POST', keepalive: true, body: JSON.stringify(event) }))` ([By hand](analytics-reference/destinations/overview.md#by-hand))                                                                         |
-| `data-next-timer`, `data-next-accordion`, `data-next-tooltip`, `data-next-component="scroll-hint"`                                                                         | Your own script or CSS: `<details>` for an accordion, `title` or CSS for a tooltip                                                                                                                                                                                      |
-| `<meta name="data-next-tracking-tag">`, `os-tracking-tag`                                                                                                                  | `next.actions.setMetadata({ fb_test_code: 'TEST30399' })` from a script ([JavaScript API](javascript-api.md))                                                                                                                                                           |
+### Checkout
 
-`data-next-i18n`, `nextConfig.locale` and `nextConfig.translations` work as in 0.4.x, by the same
-keys; see [Language](attribute-reference/setup/language.md). Without `locale`, prices and the
-checkout follow the campaign's language (0.4.x: the browser's for prices, English for the checkout).
-CAD, AUD, NZD, HKD and MXN prices carry their prefix (`CA$49.90`) unless the page's language is
-their own market's (0.4.x: a bare `$` everywhere); `formats.currency.<code>` in `translations` sets
-it ([Language and currency](recipes/language-and-currency.md)).
+| 0.4.x                                                       | Use instead                                                                                                                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-next-checkout-field="fname"`, `address1`, `postal`, … | [`data-next-field`](attribute-reference/inputs/data-next-field.md): `first_name`, `last_name`, `line1`, `line2`, `city`, `state`, `postcode`, `phone`                    |
+| `os-checkout-field`                                         | `data-next-field`                                                                                                                                                        |
+| `os-checkout-step`                                          | `data-next-step` ([Checkout](attribute-reference/objects/checkout.md))                                                                                                   |
+| `os-checkout-element`                                       | The attribute for that part, such as `data-next-query="checkout.errors.payment"` for an error box ([Legacy attributes](attribute-reference/legacy/legacy-attributes.md)) |
+| `data-trigger-on`, `data-auto-create="false"` on the form   | [`data-next-lead`](attribute-reference/objects/checkout.md): `email`, `phone`, `email+phone`, `off`                                                                      |
+| `next:prospect-cart-created` on the form                    | `next.on('user.created')`                                                                                                                                                |
 
-The page widgets (timer, accordion, tooltip, scroll hint) load in a small chunk only on pages that
-use them, and keep their 0.4.x attributes and events (`timer:expired`, `accordion:*`,
-`scroll-hint:updated`).
+### Upsells
+
+| 0.4.x                                                                            | Use instead                                                                                                                 |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `data-next-upsell-quantity-toggle` on the offer                                  | `data-next-items="12x2"` on the `acceptUpsell` button, or a [selector](attribute-reference/objects/selector.md) on the page |
+| `data-next-bundle-selector-id` on the offer                                      | `data-next-action="acceptUpsell"` with `data-next-selector-id`                                                              |
+| `next.addUpsell`, `canAddUpsells`, `getCompletedUpsells`, `isUpsellAlreadyAdded` | `data-next-action="acceptUpsell"` on a button, or `next.actions.acceptUpsell({ items: '12x2' })`                            |
+| `next.getAvailableVariantAttributes`, `getPackageByVariantSelection`             | A selector with variant slots                                                                                               |
+
+### JavaScript
+
+| 0.4.x                                                                     | Use instead                                                                                                   |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `next.getShippingMethods / setShippingMethod / getSelectedShippingMethod` | Read `next.snapshot().cart.shipping_method`. Set with `next.actions.setShipping({ shipping_id })`             |
+| `next.setMetadata`, `addMetadata`, `getMetadata`, `clearMetadata`         | `next.actions.setMetadata({ key: value })`. Read `next.context().attribution`                                 |
+| `next.on('cart:updated')` and the other 0.4.x event names                 | The names in the [Event Reference](events.md). The old ones still fire, with their 0.4.43 data                |
+| `<meta name="data-next-tracking-tag">`, `os-tracking-tag`                 | `next.actions.setMetadata({ fb_test_code: 'TEST30399' })` from a script ([JavaScript API](javascript-api.md)) |
+
+### Analytics
+
+| 0.4.x                                                                      | Use instead                                                                                                                                                                                     |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dl_*` in `window.dataLayer` / `NextDataLayer`, `NextDataLayerTransformFn` | `next.analytics.on(name, fn)` with the [tracking names](/analytics): `dl_add_to_cart` is `product_added_to_cart`, `dl_purchase` is `checkout_completed`, `dl_user_data` is `page_viewed`, …     |
+| `analytics.providers.gtm.enabled`                                          | `analytics.destinations.gtm.enabled` ([Destinations](analytics-reference/destinations/overview.md#config))                                                                                      |
+| `analytics.providers.facebook.enabled`, `nextConfig.storeName`             | `analytics.destinations.meta.enabled`, `destinations.meta.storeName`                                                                                                                            |
+| `analytics.providers.rudderstack.enabled`                                  | `analytics.destinations.rudderstack.enabled` ([RudderStack](analytics-reference/destinations/rudderstack.md)). Same calls, event names and properties as 0.4.x                                  |
+| `analytics.providers.<gtm\|facebook\|rudderstack>.blockedEvents`           | `analytics.destinations.<name>.blockedEvents`, by tracking event name. It works for GA4 too                                                                                                     |
+| `analytics.providers.custom`                                               | A listener: `next.analytics.on('*', (event) => fetch(url, { method: 'POST', keepalive: true, body: JSON.stringify(event) }))` ([By hand](analytics-reference/destinations/overview.md#by-hand)) |
+| `analytics.providers.nextCampaign.enabled`                                 | Remove it. NEXT's own analytics is always on                                                                                                                                                    |
+
+All the keys are under `nextConfig`. The old `blockedEvents` keeps each `dl_*` name you list off
+that one destination (`window.dataLayer`, Meta or RudderStack). `window.NextDataLayer` still gets
+it.
+
+### Settings and widgets
+
+| 0.4.x                                                                                              | Use instead                                                                                            |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `nextConfig.currencyBehavior: 'auto'`                                                              | `data-currency="auto"` on the script tag ([Loader script](attribute-reference/setup/loader-script.md)) |
+| `data-next-timer`, `data-next-accordion`, `data-next-tooltip`, `data-next-component="scroll-hint"` | Your own script or CSS: `<details>` for an accordion, `title` or CSS for a tooltip                     |
+
+The page widgets (timer, accordion, tooltip, scroll hint) load only on pages that use them. They
+keep their 0.4.x attributes and events (`timer:expired`, `accordion:*`, `scroll-hint:updated`).
+
+### Language and currency
+
+`data-next-i18n`, `nextConfig.locale` and `nextConfig.translations` work as in 0.4.x, with the
+same keys ([Language](attribute-reference/setup/language.md)). Two things changed:
+
+| What                           | 0.4.x                                                 | Now                                                                      |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| No `locale` set                | Prices in the browser's language, checkout in English | Prices and checkout in the campaign's language                           |
+| CAD, AUD, NZD, HKD, MXN prices | A bare `$` everywhere                                 | A prefix (`CA$49.90`), unless the page is in their own market's language |
+
+`formats.currency.<code>` in `translations` sets the prefix
+([Language and currency](recipes/language-and-currency.md)).
 
 ## Unchanged
 

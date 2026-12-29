@@ -95,7 +95,7 @@ async function mount(
   file: string,
   options: {
     order?: (body: any) => Response;
-    sheet?: (body: any) => Response;
+    sheet?: (body: any) => Response | Promise<Response>;
     rulesDown?: boolean;
     countries?: Campaign['available_shipping_countries'];
     markup?: (body: HTMLElement) => void;
@@ -443,6 +443,27 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     expect(orders()).toHaveLength(0);
   });
 
+  it('keeps the card fields of a page left open for hours, and pays on the press after payment.js refused one', async () => {
+    const { fill, card, submit, $, orders } = await mount('olympus/checkout.html');
+    const fields = FakeNextPayment.last;
+    fill(SHIPPING);
+    card();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3 * 60 * 60 * 1000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    FakeNextPayment.fail = 'Signature expired';
+    await submit();
+    await flush();
+    expect($('[data-next-component="credit-error-text"]').textContent).toBe('Signature expired');
+    FakeNextPayment.fail = undefined;
+    await submit();
+    await flush();
+    await flush();
+    now.mockRestore();
+    expect(FakeNextPayment.last).toBe(fields);
+    expect(FakeNextPayment.submitted).toHaveLength(2);
+    expect(orders()).toHaveLength(1);
+  });
+
   it('asks for the security code again, at its field, once the hosted field emptied it', async () => {
     const { fill, card, submit, $, orders } = await mount('olympus/checkout.html');
     const again = 'Enter your security code again';
@@ -750,7 +771,15 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       'link',
       'acme_pay',
     ]);
-    expect(buttons.slice(0, 3).every((b) => b.querySelector('svg'))).toBe(true);
+    expect(buttons.slice(0, 3).map((b) => b.querySelector('img')?.getAttribute('src'))).toEqual(
+      ['paypal', 'apple_pay', 'link'].map(
+        (code) => `https://i18n-rules.nextcommerce.com/v1/payment-express/${code}.svg`,
+      ),
+    );
+    expect(buttons[0]!.querySelector('img')?.alt).toBe('PayPal');
+    buttons[0]!.querySelector('img')!.dispatchEvent(new Event('error'));
+    expect(buttons[0]!.querySelector('img')).toBeNull();
+    expect(buttons[0]!.querySelector('.payment-btn__label')?.textContent).toBe('PayPal');
     expect(buttons[2]!.classList).toContain('cc-link');
     expect(buttons[3]!.querySelector('.payment-btn__label')?.textContent).toBe('Acme Pay');
     buttons[3]!.click();
@@ -981,6 +1010,39 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(navigate).toHaveBeenCalledWith(expect.stringContaining('ref_id=R1'));
     });
 
+    it('places one order when the sheet reports its approval twice', async () => {
+      withApplePay();
+      const { orders } = await mount('olympus/checkout.html');
+      const button = FakeNextApplePay.last!;
+      await button.onClick();
+      button.onAuthorized(AUTHORIZED);
+      button.onAuthorized(AUTHORIZED);
+      await flush();
+      await flush();
+      expect(orders()).toHaveLength(1);
+      expect(button.completed).toEqual([{ success: true }]);
+    });
+
+    it('shows it is loading while the sheet is priced, and takes no second press until then', async () => {
+      withApplePay();
+      let priced = (_: Response) => {};
+      const { api } = await mount('olympus/checkout.html', {
+        sheet: () => new Promise<Response>((done) => (priced = done)),
+      });
+      expect(redirect().classList).not.toContain('next-loading');
+      const button = FakeNextApplePay.last!;
+      const first = button.onClick();
+      const second = button.onClick();
+      await flush();
+      expect(native().classList).toContain('next-loading');
+      expect(native().style.pointerEvents).toBe('none');
+      expect(api.calls.filter((c) => c.url.endsWith('/orders/payment-sheet/'))).toHaveLength(1);
+      priced(json(SHEET));
+      expect(await second).toEqual(await first);
+      expect(native().classList).not.toContain('next-loading');
+      expect(native().style.pointerEvents).toBe('');
+    });
+
     it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
       withApplePay();
       const { navigate, $ } = await mount('olympus/checkout.html', {
@@ -998,10 +1060,12 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect($('[data-next-component="credit-error"]').style.display).toBe('none');
     });
 
-    it('says so next to the express buttons when the sheet cannot be priced', async () => {
+    it('says so next to the express buttons when the sheet cannot be priced, and pays at the gateway from then on', async () => {
       withApplePay();
       const { $, orders } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
       expect(await FakeNextApplePay.last!.onClick()).toEqual({});
+      expect(native().style.display).toBe('none');
+      expect(redirect().style.display).toBe('');
       FakeNextApplePay.last!.onError({ success: false, errors: { lines: ['This field is required.'] } });
       await flush();
       expect($('[data-next-component="express-error"]').style.display).toBe('flex');
@@ -1009,22 +1073,45 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
     });
 
     it('keeps the button that pays at the gateway where the device or payment.js has no Apple Pay sheet', async () => {
-      await mount('olympus/checkout.html');
+      const { engine } = await mount('olympus/checkout.html');
       expect(FakeNextApplePay.last).toBeUndefined();
       expect(redirect().style.display).toBe('');
+      expect(engine.log.entries().map((entry) => entry.message)).toContain('payment.js has no NextApplePay');
 
       document.body.innerHTML = '';
       withApplePay();
       FakeNextApplePay.canPay = false;
+      const timers = vi.spyOn(globalThis, 'setTimeout');
       const { orders, navigate } = await mount('olympus/checkout.html', {
         order: () => json({ ref_id: 'R5', payment_complete_url: 'https://pay.test/R5' }),
       });
       expect(native().style.display).toBe('none');
+      expect(redirect().classList).toContain('next-loading');
+      redirect().click();
+      await flush();
+      expect(orders()).toHaveLength(0);
+      (timers.mock.calls.find(([, wait]) => wait === 3000)![0] as () => void)();
+      timers.mockRestore();
+      expect(redirect().classList).not.toContain('next-loading');
       redirect().click();
       await flush();
       await flush();
       expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
       expect(navigate).toHaveBeenCalledWith('https://pay.test/R5');
+    });
+
+    it('keeps the button that pays at the gateway, and logs why, when payment.js cannot draw its button', async () => {
+      (window as unknown as { NextApplePay: unknown }).NextApplePay = class {
+        constructor() {
+          throw new Error('unknown buttonType');
+        }
+      };
+      const { engine } = await mount('olympus/checkout.html');
+      expect(redirect().style.display).toBe('');
+      expect(native().style.display).toBe('none');
+      expect(engine.log.entries().filter((entry) => entry.level === 'warn')).toMatchObject([
+        { message: 'NextApplePay did not load', data: 'Error: unknown buttonType' },
+      ]);
     });
 
     it('pays at the gateway when the page sets flow: redirect, and gives a native button the page’s options', async () => {
