@@ -1819,7 +1819,7 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
       document.querySelector<HTMLElement>(`[data-next-payment] [data-next-value="${code}"]`)!;
     const note = method('klarna').querySelector<HTMLElement>('.next-payment-note')!;
     expect(method('klarna').querySelector('img')?.getAttribute('src')).toBe(
-      'https://i18n-rules.nextcommerce.com/v1/payment-logos/klarna.svg',
+      'https://i18n-rules.nextcommerce.com/v1/payment-icons/klarna.svg',
     );
     expect(method('card_token').querySelector('.next-payment-note')).toBeNull();
     expect(note.textContent).toContain('Continue to Klarna to pay');
@@ -1829,7 +1829,7 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     radio.dispatchEvent(new Event('change', { bubbles: true }));
     await flush();
     expect(note.style.height).toBe('');
-    expect(note.querySelector('img')?.getAttribute('src')).toContain('/v1/payment-logos/klarna.svg');
+    expect(note.querySelector('img')?.getAttribute('src')).toContain('/v1/payment-icons/klarna.svg');
     for (const img of method('klarna').querySelectorAll('img')) img.dispatchEvent(new Event('error'));
     expect(method('klarna').querySelector('.next-payment-logo')).toBeNull();
   });

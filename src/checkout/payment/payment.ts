@@ -166,7 +166,7 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement, all = f
   const draw = (code: string, text: string) => {
     if (code === 'card_token') return formMethod(code, text, undefined, cardFields());
 
-    const logo = () => paymentImage('payment-logos', code, 22);
+    const logo = () => paymentImage('payment-icons', code, 24);
     return formMethod(code, text, logo(), redirectNote(text, logo()));
   };
 

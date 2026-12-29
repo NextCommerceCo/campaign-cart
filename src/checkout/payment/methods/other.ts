@@ -8,7 +8,7 @@ export const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className
   return el;
 };
 
-type ImageFolder = 'payment-express' | 'payment-logos';
+type ImageFolder = 'payment-express' | 'payment-icons';
 
 /** A method's picture from i18n-rules, `height` pixels high. */
 export function paymentImage(folder: ImageFolder, code: string, height: number, alt = ''): HTMLImageElement {
