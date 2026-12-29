@@ -7,7 +7,7 @@ order: 3
 
 # What's new in 0.5.4
 
-Three new things for payments, and one new guide.
+Three new things for payments, payment improvements, and one new guide.
 
 | New                            | Do you need to change your page? |
 | ------------------------------ | -------------------------------- |
@@ -15,6 +15,7 @@ Three new things for payments, and one new guide.
 | Choose the payment methods     | Only if you want to              |
 | Style the card fields          | Only if you want to              |
 | The card expiry formats itself | No                               |
+| Payment improvements           | No                               |
 
 ## Apple Pay on the page
 
@@ -88,6 +89,10 @@ In a `card.expiry` input, the shopper types only numbers. The SDK adds the slash
 | `5`               | `05 / `         |
 
 [data-next-payment](attribute-reference/widgets/data-next-payment.md)
+
+## Payment improvements
+
+The SDK's payment code is improved: the express buttons and the card fields load and work better.
 
 ## New guide: Payments
 
