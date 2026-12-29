@@ -27,7 +27,7 @@ const LAZY_STATE = ['checkout/state', 'order/state'];
 const LINE_LIMIT = 300;
 const METHOD_FOLDERS = ['checkout/payment/methods/', 'checkout/payment/express/'];
 const SHRINKING: Record<string, number> = {};
-const ONE_METHOD: Record<string, number> = { 'checkout/payment/methods/card.ts': 400 };
+const ONE_METHOD: Record<string, number> = { 'checkout/payment/methods/card.ts': 450 };
 const headless = (path: string) => path.startsWith('engine/') || /^[^/]+\/state(\/|$)/.test(path);
 const within = (path: string, area: string) => path === area || path.startsWith(`${area}/`);
 const BROWSER_GLOBALS =

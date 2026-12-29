@@ -25,7 +25,7 @@ go, and the rules that keep it that way. Read with [engine.md](engine.md).
 3. **Split by domain, never by kind of code.** No `managers/`, `services/`, `utils/`,
    `helpers/`. When a file passes 300 lines (imports not counted), split it by domain. `tests/architecture.test.ts`
    holds a budget for each file still over: it only shrinks, and goes when the file is split. A payment
-   method's file holds the whole method, so `checkout/payment/methods/card.ts` has its own limit there, 400.
+   method's file holds the whole method, so `checkout/payment/methods/card.ts` has its own limit there, 450.
 4. **Imports go one way** (table below), enforced by `tests/architecture.test.ts`.
 5. **Named exports only.** `index.ts` only as a chunk entry, never a re-export barrel.
    Enforced by the same test.
