@@ -19,15 +19,15 @@ export function paymentImage(folder: ImageFolder, code: string, height: number, 
   return image;
 }
 
-function logoOf(image: HTMLElement): HTMLElement {
-  const span = element('span', 'next-payment-logo');
+function iconOf(image: HTMLElement): HTMLElement {
+  const span = element('span', 'next-payment-icon');
   image.onerror = () => span.remove();
   span.append(image);
   return span;
 }
 
-/** What a method paid at its own page shows under its name while it is picked: its logo and two lines. */
-export function redirectNote(name: string, logo: HTMLElement): HTMLElement {
+/** What a method paid at its own page shows under its name while it is picked: its icon and two lines. */
+export function redirectNote(name: string, icon: HTMLElement): HTMLElement {
   const line = (className: string, key: string, english: string) => {
     const p = element('p', className);
     p.textContent = textOf(key, english).replace('{method}', name);
@@ -36,7 +36,7 @@ export function redirectNote(name: string, logo: HTMLElement): HTMLElement {
 
   const note = element('div', 'next-payment-note');
   note.append(
-    logoOf(logo),
+    iconOf(icon),
     line('next-payment-note-title', 'payment.redirect.title', 'Continue to {method} to pay'),
     line(
       'next-payment-note-text',
@@ -47,8 +47,8 @@ export function redirectNote(name: string, logo: HTMLElement): HTMLElement {
   return note;
 }
 
-/** A method in `[data-next-payment]`: its radio and name, with a logo, and its fields or note under them. */
-export function formMethod(code: string, text: string, logo?: HTMLElement, body?: HTMLElement): HTMLElement {
+/** A method in `[data-next-payment]`: its radio and name, with an icon, and its fields or note under them. */
+export function formMethod(code: string, text: string, icon?: HTMLElement, body?: HTMLElement): HTMLElement {
   const el = element('div', 'next-payment-method');
   el.setAttribute('data-next-value', code);
 
@@ -63,7 +63,7 @@ export function formMethod(code: string, text: string, logo?: HTMLElement, body?
   const label = element('label', 'next-payment-option');
   label.append(radio, name);
 
-  if (logo) label.append(logoOf(logo));
+  if (icon) label.append(iconOf(icon));
 
   el.append(label);
   if (body) el.append(body);

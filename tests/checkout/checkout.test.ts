@@ -1810,7 +1810,7 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'klarna']);
   });
 
-  it('draws each other method with its logo and a note that opens while it is picked', async () => {
+  it('draws each other method with its icon and a note that opens while it is picked', async () => {
     (window as unknown as { nextConfig: unknown }).nextConfig = {
       paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },
     };
@@ -1831,7 +1831,7 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(note.style.height).toBe('');
     expect(note.querySelector('img')?.getAttribute('src')).toContain('/v1/payment-icons/klarna.svg');
     for (const img of method('klarna').querySelectorAll('img')) img.dispatchEvent(new Event('error'));
-    expect(method('klarna').querySelector('.next-payment-logo')).toBeNull();
+    expect(method('klarna').querySelector('.next-payment-icon')).toBeNull();
   });
 
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {
