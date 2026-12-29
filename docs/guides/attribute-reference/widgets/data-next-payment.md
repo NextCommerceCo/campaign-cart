@@ -16,7 +16,7 @@ what a wallet checks: [Settings](../../building-pages/payments.md#settings).
 ```
 
 Empty, the SDK draws one radio per method, in the campaign's order, with the card fields under the
-card. For your own layout, put the fields inside; a radio for a method the campaign does not offer
+card. Every other method has its logo, and a short note that opens while it is picked. For your own layout, put the fields inside; a radio for a method the campaign does not offer
 is hidden with its label:
 
 ```html
@@ -42,3 +42,22 @@ too.
 ## Set by the SDK
 
 `data-next-value="<method>"` on each drawn method, and `data-next-selected` on the picked one.
+
+## What the SDK draws
+
+| Class                      | What it is                                         |
+| -------------------------- | -------------------------------------------------- |
+| `.next-payment-method`     | One method: its row, and its fields or note        |
+| `.next-payment-option`     | The row: the radio, the name and the logo          |
+| `.next-payment-logo`       | The logo. Removed when the SDK has none for it     |
+| `.next-payment-fields`     | The card fields                                    |
+| `.next-payment-note`       | The note of a method the shopper pays at elsewhere |
+| `.next-payment-note-title` | Its first line                                     |
+| `.next-payment-note-text`  | Its second line                                    |
+
+The note's text comes from two keys in `translations`. `{method}` is the method's name:
+
+| Key                      | Default                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| `payment.redirect.title` | Continue to {method} to pay                               |
+| `payment.redirect.note`  | You approve the payment at {method}, then come back here. |

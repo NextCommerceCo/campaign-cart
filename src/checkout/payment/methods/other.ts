@@ -1,5 +1,6 @@
 import { I18N_RULES } from '../../../engine/display/texts';
 import { FIELD_ATTR } from '../../form/fields';
+import { textOf } from '../../form/texts';
 
 export const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, key?: string) => {
   const el = Object.assign(document.createElement(tag), { className });
@@ -18,8 +19,28 @@ export function paymentImage(folder: ImageFolder, code: string, height: number, 
   return image;
 }
 
-/** A method in `[data-next-payment]`: its radio and name, with a logo and its own fields when it has them. */
-export function formMethod(code: string, text: string, logo?: HTMLElement, fields?: HTMLElement): HTMLElement {
+/** What a method paid at its own page says under its name while it is picked. */
+export function redirectNote(name: string): HTMLElement {
+  const line = (className: string, key: string, english: string) => {
+    const p = element('p', className);
+    p.textContent = textOf(key, english).replace('{method}', name);
+    return p;
+  };
+
+  const note = element('div', 'next-payment-note');
+  note.append(
+    line('next-payment-note-title', 'payment.redirect.title', 'Continue to {method} to pay'),
+    line(
+      'next-payment-note-text',
+      'payment.redirect.note',
+      'You approve the payment at {method}, then come back here.',
+    ),
+  );
+  return note;
+}
+
+/** A method in `[data-next-payment]`: its radio and name, with a logo, and its fields or note under them. */
+export function formMethod(code: string, text: string, logo?: HTMLElement, body?: HTMLElement): HTMLElement {
   const el = element('div', 'next-payment-method');
   el.setAttribute('data-next-value', code);
 
@@ -42,6 +63,6 @@ export function formMethod(code: string, text: string, logo?: HTMLElement, field
   }
 
   el.append(label);
-  if (fields) el.append(fields);
+  if (body) el.append(body);
   return el;
 }

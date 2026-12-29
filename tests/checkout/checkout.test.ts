@@ -1810,6 +1810,29 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'klarna']);
   });
 
+  it('draws each other method with its logo and a note that opens while it is picked', async () => {
+    (window as unknown as { nextConfig: unknown }).nextConfig = {
+      paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },
+    };
+    await mount('', { html: page() });
+    const method = (code: string) =>
+      document.querySelector<HTMLElement>(`[data-next-payment] [data-next-value="${code}"]`)!;
+    const note = method('klarna').querySelector<HTMLElement>('.next-payment-note')!;
+    expect(method('klarna').querySelector('img')?.getAttribute('src')).toBe(
+      'https://i18n-rules.nextcommerce.com/v1/payment-logos/klarna.svg',
+    );
+    expect(method('card_token').querySelector('.next-payment-note')).toBeNull();
+    expect(note.textContent).toContain('Continue to Klarna to pay');
+    expect(note.style.height).toBe('0px');
+    const radio = method('klarna').querySelector<HTMLInputElement>('input')!;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(note.style.height).toBe('');
+    method('klarna').querySelector('img')!.dispatchEvent(new Event('error'));
+    expect(method('klarna').querySelector('.next-payment-logo')).toBeNull();
+  });
+
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {
     const { submit, orders, navigate, engine } = await mount('', {
       html: page({ head: '<meta name="next-success-url" content="/meta-success/">' }),

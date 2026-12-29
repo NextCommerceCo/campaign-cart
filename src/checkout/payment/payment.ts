@@ -10,7 +10,7 @@ import { expressButton, otherExpress, type ExpressMethod, type ExpressOrder } fr
 import { paypal } from './express/paypal';
 import { shopPay } from './express/shop-pay';
 import { cardFields } from './methods/card';
-import { formMethod, paymentImage } from './methods/other';
+import { formMethod, paymentImage, redirectNote } from './methods/other';
 
 const EXPRESS: Record<string, ExpressMethod> = {
   apple_pay: applePay,
@@ -164,9 +164,9 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement, all = f
   const choice = paymentChoice(engine, all);
 
   const draw = (code: string, text: string) => {
-    const logo = code === 'paypal' ? paymentImage('payment-logos', code, 22) : undefined;
-    const fields = code === 'card_token' ? cardFields() : undefined;
-    return formMethod(code, text, logo, fields);
+    if (code === 'card_token') return formMethod(code, text, undefined, cardFields());
+
+    return formMethod(code, text, paymentImage('payment-logos', code, 22), redirectNote(text));
   };
 
   for (const widget of widgets) {
@@ -199,6 +199,10 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement, all = f
 
       for (const fields of widget.querySelectorAll<HTMLElement>('.next-payment-fields')) {
         collapse(fields, card);
+      }
+
+      for (const note of widget.querySelectorAll<HTMLElement>('.next-payment-note')) {
+        collapse(note, note.parentElement!.hasAttribute('data-next-selected'));
       }
     }
   };
