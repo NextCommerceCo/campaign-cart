@@ -204,7 +204,7 @@ export function bindExpress(engine: Engine, order: ExpressOrder, methodOrder: st
       const el = expressButton(method, look, offered);
       el.addEventListener('click', (e) => {
         e.preventDefault();
-        if (el.disabled) return;
+        if (el.disabled || el.classList.contains('next-loading')) return;
         el.classList.add('next-loading');
         void order.pay(method).finally(() => el.classList.remove('next-loading'));
       });

@@ -95,7 +95,7 @@ async function mount(
   file: string,
   options: {
     order?: (body: any) => Response;
-    sheet?: (body: any) => Response;
+    sheet?: (body: any) => Response | Promise<Response>;
     rulesDown?: boolean;
     countries?: Campaign['available_shipping_countries'];
     markup?: (body: HTMLElement) => void;
@@ -1002,6 +1002,26 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(button.completed).toEqual([{ success: true }]);
     });
 
+    it('shows it is loading while the sheet is priced, and takes no second press until then', async () => {
+      withApplePay();
+      let priced = (_: Response) => {};
+      const { api } = await mount('olympus/checkout.html', {
+        sheet: () => new Promise<Response>((done) => (priced = done)),
+      });
+      expect(redirect().classList).not.toContain('next-loading');
+      const button = FakeNextApplePay.last!;
+      const first = button.onClick();
+      const second = button.onClick();
+      await flush();
+      expect(native().classList).toContain('next-loading');
+      expect(native().style.pointerEvents).toBe('none');
+      expect(api.calls.filter((c) => c.url.endsWith('/orders/payment-sheet/'))).toHaveLength(1);
+      priced(json(SHEET));
+      expect(await second).toEqual(await first);
+      expect(native().classList).not.toContain('next-loading');
+      expect(native().style.pointerEvents).toBe('');
+    });
+
     it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
       withApplePay();
       const { navigate, $ } = await mount('olympus/checkout.html', {
@@ -1040,10 +1060,18 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       document.body.innerHTML = '';
       withApplePay();
       FakeNextApplePay.canPay = false;
+      const timers = vi.spyOn(globalThis, 'setTimeout');
       const { orders, navigate } = await mount('olympus/checkout.html', {
         order: () => json({ ref_id: 'R5', payment_complete_url: 'https://pay.test/R5' }),
       });
       expect(native().style.display).toBe('none');
+      expect(redirect().classList).toContain('next-loading');
+      redirect().click();
+      await flush();
+      expect(orders()).toHaveLength(0);
+      (timers.mock.calls.find(([, wait]) => wait === 3000)![0] as () => void)();
+      timers.mockRestore();
+      expect(redirect().classList).not.toContain('next-loading');
       redirect().click();
       await flush();
       await flush();
