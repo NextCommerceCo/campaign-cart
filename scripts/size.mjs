@@ -24,7 +24,7 @@ const BUDGETS = [
   { match: /^geo-.*\.js$/, name: 'geo', kb: 1 },
   { match: /^payment-(?!icons).*\.js$/, name: 'payment', kb: 1 },
   { match: /^address-line-.*\.js$/, name: 'address', kb: 0.5 },
-  { match: /^campaign-cart\.css$/, name: 'css (0.4.x)', kb: 6 },
+  { match: /^campaign-cart\.css$/, name: 'css (0.4.x)', kb: 6.3 },
 ];
 
 const files = readdirSync('dist');

@@ -120,6 +120,10 @@ class DevNextPayment implements Handlers {
       cvvLength: cvv.length,
       validNumber: number.length >= 13 && number.length <= 19 && luhn(number),
       validCvv: cvv.length === 3 || cvv.length === 4,
+      cardType:
+        Object.entries({ visa: /^4/, master: /^5[1-5]/, american_express: /^3[47]/, discover: /^6/ }).find(
+          ([, digits]) => digits.test(number),
+        )?.[0] ?? 'unknown',
     };
   }
 

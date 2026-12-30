@@ -266,6 +266,7 @@ function bindOrder(
       box = 'express';
       return checkout.paymentSheet();
     },
+    prepare: () => checkout.prepareSheet(),
     failed(method, reason) {
       box = 'express';
       checkout.sheetFailed(method, reason);

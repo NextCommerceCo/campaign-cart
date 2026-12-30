@@ -30,9 +30,14 @@ Leave the `<div>` empty:
 
 The SDK draws one row per method: the card first, then the others in the order of the campaign.
 
-- **Card**: a radio and a name. The card fields open under it when it is picked.
+![The payment methods the SDK draws: Credit Card picked on a tinted row with its brands, and under it the card number with a lock, the expiry and the CVV with a card picture, then Apple Pay and PayPal](data-next-payment-card.svg)
+
+- **Card**: a radio, a name and the card brands. The card fields open under it when it is picked. Once
+  the typed number's brand is known, the number field shows it in place of its lock.
 - **Every other method**: a radio, a name and an icon. A short note opens under it when it is
   picked.
+
+![PayPal picked: under it a picture of a page leading to PayPal, Continue to PayPal to pay, and a line saying the shopper comes back after](data-next-payment-note.svg)
 
 This is the HTML it draws, so you can style it:
 
@@ -42,9 +47,14 @@ This is the HTML it draws, so you can style it:
     <label class="next-payment-option">
       <input type="radio" class="next-payment-radio" />
       <span class="next-payment-label">Credit Card</span>
+      <span class="next-payment-icon" data-next-brand="visa"><img /></span>
+      <span class="next-payment-icon" data-next-brand="mastercard"><img /></span>
+      <!-- one per brand -->
     </label>
     <div class="next-payment-fields">
-      <!-- card number, CVV, expiry -->
+      <div class="next-payment-field" data-next-field="card.number"></div>
+      <div class="next-payment-field" data-next-field="card.cvv"></div>
+      <input class="next-payment-field" data-next-field="card.expiry" />
     </div>
   </div>
 
@@ -68,14 +78,41 @@ This is the HTML it draws, so you can style it:
 | `.next-payment-method` | One method                                         |
 | `.next-payment-option` | Its row: the radio, the name and the icon          |
 | `.next-payment-icon`   | The icon. A method without an icon has no such tag |
+| `[data-next-brand]`    | A card brand's icon, on the card's row             |
 | `.next-payment-fields` | The card fields                                    |
+| `.next-payment-field`  | One card field                                     |
 | `.next-payment-note`   | The note under a method that is not the card       |
 
-The picked method has `data-next-selected`.
+The picked method has `data-next-selected`. Once the typed number's brand is known, the number's
+container has `data-next-card-brand="visa"` and the brand's picture in `--next-card-brand-icon`. A
+field's state and message: [Style it](../../building-pages/payments.md#style-it).
+
+The brands are Visa, Mastercard, American Express and Discover. To show others, list them:
+
+```html
+<script>
+  window.nextConfig = {
+    paymentConfig: { paymentMethods: { card_token: { brands: ['visa', 'mastercard', 'jcb'] } } },
+  };
+</script>
+```
+
+The brands with an icon: `visa`, `mastercard`, `american_express`, `discover`, `diners_club`, `jcb`,
+`maestro`, `dankort`.
+
+The look above is the SDK's default. Your own CSS on these classes replaces it. An icon's height takes a
+longer selector, such as `[data-next-payment] .next-payment-icon img`: 24px, and 40px in the note. Three
+variables recolour the look, set on `:root` so the express buttons' focus ring follows too:
+
+| Variable                  | What it sets                                                                  | Default     |
+| ------------------------- | ----------------------------------------------------------------------------- | ----------- |
+| `--next-payment-accent`   | The picked radio and its row, a field in focus, focus rings, the note's arrow | `#1a73e8`   |
+| `--next-payment-border`   | The list's border, the lines between methods, the field borders               | `#8080804d` |
+| `--next-payment-selected` | The background of the picked method, its fields or note included              | `#8080801a` |
 
 ### Change the note's text
 
-Set these two keys in `translations`. The SDK puts the method's name where you write `{method}`:
+Set these two keys in [`translations`](../setup/language.md). The SDK puts the method's name where you write `{method}`:
 
 | Key                      | Default                                                   |
 | ------------------------ | --------------------------------------------------------- |

@@ -4,6 +4,7 @@ export type FieldChange = {
   validNumber?: boolean;
   validCvv?: boolean;
   cvvLength?: number;
+  cardType?: string;
 };
 export type Validation = { errors?: Array<{ attribute?: string; message?: string }> };
 

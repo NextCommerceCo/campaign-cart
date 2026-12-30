@@ -26,7 +26,7 @@ const CAMPAIGN: Campaign = {
   ],
   available_express_payment_methods: [
     { code: 'paypal', label: 'PayPal' },
-    { code: 'apple_pay', label: 'Apple Pay' },
+    { code: 'apple_pay', label: 'Apple Pay', native: true },
   ],
 };
 
@@ -70,6 +70,7 @@ class FakeNextApplePay {
   onAuthorized = (_: unknown) => {};
   onSuccess = () => {};
   onError = (_?: unknown) => {};
+  onCancel = () => {};
   constructor(readonly config: { el: string }) {
     FakeNextApplePay.last = this;
     document.getElementById(config.el)!.replaceChildren(document.createElement('span'));
@@ -1055,7 +1056,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(button.completed).toEqual([{ success: true }]);
     });
 
-    it('shows it is loading while the sheet is priced, and takes no second press until then', async () => {
+    it('shows it is loading from the press until the sheet closes or fails, and takes no second press until then', async () => {
       withApplePay();
       let priced = (_: Response) => {};
       const { api } = await mount('olympus/checkout.html', {
@@ -1071,8 +1072,61 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(api.calls.filter((c) => c.url.endsWith('/orders/payment-sheet/'))).toHaveLength(1);
       priced(json(SHEET));
       expect(await second).toEqual(await first);
+      const loading = () => [native().classList.contains('next-loading'), native().style.pointerEvents];
+      const press = async () => {
+        const request = button.onClick();
+        await flush();
+        priced(json(SHEET));
+        await request;
+      };
+      expect(loading()).toEqual([true, 'none']);
+      button.onCancel();
+      expect(loading()).toEqual([false, '']);
+
+      await press();
+      expect(loading()).toEqual([true, 'none']);
+      button.onError({ message: 'Declined' });
+      expect(loading()).toEqual([false, '']);
+
+      await press();
+      button.onAuthorized(AUTHORIZED);
+      expect(loading()).toEqual([true, 'none']);
+      await flush();
+      await flush();
+      await flush();
+      expect(button.completed).toEqual([{ success: true }]);
       expect(native().classList).not.toContain('next-loading');
-      expect(native().style.pointerEvents).toBe('');
+    });
+
+    it('takes no press until the sheet is priced, so the press itself waits for nothing', async () => {
+      withApplePay();
+      let priced = (_: Response) => {};
+      const { api } = await mount('olympus/checkout.html', {
+        sheet: () => new Promise<Response>((done) => (priced = done)),
+      });
+      const loading = () => [native().classList.contains('next-loading'), native().style.pointerEvents];
+      const sheets = () => api.calls.filter((c) => c.url.endsWith('/orders/payment-sheet/'));
+      await flush();
+      expect(sheets()).toHaveLength(1);
+      expect(loading()).toEqual([true, 'none']);
+
+      priced(json(SHEET));
+      await flush();
+      await flush();
+      expect(loading()).toEqual([false, '']);
+
+      expect(await FakeNextApplePay.last!.onClick()).toEqual(SHEET);
+      expect(sheets()).toHaveLength(1);
+    });
+
+    it('takes a press again when the sheet could not be priced ahead of it, with no error shown', async () => {
+      withApplePay();
+      const { $ } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
+      await flush();
+      await flush();
+      expect([native().classList.contains('next-loading'), native().style.pointerEvents]).toEqual([false, '']);
+      expect(native().style.display).toBe('');
+      expect($('[data-next-component="express-error"]').style.display).not.toBe('flex');
     });
 
     it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
@@ -1096,6 +1150,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       withApplePay();
       const { $, orders } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
       expect(await FakeNextApplePay.last!.onClick()).toEqual({});
+      expect(native().classList).not.toContain('next-loading');
       expect(native().style.display).toBe('none');
       expect(redirect().style.display).toBe('');
       FakeNextApplePay.last!.onError({ success: false, errors: { lines: ['This field is required.'] } });
@@ -1144,6 +1199,26 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(engine.log.entries().filter((entry) => entry.level === 'warn')).toMatchObject([
         { message: 'NextApplePay did not load', data: 'Error: unknown buttonType' },
       ]);
+    });
+
+    it.each([
+      ['says its sheet cannot open on this page', { native: false }],
+      ['does not say where its sheet opens', {}],
+    ])('pays at the gateway, without payment.js’s button, when the campaign %s', async (_, flag) => {
+      withApplePay();
+      const { orders, navigate } = await mount('olympus/checkout.html', {
+        campaign: { available_express_payment_methods: [{ code: 'apple_pay', label: 'Apple Pay', ...flag }] },
+        order: () => json({ ref_id: 'R6', payment_complete_url: 'https://pay.test/R6' }),
+      });
+      expect(FakeNextApplePay.last).toBeUndefined();
+      expect(document.querySelector('[data-next-express-native]')).toBeNull();
+      expect(redirect().style.display).toBe('');
+      expect(redirect().classList).not.toContain('next-loading');
+      redirect().click();
+      await flush();
+      await flush();
+      expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
+      expect(navigate).toHaveBeenCalledWith('https://pay.test/R6');
     });
 
     it('pays at the gateway when the page sets flow: redirect, and gives a native button the page’s options', async () => {
@@ -1847,6 +1922,47 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(note.querySelector('img')?.getAttribute('src')).toContain('/v1/payment-icons/klarna.svg');
     for (const img of method('klarna').querySelectorAll('img')) img.dispatchEvent(new Event('error'));
     expect(method('klarna').querySelector('.next-payment-icon')).toBeNull();
+  });
+
+  it('draws the card’s brands on its row, the page’s own when it lists them', async () => {
+    const brands = () =>
+      [...document.querySelectorAll('[data-next-value="card_token"] .next-payment-option [data-next-brand]')].map(
+        (el) => [el.getAttribute('data-next-brand'), el.querySelector('img')?.getAttribute('src')],
+      );
+    await mount('', { html: page() });
+    expect(brands()).toEqual(
+      ['visa', 'mastercard', 'american_express', 'discover'].map((brand) => [
+        brand,
+        `https://i18n-rules.nextcommerce.com/v1/payment-icons/${brand}.svg`,
+      ]),
+    );
+
+    document.body.innerHTML = '';
+    (window as unknown as { nextConfig: unknown }).nextConfig = {
+      paymentConfig: { paymentMethods: { card_token: { brands: ['visa', 'jcb'] } } },
+    };
+    await mount('', { html: page() });
+    expect(brands().map(([brand]) => brand)).toEqual(['visa', 'jcb']);
+  });
+
+  it("marks the card number's container with the brand of the number being typed", async () => {
+    await mount('', { html: page() });
+    const icon = () => v2('card.number').style.getPropertyValue('--next-card-brand-icon');
+    const typed = (cardType: string) =>
+      FakeNextPayment.last.onFieldStateChange({ field: 'number', action: 'input', cardType });
+
+    expect(v2('card.number').hasAttribute('data-next-card-brand')).toBe(false);
+    typed('master');
+    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('mastercard');
+    expect(icon()).toBe('url("https://i18n-rules.nextcommerce.com/v1/payment-icons/mastercard.svg")');
+    typed('jcb');
+    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('jcb');
+    FakeNextPayment.last.onFieldStateChange({ field: 'cvv', action: 'input', cardType: 'unknown' });
+    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('jcb');
+    typed('unknown');
+    expect(v2('card.number').hasAttribute('data-next-card-brand')).toBe(false);
+    expect(icon()).toBe('');
+    expect(document.querySelector('[data-next-dimmed]')).toBeNull();
   });
 
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {

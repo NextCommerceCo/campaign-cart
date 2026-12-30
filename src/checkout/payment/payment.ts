@@ -10,7 +10,7 @@ import { expressButton, otherExpress, type ExpressMethod, type ExpressOrder } fr
 import { paypal } from './express/paypal';
 import { shopPay } from './express/shop-pay';
 import { cardFields } from './methods/card';
-import { formMethod, paymentImage, redirectNote } from './methods/other';
+import { brandIcons, formMethod, methodIcon, redirectNote } from './methods/other';
 
 const EXPRESS: Record<string, ExpressMethod> = {
   apple_pay: applePay,
@@ -24,6 +24,7 @@ interface MethodSettings {
   validate?: 'all' | 'none' | string[];
   flow?: 'native' | 'redirect';
   button?: Record<string, unknown>;
+  brands?: string[];
 }
 
 /** The methods a page supports, by code; `undefined` when the page lists none, which is every method. */
@@ -47,6 +48,9 @@ const supports = (list: Supported, method: string): boolean => !list || paymentC
 
 const offers = (offered: OfferedMethod[], method: string): boolean =>
   offered.some((m) => paymentCode(m.code) === paymentCode(method));
+
+const opensHere = (offered: OfferedMethod[], method: string): boolean =>
+  offered.some((m) => m.native === true && paymentCode(m.code) === paymentCode(method));
 
 const isCard = (m: OfferedMethod) => paymentCode(m.code) === 'card_token';
 const cardFirst = (a: OfferedMethod, b: OfferedMethod) => Number(isCard(b)) - Number(isCard(a));
@@ -166,12 +170,10 @@ export function bindPaymentWidget(engine: Engine, form: HTMLFormElement, all = f
   const methods = all ? FORM_METHODS.map((code) => ({ code, label: paymentLabel(code, offered) })) : offered;
   const choice = paymentChoice(engine, all);
 
-  const draw = (code: string, text: string) => {
-    if (code === 'card_token') return formMethod(code, text, undefined, cardFields());
-
-    const icon = () => paymentImage('payment-icons', code, 24);
-    return formMethod(code, text, icon(), redirectNote(text, icon()));
-  };
+  const draw = (code: string, text: string) =>
+    code === 'card_token'
+      ? formMethod(code, text, brandIcons(paymentConfig().form?.card_token?.brands), cardFields())
+      : formMethod(code, text, [methodIcon(code)], redirectNote(text, methodIcon(code)));
 
   for (const widget of widgets) {
     if (!widget.querySelector(`[${FIELD_ATTR}]`)) {
@@ -258,7 +260,7 @@ export function bindExpress(
     buttons.push(el);
 
     const settings = express?.[method];
-    if (!envKey || !look.native || settings?.flow === 'redirect' || !offers(offered, method)) return;
+    if (!envKey || !look.native || settings?.flow === 'redirect' || !opensHere(offered, method)) return;
 
     natives.push(
       new NativeWallet({
