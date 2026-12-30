@@ -168,7 +168,7 @@ shopper's device has. A size in `px` is the same inside the frame as on the page
 
 ## Validation
 
-![The card form after Complete order with no expiry date: a red box, and a message under each field](payments/validation.svg)
+![The card form after Complete order with no expiry date or security code: a red border on each field, and its message under it](payments/validation.svg)
 
 Nothing to set up: the SDK checks the form when the shopper pays, marks each field and shows its message.
 
@@ -183,7 +183,7 @@ message, set its key in `nextConfig.translations` ([Language](../attribute-refer
 
 ## Errors
 
-![A declined card: "Your card couldn't be processed. Try again." above the card fields, which keep what was typed](payments/declined.svg)
+![A declined card: the card fields keep what was typed, and "Your card couldn’t be processed. Try again." shows under the payment methods](payments/declined.svg)
 
 The shopper stays on the checkout, the cart is kept, and the reason shows in `checkout.errors.payment`.
 
