@@ -40,22 +40,24 @@ instead once the page's domain is verified for Apple Pay:
 
 ## Methods
 
-| Method            | Code         | Express button  | Form checked before paying in the form |
-| ----------------- | ------------ | --------------- | -------------------------------------- |
-| Card              | `card_token` |                 | Every field                            |
-| PayPal            | `paypal`     | ✓               | What `validate` asks                   |
-| Apple Pay         | `apple_pay`  | ✓ (not Android) | What `validate` asks                   |
-| Google Pay        | `google_pay` | ✓               | What `validate` asks                   |
-| Shop Pay          | `shop_pay`   | ✓               | What `validate` asks                   |
-| Link              | `link`       | ✓               | Every field                            |
-| Klarna            | `klarna`     |                 | Every field                            |
-| Afterpay          | `afterpay`   |                 | Every field                            |
-| Affirm            | `affirm`     |                 | Every field                            |
-| iDEAL             | `ideal`      |                 | Every field                            |
-| Bancontact        | `bancontact` |                 | Every field                            |
-| SEPA Direct Debit | `sepa_debit` |                 | Every field                            |
-| Twint             | `twint`      |                 | Every field                            |
-| Swish             | `swish`      |                 | Every field                            |
+| Method            | Code         | Express button | Form checked before paying in the form |
+| ----------------- | ------------ | -------------- | -------------------------------------- |
+| Card              | `card_token` |                | Every field                            |
+| PayPal            | `paypal`     | ✓              | What `validate` asks                   |
+| Apple Pay         | `apple_pay`  | ✓              | What `validate` asks                   |
+| Google Pay        | `google_pay` | ✓              | What `validate` asks                   |
+| Shop Pay          | `shop_pay`   | ✓              | What `validate` asks                   |
+| Link              | `link`       | ✓              | Every field                            |
+| Klarna            | `klarna`     |                | Every field                            |
+| Afterpay          | `afterpay`   |                | Every field                            |
+| Affirm            | `affirm`     |                | Every field                            |
+| iDEAL             | `ideal`      |                | Every field                            |
+| Bancontact        | `bancontact` |                | Every field                            |
+| SEPA Direct Debit | `sepa_debit` |                | Every field                            |
+| Twint             | `twint`      |                | Every field                            |
+| Swish             | `swish`      |                | Every field                            |
+
+Apple Pay is not shown on an Android device, in the form or as a button.
 
 Which also take upsells:
 [Payment methods](https://developers.nextcommerce.com/docs/admin-api/guides/payment-methods).
@@ -243,12 +245,12 @@ reach the page or the SDK, as PCI DSS asks. Those fields also forget what was ty
 
 ## Nothing shows?
 
-| The page shows            | Check                                                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| No method, or one missing | The campaign's payment methods, and `paymentMethods` when the page sets it                                          |
-| No card fields            | The campaign has a payment environment key, and the page has `card.number` and `card.cvv`                           |
-| No express buttons        | The campaign's express methods, and `expressPaymentMethods` when the page sets it; Apple Pay never shows on Android |
-| Apple Pay leaves the page | Its `flow`, whether the page's domain is verified for Apple Pay, and whether the device has its payment sheet       |
+| The page shows            | Check                                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| No method, or one missing | The campaign's payment methods, and `paymentMethods` when the page sets it                                                                      |
+| No card fields            | The campaign has a payment environment key, and the page has `card.number` and `card.cvv`                                                       |
+| No express buttons        | The campaign's express methods, and `expressPaymentMethods` when the page sets it; Apple Pay never shows on Android, in the form or as a button |
+| Apple Pay leaves the page | Its `flow`, whether the page's domain is verified for Apple Pay, and whether the device has its payment sheet                                   |
 
 `?debug=1` on the page URL logs what the SDK does and adds the debug panel
 ([Debugging](../javascript-api.md#debugging-with-debug1)).
