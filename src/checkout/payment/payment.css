@@ -247,6 +247,9 @@
   width: auto;
   height: 24px;
 }
+:where(.payment-btn img) {
+  display: block;
+}
 .payment-btn.cc-paypal img {
   height: 22px;
 }
