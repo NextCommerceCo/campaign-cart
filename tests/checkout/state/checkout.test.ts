@@ -820,6 +820,48 @@ describe('checkout', () => {
     expect(seen).toEqual(['order.created', 'order.paid', 'checkout.completed']);
   });
 
+  it('prices a wallet payment sheet ahead of the press, once for each cart', async () => {
+    const { engine, checkout, posts } = await setup();
+    const sheets = () => posts('/orders/payment-sheet/');
+    const settle = () => new Promise((done) => setTimeout(done));
+
+    checkout.prepareSheet();
+    await settle();
+    expect(sheets()).toHaveLength(0);
+    expect(engine.getState().checkout!.errors.form).toBeUndefined();
+
+    await engine.cart.addItem(1);
+    checkout.prepareSheet();
+    checkout.prepareSheet();
+    await settle();
+    expect(sheets()).toHaveLength(1);
+
+    expect(await checkout.paymentSheet()).toEqual(SHEET);
+    expect(sheets()).toHaveLength(1);
+
+    await engine.cart.addItem(1);
+    expect(await checkout.paymentSheet()).toEqual(SHEET);
+    expect(sheets()).toHaveLength(2);
+  });
+
+  it('asks again at the press when the price asked for ahead of it failed, and only then shows why', async () => {
+    const refuse = () => json({ message: [{ currency: ['Package 1 has no price in EUR.'] }] }, 400);
+    const { engine, checkout, posts } = await setup({ api: { sheet: refuse } });
+    const failed: string[] = [];
+    engine.on('sdk.error', (e) => failed.push(e.data.action));
+    await engine.cart.addItem(1);
+
+    checkout.prepareSheet();
+    await new Promise((done) => setTimeout(done));
+    expect(posts('/orders/payment-sheet/')).toHaveLength(1);
+    expect(engine.getState().checkout!.errors.form).toBeUndefined();
+    expect(failed).toEqual([]);
+
+    expect(await checkout.paymentSheet()).toBeNull();
+    expect(posts('/orders/payment-sheet/')).toHaveLength(2);
+    expect(failed).toEqual(['payment.sheet']);
+  });
+
   it('shows why a wallet payment sheet did not open, and keeps an order error over the button’s own', async () => {
     const refuse = () => json({ message: [{ currency: ['Package 1 has no price in EUR.'] }] }, 400);
     const { engine, checkout, posts } = await setup({ api: { sheet: refuse } });

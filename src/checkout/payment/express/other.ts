@@ -26,6 +26,8 @@ export interface ExpressOrder {
   pay(method: string, wallet?: Wallet): Promise<void>;
   /** `null` when the order cannot be priced, nothing when there is nothing to pay. */
   sheet(): Promise<SheetRequest | null | undefined>;
+  /** Prices the sheet before the button is pressed. */
+  prepare(): void;
   failed(method: string, reason?: string): void;
 }
 
