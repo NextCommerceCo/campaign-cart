@@ -16,6 +16,7 @@ interface WalletButton {
   onAuthorized: ((authorized: Authorized) => void) | null;
   onSuccess: (() => void) | null;
   onError: ((payload?: { message?: string; errors?: Record<string, unknown> }) => void) | null;
+  onCancel: (() => void) | null;
   complete(result: { success: boolean }): void;
 }
 
@@ -49,6 +50,8 @@ export class NativeWallet {
   private button?: WalletButton;
   private blocked = false;
   private paying = false;
+  /** From a press until the sheet closes or fails. */
+  private waiting = false;
   private opening?: Promise<SheetRequest>;
   private closed = () => {};
 
@@ -73,10 +76,13 @@ export class NativeWallet {
   }
 
   private lock(): void {
-    const opening = !!this.opening;
+    this.host.style.pointerEvents = this.blocked || this.waiting ? 'none' : '';
+    this.host.classList.toggle(LOADING, this.waiting);
+  }
 
-    this.host.style.pointerEvents = this.blocked || opening ? 'none' : '';
-    this.host.classList.toggle(LOADING, opening);
+  private wait(waiting: boolean): void {
+    this.waiting = waiting;
+    this.lock();
   }
 
   private loaded = (): void => {
@@ -103,8 +109,15 @@ export class NativeWallet {
       button.onReady = () => this.show(true);
       button.onClick = () => this.sheet();
       button.onAuthorized = (authorized) => void this.pay(authorized);
-      button.onSuccess = () => this.closed();
-      button.onError = (payload) => order.failed(method, payload?.message ?? Object.keys(payload?.errors ?? {}).join());
+      button.onCancel = () => this.wait(false);
+      button.onSuccess = () => {
+        this.wait(false);
+        this.closed();
+      };
+      button.onError = (payload) => {
+        this.wait(false);
+        order.failed(method, payload?.message ?? Object.keys(payload?.errors ?? {}).join());
+      };
 
       this.button = button;
       setTimeout(this.loaded, READY_WAIT);
@@ -132,17 +145,20 @@ export class NativeWallet {
 
   /** One request however often the button is pressed. A sheet that cannot be priced brings the redirect button back. */
   private sheet(): Promise<SheetRequest> {
-    this.opening ??= this.request().finally(() => {
-      this.opening = undefined;
-      this.lock();
-    });
+    this.opening ??= this.request().finally(() => (this.opening = undefined));
 
-    this.lock();
+    this.wait(true);
     return this.opening;
   }
 
   private async request(): Promise<SheetRequest> {
-    const request = await this.options.order.sheet();
+    let request: SheetRequest | null | undefined;
+
+    try {
+      request = await this.options.order.sheet();
+    } finally {
+      if (!request) this.wait(false);
+    }
 
     if (request === null) this.show(false);
     return request ?? {};

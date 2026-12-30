@@ -70,6 +70,7 @@ class FakeNextApplePay {
   onAuthorized = (_: unknown) => {};
   onSuccess = () => {};
   onError = (_?: unknown) => {};
+  onCancel = () => {};
   constructor(readonly config: { el: string }) {
     FakeNextApplePay.last = this;
     document.getElementById(config.el)!.replaceChildren(document.createElement('span'));
@@ -1055,7 +1056,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(button.completed).toEqual([{ success: true }]);
     });
 
-    it('shows it is loading while the sheet is priced, and takes no second press until then', async () => {
+    it('shows it is loading from the press until the sheet closes or fails, and takes no second press until then', async () => {
       withApplePay();
       let priced = (_: Response) => {};
       const { api } = await mount('olympus/checkout.html', {
@@ -1071,8 +1072,30 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(api.calls.filter((c) => c.url.endsWith('/orders/payment-sheet/'))).toHaveLength(1);
       priced(json(SHEET));
       expect(await second).toEqual(await first);
+      const loading = () => [native().classList.contains('next-loading'), native().style.pointerEvents];
+      const press = async () => {
+        const request = button.onClick();
+        await flush();
+        priced(json(SHEET));
+        await request;
+      };
+      expect(loading()).toEqual([true, 'none']);
+      button.onCancel();
+      expect(loading()).toEqual([false, '']);
+
+      await press();
+      expect(loading()).toEqual([true, 'none']);
+      button.onError({ message: 'Declined' });
+      expect(loading()).toEqual([false, '']);
+
+      await press();
+      button.onAuthorized(AUTHORIZED);
+      expect(loading()).toEqual([true, 'none']);
+      await flush();
+      await flush();
+      await flush();
+      expect(button.completed).toEqual([{ success: true }]);
       expect(native().classList).not.toContain('next-loading');
-      expect(native().style.pointerEvents).toBe('');
     });
 
     it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
@@ -1096,6 +1119,7 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       withApplePay();
       const { $, orders } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
       expect(await FakeNextApplePay.last!.onClick()).toEqual({});
+      expect(native().classList).not.toContain('next-loading');
       expect(native().style.display).toBe('none');
       expect(redirect().style.display).toBe('');
       FakeNextApplePay.last!.onError({ success: false, errors: { lines: ['This field is required.'] } });
