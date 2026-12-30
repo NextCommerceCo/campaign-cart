@@ -124,6 +124,16 @@ The page owns the CSS. The SDK only sets attributes and classes, so style those:
 }
 ```
 
+Each express button has the background its logo is made for; `.payment-btn.cc-paypal { background-color: … }`
+sets your own.
+
+| Button                | Default   |
+| --------------------- | --------- |
+| PayPal                | `#ffc439` |
+| Apple Pay, Google Pay | `#000000` |
+| Shop Pay              | `#5433eb` |
+| Link                  | `#ffffff` |
+
 For your own layout, write the radios and fields inside `data-next-payment`
 ([data-next-payment](../attribute-reference/widgets/data-next-payment.md)).
 
