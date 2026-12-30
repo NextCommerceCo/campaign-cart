@@ -19,12 +19,22 @@ export function paymentImage(folder: ImageFolder, code: string, height: number, 
   return image;
 }
 
-function iconOf(image: HTMLElement): HTMLElement {
+const CARD_BRANDS = ['visa', 'mastercard', 'american_express', 'discover'];
+
+/** A method's icon from i18n-rules; gone when it does not load. */
+export function methodIcon(code: string, brand = false): HTMLElement {
   const span = element('span', 'next-payment-icon');
+  const image = paymentImage('payment-icons', code, 24);
+
+  if (brand) span.setAttribute('data-next-brand', code);
   image.onerror = () => span.remove();
   span.append(image);
   return span;
 }
+
+/** The card brands on the card's row: the page's `brands`, else Visa, Mastercard, American Express and Discover. */
+export const brandIcons = (brands?: unknown): HTMLElement[] =>
+  (Array.isArray(brands) ? brands.map(String) : CARD_BRANDS).map((brand) => methodIcon(brand, true));
 
 /** What a method paid at its own page shows under its name while it is picked: its icon and two lines. */
 export function redirectNote(name: string, icon: HTMLElement): HTMLElement {
@@ -36,7 +46,7 @@ export function redirectNote(name: string, icon: HTMLElement): HTMLElement {
 
   const note = element('div', 'next-payment-note');
   note.append(
-    iconOf(icon),
+    icon,
     line('next-payment-note-title', 'payment.redirect.title', 'Continue to {method} to pay'),
     line(
       'next-payment-note-text',
@@ -47,8 +57,8 @@ export function redirectNote(name: string, icon: HTMLElement): HTMLElement {
   return note;
 }
 
-/** A method in `[data-next-payment]`: its radio and name, with an icon, and its fields or note under them. */
-export function formMethod(code: string, text: string, icon?: HTMLElement, body?: HTMLElement): HTMLElement {
+/** A method in `[data-next-payment]`: its radio and name, with its icons, and its fields or note under them. */
+export function formMethod(code: string, text: string, icons: HTMLElement[], body: HTMLElement): HTMLElement {
   const el = element('div', 'next-payment-method');
   el.setAttribute('data-next-value', code);
 
@@ -61,11 +71,8 @@ export function formMethod(code: string, text: string, icon?: HTMLElement, body?
   name.textContent = text;
 
   const label = element('label', 'next-payment-option');
-  label.append(radio, name);
+  label.append(radio, name, ...icons);
 
-  if (icon) label.append(iconOf(icon));
-
-  el.append(label);
-  if (body) el.append(body);
+  el.append(label, body);
   return el;
 }

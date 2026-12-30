@@ -161,6 +161,9 @@ export function cardFields(): HTMLElement {
 }
 
 type HostedField = 'number' | 'cvv';
+
+/** payment.js's card types whose icon has another name. */
+const BRANDS: Record<string, string> = { master: 'mastercard' };
 type HostedFields = ReadonlyArray<readonly [HTMLElement, HostedField]>;
 type Pending = { resolve: (token: string) => void; reject: (err: Error) => void; timer: ReturnType<typeof setTimeout> };
 
@@ -197,6 +200,8 @@ export class Card {
   private focused = { number: false, cvv: false };
   /** payment.js emptied the security code, or refused one it reported typed: until it is typed again. */
   private cvvCleared = false;
+  /** The brand of the number being typed, as its icon is named. */
+  private brand?: string;
 
   private expiry: Expiry;
   private instance?: NextPaymentInstance;
@@ -234,6 +239,7 @@ export class Card {
     }
 
     this.expiry.render(this.errors);
+    this.showBrand();
   };
 
   /** `false` when no hosted field has an error. */
@@ -294,6 +300,22 @@ export class Card {
     });
   };
 
+  /** `[data-next-brand]` icons other than the typed card's are `data-next-dimmed`, when the form shows its brand. */
+  private showBrand(): void {
+    const { brand } = this;
+    const icons = [...this.form.querySelectorAll('[data-next-brand]')];
+    const shown = icons.some((icon) => icon.getAttribute('data-next-brand') === brand);
+
+    for (const icon of icons) {
+      icon.toggleAttribute('data-next-dimmed', shown && icon.getAttribute('data-next-brand') !== brand);
+    }
+
+    for (const [el, field] of this.hosts) {
+      if (field === 'number') el.toggleAttribute('data-next-card-brand', !!brand);
+      if (field === 'number' && brand) el.setAttribute('data-next-card-brand', brand);
+    }
+  }
+
   private changed(): void {
     const { valid, expiry } = this;
     if (valid.number && valid.cvv && expiry.month() && expiry.year()) this.checkout.paymentReady();
@@ -313,6 +335,9 @@ export class Card {
 
     const emptied = valid.cvv && state?.cvvLength === 0 && !focused.cvv;
 
+    if (field === 'number' && state?.cardType) {
+      this.brand = state.cardType === 'unknown' ? undefined : (BRANDS[state.cardType] ?? state.cardType);
+    }
     if (typeof state?.validNumber === 'boolean') valid.number = state.validNumber;
     if (typeof state?.validCvv === 'boolean') valid.cvv = state.validCvv;
 

@@ -8,7 +8,7 @@ category: 'Building Pages'
 
 How a checkout page takes payment: how to add it, style it, check the form and show what went wrong.
 
-![The payment methods the SDK draws: Credit Card picked, with the card number, expiry and CVV under it, then Apple Pay and PayPal](../attribute-reference/widgets/data-next-payment-card.svg)
+![The payment methods the SDK draws: Credit Card picked, with its brands on the row and the card number, expiry and CVV under it, then Apple Pay and PayPal](../attribute-reference/widgets/data-next-payment-card.svg)
 
 ## Use it
 
@@ -94,11 +94,12 @@ Optional: `paymentConfig` lists the methods the page supports, and how each one 
 
 The order is the campaign's.
 
-| Setting    | In                      | For                                     | Values                                                                | Default                                            |
-| ---------- | ----------------------- | --------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
-| `validate` | `paymentMethods`        | PayPal, Apple Pay, Google Pay, Shop Pay | `'all'`, `'none'`, or the fields to check                             | `'all'`                                            |
-| `flow`     | `expressPaymentMethods` | Apple Pay                               | `'native'`: its payment sheet on the page. `'redirect'`: at the store | `'native'` on a verified domain, else `'redirect'` |
-| `button`   | `expressPaymentMethods` | Apple Pay, when `native`                | The options of the Apple Pay button                                   | `{ buttonType: 'plain', buttonColor: 'black' }`    |
+| Setting    | In                                | For                                     | Values                                                                | Default                                            |
+| ---------- | --------------------------------- | --------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| `validate` | `paymentMethods`                  | PayPal, Apple Pay, Google Pay, Shop Pay | `'all'`, `'none'`, or the fields to check                             | `'all'`                                            |
+| `flow`     | `expressPaymentMethods`           | Apple Pay                               | `'native'`: its payment sheet on the page. `'redirect'`: at the store | `'native'` on a verified domain, else `'redirect'` |
+| `button`   | `expressPaymentMethods`           | Apple Pay, when `native`                | The options of the Apple Pay button                                   | `{ buttonType: 'plain', buttonColor: 'black' }`    |
+| `brands`   | `paymentMethods`, on `card_token` | Card                                    | The card brands on the card's row                                     | Visa, Mastercard, American Express, Discover       |
 
 `native` needs the page's domain verified for Apple Pay. Until then, and on a device with no payment sheet,
 Apple Pay uses `redirect`:
@@ -109,14 +110,15 @@ Apple Pay uses `redirect`:
 `data-next-payment` and `data-next-express` come with a default look. Your own CSS replaces it: the SDK sets
 attributes and classes, so style those:
 
-| To style                             | Select                                                     |
-| ------------------------------------ | ---------------------------------------------------------- |
-| A method, and the picked one         | `[data-next-value="paypal"]`, `[data-next-selected]`       |
-| A field the checkout refused         | `[data-next-invalid]`, and its message `.next-error-label` |
-| The card number or CVV in focus      | `.next-focused` on its container                           |
-| An express button                    | `.payment-btn`, `.cc-paypal`, `.cc-apple-pay`, …           |
-| An express button while it pays      | `.next-loading`; `:disabled` while the cart is empty       |
-| The button while the order is placed | `button[aria-busy="true"]`                                 |
+| To style                                           | Select                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| A method, and the picked one                       | `[data-next-value="paypal"]`, `[data-next-selected]`       |
+| A field the checkout refused                       | `[data-next-invalid]`, and its message `.next-error-label` |
+| The card number or CVV in focus                    | `.next-focused` on its container                           |
+| A card brand, and one that is not the typed card's | `[data-next-brand="visa"]`, `[data-next-dimmed]`           |
+| An express button                                  | `.payment-btn`, `.cc-paypal`, `.cc-apple-pay`, …           |
+| An express button while it pays                    | `.next-loading`; `:disabled` while the cart is empty       |
+| The button while the order is placed               | `button[aria-busy="true"]`                                 |
 
 ```css
 [data-next-payment] [data-next-selected] {
@@ -168,7 +170,7 @@ shopper's device has. A size in `px` is the same inside the frame as on the page
 
 ## Validation
 
-![The card form after Complete order with no expiry date or security code: a red border on each field, and its message under it](payments/validation.svg)
+![The card form after Complete order with no expiry date or security code: a red border on each field, and its message under it. Visa stays lit, as the number typed is a Visa](payments/validation.svg)
 
 Nothing to set up: the SDK checks the form when the shopper pays, marks each field and shows its message.
 

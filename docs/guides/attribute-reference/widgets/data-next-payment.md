@@ -30,13 +30,14 @@ Leave the `<div>` empty:
 
 The SDK draws one row per method: the card first, then the others in the order of the campaign.
 
-![The payment methods the SDK draws: Credit Card picked, with the card number, expiry and CVV under it, then Apple Pay and PayPal](data-next-payment-card.svg)
+![The payment methods the SDK draws: Credit Card picked, with its brands on the row and the card number, expiry and CVV under it, then Apple Pay and PayPal](data-next-payment-card.svg)
 
-- **Card**: a radio and a name. The card fields open under it when it is picked.
+- **Card**: a radio, a name and the card brands. The card fields open under it when it is picked. While
+  the shopper types the number, the brands other than the card's fade.
 - **Every other method**: a radio, a name and an icon. A short note opens under it when it is
   picked.
 
-![PayPal picked: under it its icon, Continue to PayPal to pay, and a line saying the shopper comes back after](data-next-payment-note.svg)
+![PayPal picked: under it a picture of a page leading to PayPal, Continue to PayPal to pay, and a line saying the shopper comes back after](data-next-payment-note.svg)
 
 This is the HTML it draws, so you can style it:
 
@@ -46,6 +47,8 @@ This is the HTML it draws, so you can style it:
     <label class="next-payment-option">
       <input type="radio" class="next-payment-radio" />
       <span class="next-payment-label">Credit Card</span>
+      <span class="next-payment-icon" data-next-brand="visa"><img /></span>
+      <span class="next-payment-icon" data-next-brand="mastercard" data-next-dimmed><img /></span>
     </label>
     <div class="next-payment-fields">
       <!-- card number, CVV, expiry -->
@@ -72,10 +75,25 @@ This is the HTML it draws, so you can style it:
 | `.next-payment-method` | One method                                         |
 | `.next-payment-option` | Its row: the radio, the name and the icon          |
 | `.next-payment-icon`   | The icon. A method without an icon has no such tag |
+| `[data-next-brand]`    | A card brand's icon, on the card's row             |
 | `.next-payment-fields` | The card fields                                    |
 | `.next-payment-note`   | The note under a method that is not the card       |
 
-The picked method has `data-next-selected`.
+The picked method has `data-next-selected`. A brand other than the typed card's has `data-next-dimmed`, and
+the card number's container has `data-next-card-brand="visa"`.
+
+The brands are Visa, Mastercard, American Express and Discover. To show others, list them:
+
+```html
+<script>
+  window.nextConfig = {
+    paymentConfig: { paymentMethods: { card_token: { brands: ['visa', 'mastercard', 'jcb'] } } },
+  };
+</script>
+```
+
+The brands with an icon: `visa`, `mastercard`, `american_express`, `discover`, `diners_club`, `jcb`,
+`maestro`, `dankort`.
 
 The look above is the SDK's default. Your own CSS on these classes replaces it, and two variables on
 `[data-next-payment]` recolour it:
