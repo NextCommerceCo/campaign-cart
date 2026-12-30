@@ -95,13 +95,14 @@ The brands are Visa, Mastercard, American Express and Discover. To show others, 
 The brands with an icon: `visa`, `mastercard`, `american_express`, `discover`, `diners_club`, `jcb`,
 `maestro`, `dankort`.
 
-The look above is the SDK's default. Your own CSS on these classes replaces it, and two variables on
+The look above is the SDK's default. Your own CSS on these classes replaces it, and three variables on
 `[data-next-payment]` recolour it:
 
-| Variable                  | What it sets                | Default     |
-| ------------------------- | --------------------------- | ----------- |
-| `--next-payment-border`   | The lines and field borders | `#d9d9d9`   |
-| `--next-payment-selected` | The picked method's row     | `#8080801a` |
+| Variable                  | What it sets                                    | Default     |
+| ------------------------- | ----------------------------------------------- | ----------- |
+| `--next-payment-accent`   | The picked radio, a field in focus, focus rings | `#1a73e8`   |
+| `--next-payment-border`   | The lines and field borders                     | `#8080804d` |
+| `--next-payment-selected` | The picked method, its fields or note included  | `#8080801a` |
 
 ### Change the note's text
 
