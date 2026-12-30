@@ -53,6 +53,7 @@ export class NativeWallet {
   /** From a press until the sheet closes or fails. */
   private waiting = false;
   private shown = false;
+  private pricing?: Promise<void>;
   private opening?: Promise<SheetRequest>;
   private closed = () => {};
 
@@ -78,13 +79,29 @@ export class NativeWallet {
   }
 
   private lock(): void {
-    this.host.style.pointerEvents = this.blocked || this.waiting ? 'none' : '';
-    this.host.classList.toggle(LOADING, this.waiting);
+    const loading = this.waiting || !!this.pricing;
+
+    this.host.style.pointerEvents = this.blocked || loading ? 'none' : '';
+    this.host.classList.toggle(LOADING, loading);
   }
 
-  /** A wallet opens its sheet only right after the press, so the price is asked for before it. */
+  /**
+   * A wallet opens its sheet only right after the press, so the price is asked for before it, and the button takes
+   * no press until it is there.
+   */
   private prepare(): void {
-    if (this.shown && !this.blocked && !this.waiting) this.options.order.prepare();
+    if (!this.shown || this.blocked || this.waiting) return;
+
+    const pricing = this.options.order.prepare();
+    this.pricing = pricing;
+    this.lock();
+
+    void pricing.then(() => {
+      if (this.pricing !== pricing) return;
+
+      this.pricing = undefined;
+      this.lock();
+    });
   }
 
   private wait(waiting: boolean): void {

@@ -10,8 +10,8 @@ export interface PaymentSheet {
    * error shown, when it cannot be priced; none when there is nothing to pay.
    */
   paymentSheet(): Promise<SheetRequest | null | undefined>;
-  /** Prices the sheet ahead of a press, so the press itself waits for nothing. Shows no error. */
-  prepareSheet(): void;
+  /** Prices the sheet ahead of a press, so the press itself waits for nothing. Shows no error; settles once priced. */
+  prepareSheet(): Promise<void>;
   /** The wallet's button reported a sheet that did not open or did not pay; an error already shown stays. */
   sheetFailed(method: string, reason?: string): void;
 }
@@ -39,13 +39,15 @@ export function createPaymentSheet(ctx: Context, cart: CartActions): PaymentShee
   const payable = () => state().status === 'idle' && cart.lines().length > 0;
 
   return {
-    prepareSheet() {
+    async prepareSheet() {
       if (!payable()) return;
 
-      void cart
-        .settled()
-        .then(() => (payable() ? price() : undefined))
-        .catch(() => {});
+      try {
+        await cart.settled();
+        if (payable()) await price();
+      } catch {
+        // The press asks again, and shows why.
+      }
     },
     async paymentSheet() {
       if (state().status !== 'idle') return undefined;

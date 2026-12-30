@@ -1098,6 +1098,37 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(native().classList).not.toContain('next-loading');
     });
 
+    it('takes no press until the sheet is priced, so the press itself waits for nothing', async () => {
+      withApplePay();
+      let priced = (_: Response) => {};
+      const { api } = await mount('olympus/checkout.html', {
+        sheet: () => new Promise<Response>((done) => (priced = done)),
+      });
+      const loading = () => [native().classList.contains('next-loading'), native().style.pointerEvents];
+      const sheets = () => api.calls.filter((c) => c.url.endsWith('/orders/payment-sheet/'));
+      await flush();
+      expect(sheets()).toHaveLength(1);
+      expect(loading()).toEqual([true, 'none']);
+
+      priced(json(SHEET));
+      await flush();
+      await flush();
+      expect(loading()).toEqual([false, '']);
+
+      expect(await FakeNextApplePay.last!.onClick()).toEqual(SHEET);
+      expect(sheets()).toHaveLength(1);
+    });
+
+    it('takes a press again when the sheet could not be priced ahead of it, with no error shown', async () => {
+      withApplePay();
+      const { $ } = await mount('olympus/checkout.html', { sheet: () => json({}, 500) });
+      await flush();
+      await flush();
+      expect([native().classList.contains('next-loading'), native().style.pointerEvents]).toEqual([false, '']);
+      expect(native().style.display).toBe('');
+      expect($('[data-next-component="express-error"]').style.display).not.toBe('flex');
+    });
+
     it('keeps the shopper on the checkout with the reason when the order is refused', async () => {
       withApplePay();
       const { navigate, $ } = await mount('olympus/checkout.html', {

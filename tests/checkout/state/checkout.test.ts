@@ -823,17 +823,13 @@ describe('checkout', () => {
   it('prices a wallet payment sheet ahead of the press, once for each cart', async () => {
     const { engine, checkout, posts } = await setup();
     const sheets = () => posts('/orders/payment-sheet/');
-    const settle = () => new Promise((done) => setTimeout(done));
 
-    checkout.prepareSheet();
-    await settle();
+    await checkout.prepareSheet();
     expect(sheets()).toHaveLength(0);
     expect(engine.getState().checkout!.errors.form).toBeUndefined();
 
     await engine.cart.addItem(1);
-    checkout.prepareSheet();
-    checkout.prepareSheet();
-    await settle();
+    await Promise.all([checkout.prepareSheet(), checkout.prepareSheet()]);
     expect(sheets()).toHaveLength(1);
 
     expect(await checkout.paymentSheet()).toEqual(SHEET);
@@ -851,8 +847,7 @@ describe('checkout', () => {
     engine.on('sdk.error', (e) => failed.push(e.data.action));
     await engine.cart.addItem(1);
 
-    checkout.prepareSheet();
-    await new Promise((done) => setTimeout(done));
+    await checkout.prepareSheet();
     expect(posts('/orders/payment-sheet/')).toHaveLength(1);
     expect(engine.getState().checkout!.errors.form).toBeUndefined();
     expect(failed).toEqual([]);
