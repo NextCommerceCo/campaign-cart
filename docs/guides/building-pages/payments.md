@@ -34,8 +34,9 @@ update, unless the page lists the methods it supports: [Settings](#settings).
 
 ![An express button: PayPal, above the form](payments/express.svg)
 
-An express button pays without the form. Apple Pay opens its payment sheet on the page where the device
-and the store support it; the others send the shopper to the provider.
+An express button pays without the form, at the provider. Apple Pay opens its payment sheet on the page
+instead once the page's domain is verified for Apple Pay:
+[Apple Pay on the page](../attribute-reference/widgets/data-next-express.md#apple-pay-on-the-page).
 
 ## Methods
 
@@ -93,14 +94,15 @@ Optional: `paymentConfig` lists the methods the page supports, and how each one 
 
 The order is the campaign's.
 
-| Setting    | In                      | For                                     | Values                                                                | Default                                         |
-| ---------- | ----------------------- | --------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
-| `validate` | `paymentMethods`        | PayPal, Apple Pay, Google Pay, Shop Pay | `'all'`, `'none'`, or the fields to check                             | `'all'`                                         |
-| `flow`     | `expressPaymentMethods` | Apple Pay                               | `'native'`: its payment sheet on the page. `'redirect'`: at the store | `'native'`                                      |
-| `button`   | `expressPaymentMethods` | Apple Pay, when `native`                | The options of the Apple Pay button                                   | `{ buttonType: 'plain', buttonColor: 'black' }` |
+| Setting    | In                      | For                                     | Values                                                                | Default                                            |
+| ---------- | ----------------------- | --------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| `validate` | `paymentMethods`        | PayPal, Apple Pay, Google Pay, Shop Pay | `'all'`, `'none'`, or the fields to check                             | `'all'`                                            |
+| `flow`     | `expressPaymentMethods` | Apple Pay                               | `'native'`: its payment sheet on the page. `'redirect'`: at the store | `'native'` on a verified domain, else `'redirect'` |
+| `button`   | `expressPaymentMethods` | Apple Pay, when `native`                | The options of the Apple Pay button                                   | `{ buttonType: 'plain', buttonColor: 'black' }`    |
 
-`native` falls back to `redirect` where the device has no payment sheet, or the campaign does not list Apple Pay
-with `native: true` for the page's domain: a production domain registered for Apple Pay at the store.
+`native` needs the page's domain verified for Apple Pay. Until then, and on a device with no payment sheet,
+Apple Pay uses `redirect`:
+[Apple Pay on the page](../attribute-reference/widgets/data-next-express.md#apple-pay-on-the-page).
 
 ## Style it
 

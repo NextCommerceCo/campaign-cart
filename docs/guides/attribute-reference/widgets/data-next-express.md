@@ -31,11 +31,29 @@ Where there is no room for three, a row holds two and the last button fills its 
 default look, each button on the colour its logo is made for. Your own CSS on `[data-next-express]` and
 `.payment-btn` replaces it ([Style it](../../building-pages/payments.md#style-it)).
 
-Apple Pay opens its payment sheet on the page where the device supports it and the campaign lists it with
-`native: true` (the page's domain is registered for Apple Pay at the store), and the order is paid there.
-Anywhere else its button sends the shopper to the store's payment page, as before. The button on
-the page has `data-next-express-native="apple_pay"` and takes the height of the button it replaces.
-
 The buttons come in the campaign's order. `paymentConfig.expressPaymentMethods` in `window.nextConfig`
-lists the buttons the page supports, and keeps Apple Pay at the store's payment page (`flow: 'redirect'`):
-[Settings](../../building-pages/payments.md#settings).
+lists the buttons the page supports: [Settings](../../building-pages/payments.md#settings).
+
+## Apple Pay on the page
+
+Apple Pay pays in one of two ways:
+
+| Flow       | What the shopper sees                                               | When                                        |
+| ---------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| `redirect` | The button sends the shopper to the store's payment page            | The default, until the domain is verified   |
+| `native`   | The Apple Pay sheet opens on your page, and the order is paid there | The page's domain is verified for Apple Pay |
+
+To get `native`, verify the page's domain once, in the Campaigns app under **Domains**:
+
+1. Add the domain as a production domain. A development domain cannot be verified.
+2. Open **Requires Setup** on the domain and download the file `apple-developer-merchantid-domain-association`.
+3. Serve the file at `https://<your domain>/.well-known/apple-developer-merchantid-domain-association`: over
+   HTTPS, without a redirect or a login, and with nothing added to its content.
+4. Press **Verify Apple Pay**. The domain shows **Active**.
+
+From then on Apple Pay is `native` on that domain, with nothing to change on the page. The button on the page
+has `data-next-express-native="apple_pay"` and takes the height of the button it replaces.
+
+- A device that has no Apple Pay sheet uses `redirect`, on a verified domain too.
+- `flow: 'redirect'` keeps `redirect` on a verified domain: [Settings](../../building-pages/payments.md#settings).
+- `flow: 'native'` cannot turn `native` on for a domain that is not verified.

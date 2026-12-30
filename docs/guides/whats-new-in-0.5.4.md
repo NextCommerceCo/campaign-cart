@@ -23,12 +23,14 @@ Three new things for payments, payment improvements, and one new guide.
 The shopper pays with Apple Pay without leaving your checkout page.
 
 - **Before:** the Apple Pay button sent the shopper to the store's payment page.
-- **Now:** the button opens Apple Pay on your page. The order is paid there.
-- You do not change anything. A 0.4.x page works too.
-- If the device or the store cannot do this, the button works as before.
+- **Now:** the button opens Apple Pay on your page, once your domain is verified for Apple Pay. The order
+  is paid there.
+- Verify the domain in the Campaigns app: host the file it gives you under `/.well-known/` and press verify.
+- You do not change the page. A 0.4.x page works too.
+- Until the domain is verified, or on a device that cannot do this, the button works as before.
 
 Because the order is paid on your page, `order.paid` and `checkout.completed` now fire on the checkout
-page. [data-next-express](attribute-reference/widgets/data-next-express.md)
+page. [Apple Pay on the page](attribute-reference/widgets/data-next-express.md#apple-pay-on-the-page)
 
 ## Choose the payment methods
 
@@ -54,11 +56,11 @@ window.nextConfig = {
 
 A method can have settings:
 
-| Setting    | What it does                                                        | Default    |
-| ---------- | ------------------------------------------------------------------- | ---------- |
-| `validate` | What the form checks when the shopper picks a wallet such as PayPal | `'all'`    |
-| `flow`     | `'redirect'` sends Apple Pay to the store's payment page, as before | `'native'` |
-| `button`   | How the Apple Pay button looks on your page                         | Black      |
+| Setting    | What it does                                                        | Default                         |
+| ---------- | ------------------------------------------------------------------- | ------------------------------- |
+| `validate` | What the form checks when the shopper picks a wallet such as PayPal | `'all'`                         |
+| `flow`     | `'redirect'` sends Apple Pay to the store's payment page, as before | `'native'` on a verified domain |
+| `button`   | How the Apple Pay button looks on your page                         | Black                           |
 
 The 0.4.x `expressCheckout` options still work. [Settings](building-pages/payments.md#settings)
 
