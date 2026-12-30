@@ -104,7 +104,8 @@ with `native: true` for the page's domain: a production domain registered for Ap
 
 ## Style it
 
-The page owns the CSS. The SDK only sets attributes and classes, so style those:
+`data-next-payment` and `data-next-express` come with a default look. Your own CSS replaces it: the SDK sets
+attributes and classes, so style those:
 
 | To style                             | Select                                                     |
 | ------------------------------------ | ---------------------------------------------------------- |

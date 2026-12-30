@@ -15,6 +15,11 @@ wallet picked in the form ([Settings](../../building-pages/payments.md#settings)
 <div data-next-express></div>
 ```
 
+![The express buttons the SDK draws: Apple Pay, Google Pay, PayPal, Shop Pay and Link, each on its own colour](data-next-express.svg)
+
+The look is the SDK's default: a grid of buttons, each on the colour its logo is made for. Your own CSS on
+`[data-next-express]` and `.payment-btn` replaces it ([Style it](../../building-pages/payments.md#style-it)).
+
 Apple Pay opens its payment sheet on the page where the device supports it and the campaign lists it with
 `native: true` (the page's domain is registered for Apple Pay at the store), and the order is paid there.
 Anywhere else its button sends the shopper to the store's payment page, as before. The button on

@@ -50,7 +50,9 @@ go, and the rules that keep it that way. Read with [engine.md](engine.md).
     attributes. The 0.4.x loader linked `campaign-cart.css`, and live pages rely on it (receipt
     skeleton, button spinners, `.hide` utilities, radio and validation styles), so
     `public/campaign-cart.css` is a verbatim copy that the loader links from its own folder.
-    New CSS never goes there; trimming it is a decision for after the 0.4.x pages move.
+    The one addition is the default look of what the SDK draws itself (`data-next-express`,
+    `data-next-payment`), every rule in `:where()` so a page's CSS wins; trimming the rest is a
+    decision for after the 0.4.x pages move.
 11. **A class owns a resource, a factory owns a domain's actions, a function does the rest.**
     A class holds something long-lived with identity (`Engine`, `Api`, `StorageAdapter`,
     `BindContext`); a `create<Domain>(ctx)` factory returns a domain's actions on Engine state,

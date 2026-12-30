@@ -30,9 +30,13 @@ Leave the `<div>` empty:
 
 The SDK draws one row per method: the card first, then the others in the order of the campaign.
 
+![The payment methods the SDK draws: Credit Card picked, with the card number, expiry and CVV under it, then Apple Pay and PayPal](data-next-payment-card.svg)
+
 - **Card**: a radio and a name. The card fields open under it when it is picked.
 - **Every other method**: a radio, a name and an icon. A short note opens under it when it is
   picked.
+
+![PayPal picked: under it its icon, Continue to PayPal to pay, and a line saying the shopper comes back after](data-next-payment-note.svg)
 
 This is the HTML it draws, so you can style it:
 
@@ -72,6 +76,14 @@ This is the HTML it draws, so you can style it:
 | `.next-payment-note`   | The note under a method that is not the card       |
 
 The picked method has `data-next-selected`.
+
+The look above is the SDK's default. Your own CSS on these classes replaces it, and two variables on
+`[data-next-payment]` recolour it:
+
+| Variable                  | What it sets                | Default     |
+| ------------------------- | --------------------------- | ----------- |
+| `--next-payment-border`   | The lines and field borders | `#d9d9d9`   |
+| `--next-payment-selected` | The picked method's row     | `#8080801a` |
 
 ### Change the note's text
 
