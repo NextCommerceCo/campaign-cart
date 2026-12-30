@@ -98,11 +98,11 @@ The brands with an icon: `visa`, `mastercard`, `american_express`, `discover`, `
 The look above is the SDK's default. Your own CSS on these classes replaces it, and three variables on
 `[data-next-payment]` recolour it:
 
-| Variable                  | What it sets                                    | Default     |
-| ------------------------- | ----------------------------------------------- | ----------- |
-| `--next-payment-accent`   | The picked radio, a field in focus, focus rings | `#1a73e8`   |
-| `--next-payment-border`   | The lines and field borders                     | `#8080804d` |
-| `--next-payment-selected` | The picked method, its fields or note included  | `#8080801a` |
+| Variable                  | What it sets                                                                  | Default     |
+| ------------------------- | ----------------------------------------------------------------------------- | ----------- |
+| `--next-payment-accent`   | The picked radio and its row, a field in focus, focus rings, the note's arrow | `#1a73e8`   |
+| `--next-payment-border`   | The lines and field borders                                                   | `#8080804d` |
+| `--next-payment-selected` | The picked method, its fields or note included                                | `#8080801a` |
 
 ### Change the note's text
 
