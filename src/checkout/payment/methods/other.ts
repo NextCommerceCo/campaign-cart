@@ -10,10 +10,12 @@ export const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className
 
 type ImageFolder = 'payment-express' | 'payment-icons';
 
+export const imageUrl = (folder: ImageFolder, code: string) => `${I18N_RULES}/v1/${folder}/${code}.svg`;
+
 /** A method's picture from i18n-rules, `height` pixels high. */
 export function paymentImage(folder: ImageFolder, code: string, height: number, alt = ''): HTMLImageElement {
   const image = document.createElement('img');
-  image.src = `${I18N_RULES}/v1/${folder}/${code}.svg`;
+  image.src = imageUrl(folder, code);
   image.alt = alt;
   image.height = height;
   return image;

@@ -5,7 +5,7 @@ import { showField } from '../../form/errors';
 import { fieldControl, option } from '../../form/fields';
 import { cardText, formText, refusedText, textOf } from '../../form/texts';
 import { type FieldChange, loadPaymentJs, type NextPaymentInstance, type Validation } from '../script';
-import { element } from './other';
+import { element, imageUrl } from './other';
 
 declare const __VERSION__: string;
 
@@ -300,19 +300,16 @@ export class Card {
     });
   };
 
-  /** `[data-next-brand]` icons other than the typed card's are `data-next-dimmed`, when the form shows its brand. */
   private showBrand(): void {
     const { brand } = this;
-    const icons = [...this.form.querySelectorAll('[data-next-brand]')];
-    const shown = icons.some((icon) => icon.getAttribute('data-next-brand') === brand);
+    const number = this.hosts.find(([, field]) => field === 'number')![0];
 
-    for (const icon of icons) {
-      icon.toggleAttribute('data-next-dimmed', shown && icon.getAttribute('data-next-brand') !== brand);
-    }
-
-    for (const [el, field] of this.hosts) {
-      if (field === 'number') el.toggleAttribute('data-next-card-brand', !!brand);
-      if (field === 'number' && brand) el.setAttribute('data-next-card-brand', brand);
+    if (brand) {
+      number.setAttribute('data-next-card-brand', brand);
+      number.style.setProperty('--next-card-brand-icon', `url("${imageUrl('payment-icons', brand)}")`);
+    } else {
+      number.removeAttribute('data-next-card-brand');
+      number.style.removeProperty('--next-card-brand-icon');
     }
   }
 

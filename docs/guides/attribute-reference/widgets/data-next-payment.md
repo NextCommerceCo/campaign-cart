@@ -33,7 +33,7 @@ The SDK draws one row per method: the card first, then the others in the order o
 ![The payment methods the SDK draws: Credit Card picked, with its brands on the row and the card number, expiry and CVV under it, then Apple Pay and PayPal](data-next-payment-card.svg)
 
 - **Card**: a radio, a name and the card brands. The card fields open under it when it is picked. While
-  the shopper types the number, the brands other than the card's fade.
+  the shopper types the number, its field shows the card's brand.
 - **Every other method**: a radio, a name and an icon. A short note opens under it when it is
   picked.
 
@@ -48,7 +48,7 @@ This is the HTML it draws, so you can style it:
       <input type="radio" class="next-payment-radio" />
       <span class="next-payment-label">Credit Card</span>
       <span class="next-payment-icon" data-next-brand="visa"><img /></span>
-      <span class="next-payment-icon" data-next-brand="mastercard" data-next-dimmed><img /></span>
+      <span class="next-payment-icon" data-next-brand="mastercard"><img /></span>
     </label>
     <div class="next-payment-fields">
       <!-- card number, CVV, expiry -->
@@ -79,8 +79,8 @@ This is the HTML it draws, so you can style it:
 | `.next-payment-fields` | The card fields                                    |
 | `.next-payment-note`   | The note under a method that is not the card       |
 
-The picked method has `data-next-selected`. A brand other than the typed card's has `data-next-dimmed`, and
-the card number's container has `data-next-card-brand="visa"`.
+The picked method has `data-next-selected`. While a card number is typed, its container has
+`data-next-card-brand="visa"` and the brand's picture in `--next-card-brand-icon`.
 
 The brands are Visa, Mastercard, American Express and Discover. To show others, list them:
 

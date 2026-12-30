@@ -1945,29 +1945,24 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(brands().map(([brand]) => brand)).toEqual(['visa', 'jcb']);
   });
 
-  it('dims the brands other than the one of the card number being typed', async () => {
+  it("marks the card number's container with the brand of the number being typed", async () => {
     await mount('', { html: page() });
-    const dimmed = () =>
-      [...document.querySelectorAll('[data-next-brand][data-next-dimmed]')].map((el) =>
-        el.getAttribute('data-next-brand'),
-      );
+    const icon = () => v2('card.number').style.getPropertyValue('--next-card-brand-icon');
     const typed = (cardType: string) =>
       FakeNextPayment.last.onFieldStateChange({ field: 'number', action: 'input', cardType });
 
-    expect(dimmed()).toEqual([]);
-    typed('master');
-    expect(dimmed()).toEqual(['visa', 'american_express', 'discover']);
-    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('mastercard');
-    typed('jcb');
-    expect(dimmed()).toEqual([]);
-    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('jcb');
-    typed('visa');
-    expect(dimmed()).toEqual(['mastercard', 'american_express', 'discover']);
-    FakeNextPayment.last.onFieldStateChange({ field: 'cvv', action: 'input', cardType: 'unknown' });
-    expect(dimmed()).toHaveLength(3);
-    typed('unknown');
-    expect(dimmed()).toEqual([]);
     expect(v2('card.number').hasAttribute('data-next-card-brand')).toBe(false);
+    typed('master');
+    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('mastercard');
+    expect(icon()).toBe('url("https://i18n-rules.nextcommerce.com/v1/payment-icons/mastercard.svg")');
+    typed('jcb');
+    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('jcb');
+    FakeNextPayment.last.onFieldStateChange({ field: 'cvv', action: 'input', cardType: 'unknown' });
+    expect(v2('card.number').getAttribute('data-next-card-brand')).toBe('jcb');
+    typed('unknown');
+    expect(v2('card.number').hasAttribute('data-next-card-brand')).toBe(false);
+    expect(icon()).toBe('');
+    expect(document.querySelector('[data-next-dimmed]')).toBeNull();
   });
 
   it('places a card order from v2 fields, with the card expiry typed as MM / YY, and goes to data-next-go', async () => {

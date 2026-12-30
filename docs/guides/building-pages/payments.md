@@ -110,15 +110,16 @@ Apple Pay uses `redirect`:
 `data-next-payment` and `data-next-express` come with a default look. Your own CSS replaces it: the SDK sets
 attributes and classes, so style those:
 
-| To style                                           | Select                                                     |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| A method, and the picked one                       | `[data-next-value="paypal"]`, `[data-next-selected]`       |
-| A field the checkout refused                       | `[data-next-invalid]`, and its message `.next-error-label` |
-| The card number or CVV in focus                    | `.next-focused` on its container                           |
-| A card brand, and one that is not the typed card's | `[data-next-brand="visa"]`, `[data-next-dimmed]`           |
-| An express button                                  | `.payment-btn`, `.cc-paypal`, `.cc-apple-pay`, …           |
-| An express button while it pays                    | `.next-loading`; `:disabled` while the cart is empty       |
-| The button while the order is placed               | `button[aria-busy="true"]`                                 |
+| To style                                   | Select                                                     |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| A method, and the picked one               | `[data-next-value="paypal"]`, `[data-next-selected]`       |
+| A field the checkout refused               | `[data-next-invalid]`, and its message `.next-error-label` |
+| The card number or CVV in focus            | `.next-focused` on its container                           |
+| A card brand on the card's row             | `[data-next-brand="visa"]`                                 |
+| The card number's container, a brand typed | `[data-next-card-brand="visa"]`                            |
+| An express button                          | `.payment-btn`, `.cc-paypal`, `.cc-apple-pay`, …           |
+| An express button while it pays            | `.next-loading`; `:disabled` while the cart is empty       |
+| The button while the order is placed       | `button[aria-busy="true"]`                                 |
 
 ```css
 [data-next-payment] [data-next-selected] {
