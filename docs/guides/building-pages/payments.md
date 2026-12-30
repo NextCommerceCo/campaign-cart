@@ -8,7 +8,7 @@ category: 'Building Pages'
 
 How a checkout page takes payment: how to add it, style it, check the form and show what went wrong.
 
-![The payment methods the SDK draws: Credit Card picked, with its brands on the row and the card number, expiry and CVV under it, then Apple Pay and PayPal](../attribute-reference/widgets/data-next-payment-card.svg)
+![The payment methods the SDK draws: Credit Card picked on a tinted row with its brands, and under it the card number with a lock, the expiry and the CVV with a card picture, then Apple Pay and PayPal](../attribute-reference/widgets/data-next-payment-card.svg)
 
 ## Use it
 
@@ -92,7 +92,7 @@ Optional: `paymentConfig` lists the methods the page supports, and how each one 
 | A list        | The methods in it that the campaign offers |
 | An empty list | No method                                  |
 
-The order is the campaign's.
+The order is the campaign's, with the card first in the form.
 
 | Setting    | In                                | For                                     | Values                                                                | Default                                            |
 | ---------- | --------------------------------- | --------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
@@ -107,23 +107,24 @@ Apple Pay uses `redirect`:
 
 ## Style it
 
-`data-next-payment` and `data-next-express` come with a default look. Your own CSS replaces it: the SDK sets
-attributes and classes, so style those:
+`data-next-payment` and `data-next-express` come with a default look. `--next-payment-accent` sets its colour
+(the picked radio and its row, the field in focus, the focus rings), and your own CSS replaces the look: the SDK
+sets attributes and classes, so style those:
 
-| To style                                   | Select                                                     |
-| ------------------------------------------ | ---------------------------------------------------------- |
-| A method, and the picked one               | `[data-next-value="paypal"]`, `[data-next-selected]`       |
-| A field the checkout refused               | `[data-next-invalid]`, and its message `.next-error-label` |
-| The card number or CVV in focus            | `.next-focused` on its container                           |
-| A card brand on the card's row             | `[data-next-brand="visa"]`                                 |
-| The card number's container, a brand typed | `[data-next-card-brand="visa"]`                            |
-| An express button                          | `.payment-btn`, `.cc-paypal`, `.cc-apple-pay`, …           |
-| An express button while it pays            | `.next-loading`; `:disabled` while the cart is empty       |
-| The button while the order is placed       | `button[aria-busy="true"]`                                 |
+| To style                                   | Select                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| A method, and the picked one               | `[data-next-value="paypal"]`, `[data-next-selected]`                        |
+| A field the checkout refused               | `[data-next-invalid]`, and its message `.next-error-label`                  |
+| The card number or CVV in focus            | `.next-focused` on its container                                            |
+| A card brand on the card's row             | `[data-next-brand="visa"]`                                                  |
+| The card number's container, a brand typed | `[data-next-card-brand="visa"]`                                             |
+| An express button                          | `.payment-btn`, `.cc-paypal`, `.cc-apple-pay`, …                            |
+| An express button while it pays            | `.next-loading`; `:disabled` while the cart is empty or the order is placed |
+| The button while the order is placed       | `button[aria-busy="true"]`                                                  |
 
 ```css
-[data-next-payment] [data-next-selected] {
-  border-color: #1a73e8;
+:root {
+  --next-payment-accent: #0a7c53;
 }
 [data-next-invalid] {
   border-color: #c5221f;
@@ -140,8 +141,8 @@ sets your own.
 | Shop Pay              | `#5433eb` |
 | Link                  | `#00d66f` |
 
-For your own layout, write the radios and fields inside `data-next-payment`
-([data-next-payment](../attribute-reference/widgets/data-next-payment.md)).
+The other variables of the look, and your own layout, with the radios and fields written inside
+`data-next-payment`: [data-next-payment](../attribute-reference/widgets/data-next-payment.md).
 
 The card number and CVV are drawn by the payment provider inside your container. Style the container
 (border, height, padding) as any other element. The text inside, the space around it and the field's
@@ -171,7 +172,7 @@ shopper's device has. A size in `px` is the same inside the frame as on the page
 
 ## Validation
 
-![The card form after Complete order with no expiry date or security code: a red border on each field, and its message under it. Visa stays lit, as the number typed is a Visa](payments/validation.svg)
+![The card form after Complete order with no expiry date or security code: the number 4111 1111 1111 1111 has the Visa brand in its field, and the expiry and the CVV have a red border, each with its message under it](payments/validation.svg)
 
 Nothing to set up: the SDK checks the form when the shopper pays, marks each field and shows its message.
 

@@ -51,7 +51,7 @@ go, and the rules that keep it that way. Read with [engine.md](engine.md).
     skeleton, button spinners, `.hide` utilities, radio and validation styles), so
     `public/campaign-cart.css` is a verbatim copy that the loader links from its own folder.
     The one addition is the default look of what the SDK draws itself (`data-next-express`,
-    `data-next-payment`), every rule in `:where()` so a page's CSS wins; trimming the rest is a
+    `data-next-payment`), most rules in `:where()` so a page's CSS wins; trimming the rest is a
     decision for after the 0.4.x pages move.
 11. **A class owns a resource, a factory owns a domain's actions, a function does the rest.**
     A class holds something long-lived with identity (`Engine`, `Api`, `StorageAdapter`,
@@ -91,8 +91,9 @@ docs/
   event-examples.json      an example payload of every public event, recorded by tests/event-examples.test.ts
   analytics-examples.json  the object, data, triggers and dataLayer push of every tracking event, recorded by tests/analytics-examples.test.ts
   destination-examples.json  what GTM, GA4, Meta and RudderStack send for each tracking event, recorded by tests/destinations/examples.test.ts
-public/campaign-cart.css   the 0.4.x stylesheet, unchanged; copied to dist/ beside loader.js
-scripts/size.mjs           gzip budget per chunk; fails the build over one, or on a chunk without one
+public/campaign-cart.css   the 0.4.x stylesheet, unchanged, then the default look of [data-next-payment] and
+                           [data-next-express]; copied to dist/ beside loader.js
+scripts/size.mjs           gzip budget per chunk and for the stylesheet; fails the build over one, or on a chunk without one
 scripts/migrate.mjs        node scripts/migrate.mjs <page.html|styles.css> [--write]: rewrites a page's earlier attributes to
                            attributes v2; tests/migrate.test.ts renders real pages both ways when MIGRATE_PAGES is set
 scripts/tsugi.mjs          npm run tsugi -- <tag>: compiles the tsugi design system at a release tag into vendor/
@@ -192,7 +193,8 @@ src/
     payment/                       payment.ts (what shows: the lists in nextConfig.paymentConfig, the payment radios and
                                    panels, [data-next-payment], the express buttons), script.ts (loads payment.js)
       methods/                     a method in the form, one file each: card.ts (the card fields from payment.js, the
-                                   expiry as month + year selects or card.expiry), other.ts (any other: a radio)
+                                   expiry as month + year selects or card.expiry, the typed number's brand), other.ts (a method's
+                                   row: its radio, name and icons; any other method's note)
       express/                     an express method, one file each, its logo (served by i18n-rules) and what it does beyond the redirect:
                                    apple-pay.ts (NativeWallet, payment.js's own button whose payment sheet opens on
                                    the page), google-pay.ts, paypal.ts, shop-pay.ts, link.ts, other.ts (any other: its

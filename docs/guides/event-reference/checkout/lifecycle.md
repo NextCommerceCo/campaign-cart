@@ -46,7 +46,7 @@ later step, a reload, or a return from the gateway. The debug panel shows the st
 
 ## Express buttons
 
-An express button (Apple Pay, Google Pay, PayPal, … in `data-next-express-checkout`) pays with the
+An express button (Apple Pay, Google Pay, PayPal, … in `data-next-express`) pays with the
 wallet's details:
 
 - The form is not checked, only that the cart has lines.

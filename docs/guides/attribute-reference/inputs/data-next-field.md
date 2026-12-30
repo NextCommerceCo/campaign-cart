@@ -34,8 +34,8 @@ address, a line, or the action of the form it is in.
 
 HTML does the rest: `required`, `type`, `autocomplete`.
 
-`card.number` and `card.cvv` are hosted by the payment provider and forget what was typed after a
-while ([Payments](../../building-pages/payments.md#card-details)).
+`card.number` and `card.cvv` are hosted by the payment provider, and `card.cvv` forgets what was
+typed after a while ([Payments](../../building-pages/payments.md#card-details)).
 
 ## Variant pickers
 

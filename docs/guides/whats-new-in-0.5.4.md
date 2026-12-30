@@ -7,15 +7,16 @@ order: 3
 
 # What's new in 0.5.4
 
-Three new things for payments, payment improvements, and one new guide.
+New for payments, a list of the shipping methods, and one new guide.
 
 | New                            | Do you need to change your page? |
 | ------------------------------ | -------------------------------- |
 | Apple Pay on the page          | No                               |
 | Choose the payment methods     | Only if you want to              |
+| A default look for payments    | Only if you want to              |
+| List the shipping methods      | Only if you want to              |
 | Style the card fields          | Only if you want to              |
 | The card expiry formats itself | No                               |
-| List the shipping methods      | Only if you want to              |
 | Payment improvements           | No                               |
 
 ## Apple Pay on the page
@@ -28,6 +29,8 @@ The shopper pays with Apple Pay without leaving your checkout page.
 - Verify the domain in the Campaigns app: host the file it gives you under `/.well-known/` and press verify.
 - You do not change the page. A 0.4.x page works too.
 - Until the domain is verified, or on a device that cannot do this, the button works as before.
+- The button shows a spinner while it loads and from the press until Apple Pay closes. It takes one press
+  at a time.
 
 Because the order is paid on your page, `order.paid` and `checkout.completed` now fire on the checkout
 page. [Apple Pay on the page](attribute-reference/widgets/data-next-express.md#apple-pay-on-the-page)
@@ -56,13 +59,44 @@ window.nextConfig = {
 
 A method can have settings:
 
-| Setting    | What it does                                                        | Default                         |
-| ---------- | ------------------------------------------------------------------- | ------------------------------- |
-| `validate` | What the form checks when the shopper picks a wallet such as PayPal | `'all'`                         |
-| `flow`     | `'redirect'` sends Apple Pay to the store's payment page, as before | `'native'` on a verified domain |
-| `button`   | How the Apple Pay button looks on your page                         | Black                           |
+| Setting    | What it does                                                        | Default                                      |
+| ---------- | ------------------------------------------------------------------- | -------------------------------------------- |
+| `validate` | What the form checks when the shopper picks a wallet such as PayPal | `'all'`                                      |
+| `flow`     | `'redirect'` sends Apple Pay to the store's payment page, as before | `'native'` on a verified domain              |
+| `button`   | How the Apple Pay button looks on your page                         | Black                                        |
+| `brands`   | The card brands on the card's row, on `card_token`                  | Visa, Mastercard, American Express, Discover |
 
 The 0.4.x `expressCheckout` options still work. [Settings](building-pages/payments.md#settings)
+
+## A default look for payments
+
+`data-next-payment` and `data-next-express` now come styled.
+
+![The payment methods the SDK draws: Credit Card picked on a tinted row with its brands, and under it the card number with a lock, the expiry and the CVV with a card picture, then Apple Pay and PayPal](attribute-reference/widgets/data-next-payment-card.svg)
+
+- **Methods:** a list with the card first. The card's row shows its brands, every other row the method's
+  icon. A method paid elsewhere opens a short note when it is picked.
+- **Card fields:** each message shows under its field. The number field shows the brand of the card
+  being typed.
+- **Express buttons:** they fill their rows, three to a row at most, each on the colour of its logo.
+
+Your own CSS still wins. To keep the look and change its colours, set these:
+
+```css
+:root {
+  --next-payment-accent: #0a7f5a;
+}
+```
+
+| Variable                  | What it sets                                            | Default     |
+| ------------------------- | ------------------------------------------------------- | ----------- |
+| `--next-payment-accent`   | The picked method, the field in focus, the note's arrow | `#1a73e8`   |
+| `--next-payment-border`   | The lines and the field borders                         | `#8080804d` |
+| `--next-payment-selected` | The background of the picked method                     | `#8080801a` |
+
+More: [data-next-payment](attribute-reference/widgets/data-next-payment.md),
+[data-next-express](attribute-reference/widgets/data-next-express.md) and
+[Style it](building-pages/payments.md#style-it).
 
 ## List the shipping methods
 
@@ -114,7 +148,9 @@ In a `card.expiry` input, the shopper types only numbers. The SDK adds the slash
 
 ## Payment improvements
 
-The SDK's payment code is improved: the express buttons and the card fields load and work better.
+- The card fields keep what the shopper typed on a page left open for hours.
+- An express button that is placing its order takes no second press.
+- The express buttons' logos load as pictures. A logo that does not load shows the method's name.
 
 ## New guide: Payments
 
