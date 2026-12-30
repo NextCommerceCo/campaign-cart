@@ -8,7 +8,7 @@ category: 'Building Pages'
 
 How a checkout page takes payment: how to add it, style it, check the form and show what went wrong.
 
-![The payment methods a checkout draws: a card with its number, expiry and CVV fields, and PayPal under it](payments/methods.svg)
+![The payment methods the SDK draws: Credit Card picked, with the card number, expiry and CVV under it, then Apple Pay and PayPal](../attribute-reference/widgets/data-next-payment-card.svg)
 
 ## Use it
 
@@ -32,7 +32,7 @@ How a checkout page takes payment: how to add it, style it, check the form and s
 The campaign decides which methods show, and in what order. One it adds later shows without an SDK
 update, unless the page lists the methods it supports: [Settings](#settings).
 
-![An express button: PayPal, above the form](payments/express.svg)
+![Five express buttons: PayPal, Apple Pay and Google Pay in a row, Shop Pay and Link sharing the row under it](../attribute-reference/widgets/data-next-express.svg)
 
 An express button pays without the form, at the provider. Apple Pay opens its payment sheet on the page
 instead once the page's domain is verified for Apple Pay:
@@ -244,7 +244,7 @@ reach the page or the SDK, as PCI DSS asks. Those fields also forget what was ty
 | No method, or one missing | The campaign's payment methods, and `paymentMethods` when the page sets it                                          |
 | No card fields            | The campaign has a payment environment key, and the page has `card.number` and `card.cvv`                           |
 | No express buttons        | The campaign's express methods, and `expressPaymentMethods` when the page sets it; Apple Pay never shows on Android |
-| Apple Pay leaves the page | Its `flow`, and whether the device and the store have its payment sheet                                             |
+| Apple Pay leaves the page | Its `flow`, whether the page's domain is verified for Apple Pay, and whether the device has its payment sheet       |
 
 `?debug=1` on the page URL logs what the SDK does and adds the debug panel
 ([Debugging](../javascript-api.md#debugging-with-debug1)).
