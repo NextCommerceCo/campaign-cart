@@ -26,7 +26,7 @@ const CAMPAIGN: Campaign = {
   ],
   available_express_payment_methods: [
     { code: 'paypal', label: 'PayPal' },
-    { code: 'apple_pay', label: 'Apple Pay' },
+    { code: 'apple_pay', label: 'Apple Pay', native: true },
   ],
 };
 
@@ -1144,6 +1144,26 @@ describe('checkout page (olympus, 0.4.43 markup)', () => {
       expect(engine.log.entries().filter((entry) => entry.level === 'warn')).toMatchObject([
         { message: 'NextApplePay did not load', data: 'Error: unknown buttonType' },
       ]);
+    });
+
+    it.each([
+      ['says its sheet cannot open on this page', { native: false }],
+      ['does not say where its sheet opens', {}],
+    ])('pays at the gateway, without payment.js’s button, when the campaign %s', async (_, flag) => {
+      withApplePay();
+      const { orders, navigate } = await mount('olympus/checkout.html', {
+        campaign: { available_express_payment_methods: [{ code: 'apple_pay', label: 'Apple Pay', ...flag }] },
+        order: () => json({ ref_id: 'R6', payment_complete_url: 'https://pay.test/R6' }),
+      });
+      expect(FakeNextApplePay.last).toBeUndefined();
+      expect(document.querySelector('[data-next-express-native]')).toBeNull();
+      expect(redirect().style.display).toBe('');
+      expect(redirect().classList).not.toContain('next-loading');
+      redirect().click();
+      await flush();
+      await flush();
+      expect(orders()[0]!.body.payment_detail).toEqual({ payment_method: 'apple_pay' });
+      expect(navigate).toHaveBeenCalledWith('https://pay.test/R6');
     });
 
     it('pays at the gateway when the page sets flow: redirect, and gives a native button the page’s options', async () => {

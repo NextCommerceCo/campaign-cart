@@ -39,8 +39,8 @@ export function paymentCode(word: string): string {
   return ALIASES.get(code) ?? code;
 }
 
-/** A method as the campaign lists it. */
-export type OfferedMethod = { code: string; label: string };
+/** A method as the campaign lists it. `native`: an express method whose payment sheet can open on this page. */
+export type OfferedMethod = { code: string; label: string; native?: boolean };
 
 /** The name a page shows for a method: the SDK's, else the campaign's label for it, else the code as the API sent it. */
 export const paymentLabel = (code: string, offered: OfferedMethod[] = []): string =>

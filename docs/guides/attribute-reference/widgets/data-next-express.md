@@ -15,8 +15,9 @@ wallet picked in the form ([Settings](../../building-pages/payments.md#settings)
 <div data-next-express></div>
 ```
 
-Apple Pay opens its payment sheet on the page where the device and the store support it, and the order is
-paid there. Anywhere else its button sends the shopper to the store's payment page, as before. The button on
+Apple Pay opens its payment sheet on the page where the device supports it and the campaign lists it with
+`native: true` (the page's domain is registered for Apple Pay at the store), and the order is paid there.
+Anywhere else its button sends the shopper to the store's payment page, as before. The button on
 the page has `data-next-express-native="apple_pay"` and takes the height of the button it replaces.
 
 The buttons come in the campaign's order. `paymentConfig.expressPaymentMethods` in `window.nextConfig`

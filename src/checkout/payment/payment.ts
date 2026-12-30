@@ -48,6 +48,9 @@ const supports = (list: Supported, method: string): boolean => !list || paymentC
 const offers = (offered: OfferedMethod[], method: string): boolean =>
   offered.some((m) => paymentCode(m.code) === paymentCode(method));
 
+const opensHere = (offered: OfferedMethod[], method: string): boolean =>
+  offered.some((m) => m.native === true && paymentCode(m.code) === paymentCode(method));
+
 const isCard = (m: OfferedMethod) => paymentCode(m.code) === 'card_token';
 const cardFirst = (a: OfferedMethod, b: OfferedMethod) => Number(isCard(b)) - Number(isCard(a));
 
@@ -258,7 +261,7 @@ export function bindExpress(
     buttons.push(el);
 
     const settings = express?.[method];
-    if (!envKey || !look.native || settings?.flow === 'redirect' || !offers(offered, method)) return;
+    if (!envKey || !look.native || settings?.flow === 'redirect' || !opensHere(offered, method)) return;
 
     natives.push(
       new NativeWallet({

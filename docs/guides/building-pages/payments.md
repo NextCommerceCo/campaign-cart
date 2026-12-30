@@ -99,7 +99,8 @@ The order is the campaign's.
 | `flow`     | `expressPaymentMethods` | Apple Pay                               | `'native'`: its payment sheet on the page. `'redirect'`: at the store | `'native'`                                      |
 | `button`   | `expressPaymentMethods` | Apple Pay, when `native`                | The options of the Apple Pay button                                   | `{ buttonType: 'plain', buttonColor: 'black' }` |
 
-`native` falls back to `redirect` where the device or the store has no payment sheet.
+`native` falls back to `redirect` where the device has no payment sheet, or the campaign does not list Apple Pay
+with `native: true` for the page's domain: a production domain registered for Apple Pay at the store.
 
 ## Style it
 
