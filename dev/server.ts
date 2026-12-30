@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
+import { stylesheet } from '../scripts/stylesheet.mjs';
 import { apiTarget, mockApi } from './mock';
 
 const STARTER = join(import.meta.dirname, '../.campaigns');
@@ -192,8 +193,10 @@ function sitePages(server: () => ViteDevServer, options: DevOptions): Plugin {
       const file = resolve(DIST, `.${pathname.slice('/__sdk'.length)}`);
       return file.startsWith(DIST + sep) && existsSync(file) ? sendFile(res, file) : next();
     }
-    if (pathname === '/src/campaign-cart.css')
-      return sendFile(res, join(import.meta.dirname, '../public/campaign-cart.css'));
+    if (pathname === '/src/campaign-cart.css') {
+      res.writeHead(200, { 'content-type': 'text/css' });
+      return res.end(await stylesheet({ minify: false }));
+    }
     if (/^\/(src|dev|node_modules|@)/.test(pathname)) return next();
     const file = pageFile(pathname, roots);
     if (!file) return next();

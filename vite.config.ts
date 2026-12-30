@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { transformWithEsbuild } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { stylesheet } from './scripts/stylesheet.mjs';
 
 const HEADLESS = ['tests/engine/**/*.test.ts', 'tests/*/state/**/*.test.ts', 'tests/*/state.test.ts'];
 
@@ -16,6 +17,12 @@ export default defineConfig({
           if (chunk.type === 'chunk')
             chunk.code = (await transformWithEsbuild(chunk.code, chunk.fileName, { minify: true })).code;
         }
+      },
+    },
+    {
+      name: 'stylesheet',
+      async generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'campaign-cart.css', source: await stylesheet() });
       },
     },
     {
