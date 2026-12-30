@@ -132,7 +132,7 @@ sets your own.
 | PayPal                | `#ffc439` |
 | Apple Pay, Google Pay | `#000000` |
 | Shop Pay              | `#5433eb` |
-| Link                  | `#ffffff` |
+| Link                  | `#00d66f` |
 
 For your own layout, write the radios and fields inside `data-next-payment`
 ([data-next-payment](../attribute-reference/widgets/data-next-payment.md)).
