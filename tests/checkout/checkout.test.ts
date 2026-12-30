@@ -1900,6 +1900,31 @@ describe('attributes v2 checkout (data-next-field, data-next-address, data-next-
     expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'apple_pay', 'paypal']);
   });
 
+  it('leaves Apple Pay out of the methods on an Android device', async () => {
+    const agent = Object.getOwnPropertyDescriptor(navigator, 'userAgent');
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 14)', configurable: true });
+    try {
+      await mount('', {
+        html: page({
+          extra: `<div data-next-payment-method="apple-pay"><input type="radio" name="payment_method" value="apple_pay"></div>`,
+        }),
+        campaign: {
+          available_payment_methods: [
+            { code: 'bankcard', label: 'Bankcard' },
+            { code: 'apple_pay', label: 'Apple Pay' },
+            { code: 'google_pay', label: 'Google Pay' },
+          ],
+        },
+      });
+      const drawn = [...document.querySelectorAll('[data-next-payment] [data-next-value]')];
+      expect(drawn.map((el) => el.getAttribute('data-next-value'))).toEqual(['card_token', 'google_pay']);
+      expect(document.querySelector('[data-next-payment-method="apple-pay"]')?.classList).toContain('next-hidden');
+    } finally {
+      if (agent) Object.defineProperty(navigator, 'userAgent', agent);
+      else delete (navigator as { userAgent?: string }).userAgent;
+    }
+  });
+
   it('draws each other method with its icon and a note that opens while it is picked', async () => {
     (window as unknown as { nextConfig: unknown }).nextConfig = {
       paymentConfig: { paymentMethods: { card_token: {}, klarna: {} } },

@@ -46,6 +46,9 @@ function paymentConfig(): { form: Supported; express: Supported } {
 
 const supports = (list: Supported, method: string): boolean => !list || paymentCode(method) in list;
 
+/** `false` for a wallet this device cannot pay with. */
+const onDevice = (method: string): boolean => EXPRESS[paymentCode(method)]?.available?.() !== false;
+
 const offers = (offered: OfferedMethod[], method: string): boolean =>
   offered.some((m) => paymentCode(m.code) === paymentCode(method));
 
@@ -89,8 +92,9 @@ function paymentChoice(engine: Engine, all: boolean): PaymentChoice {
   const { form } = paymentConfig();
 
   return {
-    supports: (value) => all || supports(form, value),
-    offers: (value) => all || (supports(form, value) && (!offered.length || offered.includes(paymentCode(value)))),
+    supports: (value) => all || (onDevice(value) && supports(form, value)),
+    offers: (value) =>
+      all || (onDevice(value) && supports(form, value) && (!offered.length || offered.includes(paymentCode(value)))),
     picked: (value) => paymentCode(value) === engine.getState().checkout?.paymentMethod,
   };
 }
@@ -221,7 +225,7 @@ function expressMethods(engine: Engine, express: Supported, methodOrder?: string
   const offered = (engine.getState().campaign?.available_express_payment_methods ?? []).map((m) => paymentCode(m.code));
   const ordered = methodOrder ? methodOrder.filter((m) => offered.includes(m)) : offered;
 
-  return ordered.filter((m) => supports(express, m) && EXPRESS[m]?.available?.() !== false);
+  return ordered.filter((m) => supports(express, m) && onDevice(m));
 }
 
 export function bindExpress(

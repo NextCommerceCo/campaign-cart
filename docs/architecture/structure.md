@@ -49,10 +49,12 @@ go, and the rules that keep it that way. Read with [engine.md](engine.md).
 10. **Pages own their CSS; 0.4.x's stylesheet ships unchanged.** The SDK sets classes and
     attributes. The 0.4.x loader linked `campaign-cart.css`, and live pages rely on it (receipt
     skeleton, button spinners, `.hide` utilities, radio and validation styles), so
-    `public/campaign-cart.css` is a verbatim copy that the loader links from its own folder.
+    `src/compat/campaign-cart.css` is a verbatim copy that the loader links from its own folder.
     The one addition is the default look of what the SDK draws itself (`data-next-express`,
-    `data-next-payment`), most rules in `:where()` so a page's CSS wins; trimming the rest is a
-    decision for after the 0.4.x pages move.
+    `data-next-payment`), written in `src/checkout/payment/payment.css`, most rules in `:where()`
+    so a page's CSS wins. The build writes `dist/campaign-cart.css`: the copy, then the look
+    minified (`scripts/stylesheet.mjs`). Trimming the rest is a decision for after the 0.4.x
+    pages move.
 11. **A class owns a resource, a factory owns a domain's actions, a function does the rest.**
     A class holds something long-lived with identity (`Engine`, `Api`, `StorageAdapter`,
     `BindContext`); a `create<Domain>(ctx)` factory returns a domain's actions on Engine state,
@@ -91,8 +93,8 @@ docs/
   event-examples.json      an example payload of every public event, recorded by tests/event-examples.test.ts
   analytics-examples.json  the object, data, triggers and dataLayer push of every tracking event, recorded by tests/analytics-examples.test.ts
   destination-examples.json  what GTM, GA4, Meta and RudderStack send for each tracking event, recorded by tests/destinations/examples.test.ts
-public/campaign-cart.css   the 0.4.x stylesheet, unchanged, then the default look of [data-next-payment] and
-                           [data-next-express]; copied to dist/ beside loader.js
+scripts/stylesheet.mjs     dist/campaign-cart.css beside loader.js: src/compat/campaign-cart.css, then
+                           src/checkout/payment/payment.css minified; the dev server serves it unminified
 scripts/size.mjs           gzip budget per chunk and for the stylesheet; fails the build over one, or on a chunk without one
 scripts/migrate.mjs        node scripts/migrate.mjs <page.html|styles.css> [--write]: rewrites a page's earlier attributes to
                            attributes v2; tests/migrate.test.ts renders real pages both ways when MIGRATE_PAGES is set
@@ -192,6 +194,7 @@ src/
                                    autocomplete.ts, billing.ts (same-as-shipping, cloned rows), phone-input.ts (flag, mask)
     payment/                       payment.ts (what shows: the lists in nextConfig.paymentConfig, the payment radios and
                                    panels, [data-next-payment], the express buttons), script.ts (loads payment.js)
+      payment.css                  the default look of [data-next-payment] and [data-next-express]
       methods/                     a method in the form, one file each: card.ts (the card fields from payment.js, the
                                    expiry as month + year selects or card.expiry, the typed number's brand), other.ts (a method's
                                    row: its radio, name and icons; any other method's note)
@@ -234,6 +237,7 @@ src/
                                    config.ts draft.ts (Page config), benchmark.ts
   compat/                          @deprecated 0.4.x support; each file ships with its importer
     config.ts          loader      nextConfig / meta-tag readers, nextReady, next:ready
+    campaign-cart.css  loader      the 0.4.x stylesheet, unchanged
     legacy/            boot        events.ts: selector ids, the 0.4.x event names made from the new events;
                                    payloads.ts: their 0.4.x cart and item shapes; registry.ts: next.on for 0.4.x names
                                    (lazy chunks add theirs with addLegacyEvents) with the page moments and picks it keeps until the legacy chunk
